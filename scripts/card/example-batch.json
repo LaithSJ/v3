@@ -1,0 +1,18 @@
+[
+  { "brand": "playstation", "values": ["$10", "$50", "$100"] },
+  { "brand": "steam", "values": ["$20", "$50"] },
+  { "brand": "apple-gift-card", "values": ["$25", "$100"] },
+  { "brand": "google-play", "values": ["$25"] },
+  { "brand": "netflix", "values": ["$15"] },
+  { "brand": "spotify", "values": ["3 MO"] },
+  { "brand": "pubg", "values": ["660 UC", "1,800 UC"] },
+  { "brand": "freefire", "values": ["1,080"] },
+  { "brand": "roblox", "values": ["800"] },
+  { "brand": "xbox", "values": ["$25"] },
+  { "brand": "nintendo", "values": ["$35"] },
+  { "brand": "amazon", "values": ["$50", "AED 100"] },
+  { "brand": "noon", "values": ["AED 100"] },
+  { "brand": "shein", "values": ["SAR 500"] },
+  { "brand": "huawei-app-gallery", "name": "Huawei App Gallery", "category": "entertainment", "values": ["$10"] },
+  { "brand": "talabat", "name": "Talabat", "category": "food", "values": ["AED 50"] }
+]
