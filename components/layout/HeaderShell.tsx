@@ -1,0 +1,205 @@
+"use client";
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import Icon from "@/components/ui/Icon";
+import { useSite } from "@/components/providers/SiteProvider";
+import { routes } from "@/lib/routes";
+import { LOCALES } from "@/i18n/config";
+import s from "./Header.module.css";
+
+export type MegaKey = string; // "all" or a category slug
+
+type Labels = {
+  menu: string;
+  allCategories: string;
+  hello: string;
+  account: string;
+  wishlist: string;
+  wishlistSignIn: string;
+  cart: string;
+  languageTitle: string;
+  languages: Record<string, string>;
+  currencyTitle: string;
+  currencyNames: Record<string, string>;
+  currencyNote: string;
+  navLabel: string;
+  navAside: string;
+  bestSellers: string;
+  topup: string;
+};
+
+type Props = {
+  t: Labels;
+  logo: ReactNode;
+  search: ReactNode;
+  accountHref: string;
+  categories: { slug: string; name: string }[];
+  panels: Record<MegaKey, ReactNode>;
+};
+
+/** Dropdown with outside-click and Escape handling. */
+function Dropdown({ label, children, ariaLabel }: { label: ReactNode; children: (close: () => void) => ReactNode; ariaLabel: string }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+  return (
+    <div className={s.dd} ref={ref}>
+      <button type="button" className={s.pill} aria-expanded={open} aria-haspopup="true" aria-label={ariaLabel} onClick={() => setOpen((o) => !o)}>
+        {label}
+        <Icon name="chevron-down" className={s.chev} />
+      </button>
+      {open ? <div className={s.ddPanel}>{children(() => setOpen(false))}</div> : null}
+    </div>
+  );
+}
+
+export default function HeaderShell({ t, logo, search, accountHref, categories, panels }: Props) {
+  const { locale, currency, currencies, setCurrency, cartCount, cartTotal, price, openDrawer, toast } = useSite();
+  const pathname = usePathname();
+  const [scrolled, setScrolled] = useState(false);
+  const [mega, setMega] = useState<MegaKey | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!mega) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMega(null);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [mega]);
+
+  // Close the menu after navigation.
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- reset UI state on route change
+  useEffect(() => setMega(null), [pathname]);
+
+  const desktop = () => window.innerWidth >= 1100;
+  const hoverOpen = (key: MegaKey) => {
+    if (!desktop()) return;
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setMega(key), 90);
+  };
+  const hoverClose = () => {
+    if (!desktop()) return;
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setMega(null), 160);
+  };
+  const toggle = (key: MegaKey) => setMega((m) => (m === key ? null : key));
+
+  return (
+    <>
+      <header className={`${s.hdr} ${scrolled ? s.scrolled : ""}`} onMouseLeave={hoverClose}>
+        <div className={`container ${s.main}`}>
+          <button type="button" className={`${s.iconBtn} ${s.menuBtn}`} aria-label={t.menu} onClick={() => openDrawer("menu")}>
+            <Icon name="menu" />
+          </button>
+          {logo}
+          <button
+            type="button"
+            className={s.catBtn}
+            aria-expanded={mega === "all"}
+            aria-controls="mega-menu"
+            onMouseEnter={() => hoverOpen("all")}
+            onClick={() => toggle("all")}
+          >
+            <Icon name="grid" className="i-sm" />
+            <span>{t.allCategories}</span>
+            <Icon name="chevron-down" className={s.chev} />
+          </button>
+
+          {search}
+
+          <div className={s.actions}>
+            <Dropdown ariaLabel={t.languageTitle} label={<><Icon name="globe" className="i-sm" /><span>{t.languages[locale]}</span></>}>
+              {(close) => (
+                <>
+                  <div className={s.ddTitle}>{t.languageTitle}</div>
+                  {LOCALES.map((l) => (
+                    <a key={l} lang={l} hrefLang={l} href={routes.switchLocale(pathname, l)} onClick={close} className={`${s.opt} ${l === locale ? s.optSel : ""}`}>
+                      <span className={s.optL}><span className={s.code}>{l.toUpperCase()}</span>{t.languages[l]}</span>
+                      <Icon name="check" className={`i-sm ${s.tick}`} />
+                    </a>
+                  ))}
+                </>
+              )}
+            </Dropdown>
+            {currencies.length > 1 ? (
+              <Dropdown ariaLabel={t.currencyTitle} label={<span>{currency.code}</span>}>
+                {(close) => (
+                  <>
+                    <div className={s.ddTitle}>{t.currencyTitle}</div>
+                    {currencies.map((c) => (
+                      <button key={c.code} type="button" className={`${s.opt} ${c.code === currency.code ? s.optSel : ""}`} onClick={() => { setCurrency(c.code); close(); }}>
+                        <span className={s.optL}><span className={s.code}>{c.code}</span>{t.currencyNames[c.code] ?? c.code}</span>
+                        <Icon name="check" className={`i-sm ${s.tick}`} />
+                      </button>
+                    ))}
+                    <p className={s.ddNote}>{t.currencyNote}</p>
+                  </>
+                )}
+              </Dropdown>
+            ) : null}
+            <span className={s.vsep} />
+            <Link href={accountHref} className={s.account} aria-label={t.account}>
+              <Icon name="user" className="i-lg" />
+              <span><small>{t.hello}</small><b>{t.account}</b></span>
+            </Link>
+            <button type="button" className={`${s.iconBtn} ${s.wishBtn}`} aria-label={t.wishlist} onClick={() => toast({ title: t.wishlistSignIn })}>
+              <Icon name="heart" className="i-lg" />
+            </button>
+            <button type="button" className={s.cartBtn} aria-label={`${t.cart} (${cartCount})`} onClick={() => openDrawer("cart")}>
+              <span className={s.iconWrap}>
+                <Icon name="bag" className="i-lg" />
+                <span className={`badge ${cartCount ? "show" : ""}`} aria-hidden="true">{cartCount}</span>
+              </span>
+              <span className={`${s.cartTotal} tabular`}>{price(cartTotal)}</span>
+            </button>
+          </div>
+        </div>
+
+        <nav className={`container ${s.nav}`} aria-label={t.navLabel}>
+          <div className={s.links}>
+            {categories.map((c) => (
+              <Link
+                key={c.slug}
+                href={routes.category(locale, c.slug)}
+                className={`${s.link} ${mega === c.slug ? s.linkActive : ""}`}
+                onMouseEnter={() => hoverOpen(c.slug)}
+                aria-expanded={mega === c.slug}
+                aria-controls="mega-menu"
+              >
+                <span>{c.name}</span>
+                <Icon name="chevron-down" className={s.chev} />
+              </Link>
+            ))}
+            <Link href={`${routes.home(locale)}#topup`} className={`${s.link} ${s.hot}`} onMouseEnter={hoverClose}>{t.topup}</Link>
+            <Link href={`${routes.home(locale)}#bestsellers`} className={s.link} onMouseEnter={hoverClose}>{t.bestSellers}</Link>
+          </div>
+          <div className={s.aside}><Icon name="shield" /><span>{t.navAside}</span></div>
+        </nav>
+
+        <div id="mega-menu" className={`${s.mega} ${mega ? s.megaOpen : ""}`} onMouseEnter={() => clearTimeout(timer.current)} aria-hidden={!mega}>
+          {mega ? <div className={`container ${s.megaInner}`}>{panels[mega]}</div> : null}
+        </div>
+      </header>
+      <div className={`${s.dim} ${mega ? s.dimShow : ""}`} onClick={() => setMega(null)} aria-hidden="true" />
+    </>
+  );
+}

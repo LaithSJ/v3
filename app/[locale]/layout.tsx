@@ -1,0 +1,55 @@
+import type { Metadata, Viewport } from "next";
+import { Inter, Inter_Tight, IBM_Plex_Sans_Arabic } from "next/font/google";
+import { LOCALES, dirOf } from "@/i18n/config";
+import { getDictionary, getLocale } from "@/i18n/dictionaries";
+import { getNavigation } from "@/lib/api/catalog";
+import { SITE_URL, SITE_NAME } from "@/lib/seo";
+import { SiteProvider } from "@/components/providers/SiteProvider";
+import SiteChrome from "@/components/layout/SiteChrome";
+import "../globals.css";
+
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+const interTight = Inter_Tight({ subsets: ["latin"], variable: "--font-inter-tight", display: "swap" });
+const plexArabic = IBM_Plex_Sans_Arabic({
+  subsets: ["arabic"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-plex-arabic",
+  display: "swap",
+  preload: false, // only Arabic pages use it; don't make English pages download it
+});
+
+export function generateStaticParams() {
+  return LOCALES.map((locale) => ({ locale }));
+}
+
+export const viewport: Viewport = { themeColor: "#0B1530", width: "device-width", initialScale: 1, viewportFit: "cover" };
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
+  robots: { index: true, follow: true },
+  manifest: "/site.webmanifest",
+  icons: {
+    icon: [{ url: "/favicon.ico" }, { url: "/favicon-96x96.png", sizes: "96x96", type: "image/png" }, { url: "/favicon.svg", type: "image/svg+xml" }],
+    apple: { url: "/apple-touch-icon.png" },
+  },
+  formatDetection: { telephone: false },
+};
+
+export default async function LocaleLayout({ children }: LayoutProps<"/[locale]">) {
+  const locale = await getLocale();
+  const [dict, nav] = await Promise.all([getDictionary(), getNavigation()]);
+
+  return (
+    <html lang={locale} dir={dirOf(locale)} className={`${inter.variable} ${interTight.variable} ${plexArabic.variable}`}>
+      <body>
+        <a className="skip-link" href="#main">{dict.a11y.skip}</a>
+        <SiteProvider locale={locale} currencies={nav.currencies}>
+          <SiteChrome locale={locale} dict={dict} nav={nav}>
+            {children}
+          </SiteChrome>
+        </SiteProvider>
+      </body>
+    </html>
+  );
+}

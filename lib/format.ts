@@ -1,0 +1,25 @@
+import { intlLocale, type Locale } from "@/i18n/config";
+
+export type DisplayCurrency = { code: string; rate: number };
+export const USD: DisplayCurrency = { code: "USD", rate: 1 };
+
+const SYMBOL_CURRENCIES = new Set(["USD", "EUR", "GBP"]);
+
+/** A USD amount shown in the visitor's display currency (converted at the API's rate). */
+export function formatPrice(usd: number, currency: DisplayCurrency, locale: Locale): string {
+  return new Intl.NumberFormat(intlLocale(locale), {
+    style: "currency",
+    currency: currency.code,
+    currencyDisplay: SYMBOL_CURRENCIES.has(currency.code) ? "narrowSymbol" : "code",
+  }).format(usd * currency.rate);
+}
+
+export function formatCount(n: number, locale: Locale): string {
+  return new Intl.NumberFormat(intlLocale(locale)).format(n);
+}
+
+/** Counts shown as "1,300+": rounded down to a friendly step so the claim stays true. */
+export function formatCountPlus(n: number, locale: Locale): string {
+  const step = n >= 1000 ? 100 : n >= 100 ? 10 : 1;
+  return `${formatCount(Math.floor(n / step) * step, locale)}+`;
+}

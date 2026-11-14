@@ -1,0 +1,371 @@
+{
+  "meta": {
+    "siteName": "Egiftly",
+    "homeTitle": "Buy Digital Gift Cards Online | Steam, PUBG, Amazon & More | Egiftly",
+    "homeDescription": "Shop 100+ digital gift cards for gaming, shopping, entertainment and subscriptions. Instant delivery, secure checkout. Amazon, Steam, PUBG, Netflix and more.",
+    "keywords": [
+      "digital gift cards",
+      "buy gift cards online",
+      "gaming gift cards",
+      "Amazon gift card",
+      "Steam gift card",
+      "PUBG UC",
+      "Netflix gift card",
+      "Google Play gift card",
+      "App Store gift card",
+      "instant delivery"
+    ],
+    "ogLocale": "en_US",
+    "homeCrumb": "Home"
+  },
+  "a11y": {
+    "skip": "Skip to main content",
+    "home": "eGiftly home",
+    "openMenu": "Open menu",
+    "close": "Close",
+    "search": "Search",
+    "cart": "Cart",
+    "wishlist": "Wishlist",
+    "account": "Account",
+    "primaryNav": "Categories",
+    "quickNav": "Quick navigation",
+    "menu": "Menu",
+    "social": "eGiftly on social media",
+    "increase": "Increase quantity",
+    "decrease": "Decrease quantity"
+  },
+  "announce": {
+    "instant": "Instant digital delivery",
+    "secure": "Secure, encrypted payments",
+    "regions": "Region-matched cards for every store",
+    "track": "Track order",
+    "help": "Help center",
+    "business": "Business & API"
+  },
+  "header": {
+    "allCategories": "All categories",
+    "searchPlaceholder": "Search gift cards, games and subscriptions...",
+    "searchButton": "Search",
+    "cancel": "Cancel",
+    "hello": "Hello, sign in",
+    "account": "Account",
+    "bestSellers": "Best Sellers",
+    "topup": "Direct Top-Up",
+    "navAside": "Codes delivered to your inbox in seconds",
+    "categories": "Categories",
+    "topBrands": "Top brands",
+    "popularBrands": "Popular brands",
+    "shopByValue": "Shop by value",
+    "region": "Region",
+    "viewAll": "View all",
+    "trending": "Best seller",
+    "save": "Save {n}%",
+    "values": [
+      "Under $10",
+      "$10 – $25",
+      "$25 – $50",
+      "$50 and above"
+    ]
+  },
+  "search": {
+    "popular": "Popular right now",
+    "categories": "Categories",
+    "products": "Products",
+    "results": "{n} results",
+    "result": "1 result",
+    "noResults": "No results for “{q}”",
+    "hint": "Try “Steam”, “PUBG” or “iTunes”.",
+    "seeAll": "See all results for “{q}”",
+    "instant": "Instant delivery",
+    "error": "Search is unavailable right now."
+  },
+  "language": {
+    "title": "Language",
+    "en": "English",
+    "ar": "العربية"
+  },
+  "currency": {
+    "title": "Currency",
+    "names": {
+      "USD": "US Dollar",
+      "EGP": "Egyptian Pound",
+      "JOD": "Jordanian Dinar",
+      "EUR": "Euro"
+    },
+    "note": "Prices are charged in USD. Other currencies are shown for reference."
+  },
+  "hero": {
+    "pill": "NEW",
+    "eyebrow": "Top up PUBG and Free Fire straight to your player ID",
+    "titleStart": "Your favorite digital worlds,",
+    "titleEm": "one click away.",
+    "lead": "Discover gift cards, gaming credits and subscriptions. Buy securely and receive your digital products instantly.",
+    "cta1": "Explore Gift Cards",
+    "cta2": "Browse Best Sellers",
+    "proofProducts": "Digital products",
+    "proofBrands": "Brands",
+    "proofInstant": "Instant",
+    "proofInstantLabel": "Digital delivery",
+    "payWith": "Pay with",
+    "receiptTitle": "Code delivered",
+    "receiptSub": "Delivered to your inbox",
+    "copy": "Copy",
+    "bestSeller": "Best seller"
+  },
+  "trust": [
+    {
+      "title": "Instant digital delivery",
+      "body": "Codes arrive by email and in your account, usually in seconds."
+    },
+    {
+      "title": "Secure payments",
+      "body": "Encrypted checkout with trusted card, wallet and crypto methods."
+    },
+    {
+      "title": "100% digital products",
+      "body": "Nothing to ship, nothing to wait for. Redeem on your device right away."
+    },
+    {
+      "title": "Customer support",
+      "body": "Real people ready to help, in English and Arabic."
+    }
+  ],
+  "categories": {
+    "eyebrow": "Browse",
+    "title": "Shop by category",
+    "all": "All categories",
+    "products": "{n} products"
+  },
+  "brands": {
+    "eyebrow": "Top brands",
+    "title": "Featured brands",
+    "sub": "The names you know, with stock in every major region.",
+    "all": "All {n} brands",
+    "meta": "{n} products · from {price}",
+    "instant": "Instant"
+  },
+  "bestSellers": {
+    "eyebrow": "Trending this month",
+    "title": "Best sellers",
+    "viewAll": "View all",
+    "all": "All"
+  },
+  "product": {
+    "instant": "Instant delivery",
+    "addToCart": "Add to cart",
+    "added": "Added",
+    "save": "Save to wishlist",
+    "redeemableIn": "Redeemable in {region}",
+    "off": "−{n}%"
+  },
+  "promo": {
+    "eyebrow": "For players",
+    "title": "Level up your gaming experience",
+    "body": "Discover the best gaming gift cards and digital credits, from console wallets to in-game currency.",
+    "statProducts": "Games & credits",
+    "statBrands": "Gaming brands",
+    "statInstant": "Instant",
+    "statInstantLabel": "Digital delivery",
+    "cta": "Explore Gaming",
+    "chip": "Top-up straight to your game ID"
+  },
+  "platforms": {
+    "eyebrow": "Your ecosystem",
+    "title": "Shop by platform",
+    "products": "{n} products"
+  },
+  "why": {
+    "eyebrow": "Why eGiftly",
+    "title": "Built for the moment you need it.",
+    "sub": "Every order is checked, encrypted and delivered automatically, so your code is ready when you are.",
+    "statProducts": "Digital products",
+    "statBrands": "Brands",
+    "statCategories": "Categories",
+    "link": "Read our FAQ",
+    "cards": [
+      {
+        "title": "Instant delivery",
+        "body": "Automated fulfilment sends your code the moment payment clears, day or night."
+      },
+      {
+        "title": "Secure checkout",
+        "body": "Encrypted payments and fraud screening on every order."
+      },
+      {
+        "title": "Global selection",
+        "body": "Region-matched cards for the US, Europe, the UK and the Gulf, clearly labelled before you buy."
+      },
+      {
+        "title": "Reliable support",
+        "body": "If a code doesn't work, our support team will make it right."
+      }
+    ]
+  },
+  "offers": {
+    "eyebrow": "Limited time",
+    "title": "Special offers",
+    "all": "All deals",
+    "kicker": "Flash sale",
+    "campaignTitle": "Limited-time deals on top brands",
+    "campaignBody": "Discounted gift cards and game credits, at prices that won't last.",
+    "cta": "Shop the sale",
+    "endsIn": "Ends in",
+    "days": "Days",
+    "hrs": "Hrs",
+    "min": "Min",
+    "sec": "Sec"
+  },
+  "topup": {
+    "eyebrow": "Direct top-up",
+    "title": "Top up your game in seconds",
+    "body": "Enter your player ID and the credit lands straight in your account. No codes to redeem.",
+    "cta": "Top up {name}"
+  },
+  "wallet": {
+    "eyebrow": "eGiftly wallet",
+    "title": "Fund once, check out in one tap",
+    "body": "Add balance to your eGiftly wallet, then pay for any gift card or top-up instantly. No card details at every checkout.",
+    "cta": "Open my wallet"
+  },
+  "api": {
+    "eyebrow": "For developers & resellers",
+    "title": "Power your business with our API",
+    "body": "Integrate digital gift card brands directly into your platform. Bulk orders, instant delivery and full programmatic control.",
+    "features": [
+      "Bulk gift card ordering in a single API call",
+      "Real-time voucher generation and delivery",
+      "Wallet and balance management"
+    ],
+    "cta": "View API documentation",
+    "cta2": "Request bulk pricing"
+  },
+  "newsletter": {
+    "title": "Stay ahead of the deals",
+    "body": "Get exclusive offers, new arrivals and special promotions.",
+    "placeholder": "you@example.com",
+    "label": "Email address",
+    "button": "Subscribe",
+    "hint": "One or two emails a week. Unsubscribe anytime.",
+    "invalid": "That email doesn’t look right. Please check it.",
+    "empty": "Please enter your email address.",
+    "error": "We couldn’t subscribe you right now. Please try again.",
+    "doneTitle": "You're on the list.",
+    "doneBody": "We'll send the best deals to {email}."
+  },
+  "footer": {
+    "about": "Gift cards, gaming credits and subscriptions, delivered instantly.",
+    "shop": "Shop",
+    "service": "Customer Service",
+    "company": "Company",
+    "payments": "Payment Methods",
+    "secure": "Encrypted connection on every transaction.",
+    "contact": "Contact Us",
+    "faq": "FAQs",
+    "refund": "Refund Policy",
+    "about_us": "About Us",
+    "terms": "Terms & Conditions",
+    "privacy": "Privacy Policy",
+    "bulk": "Bulk orders",
+    "docs": "API documentation",
+    "sitemap": "Sitemap",
+    "rights": "© {year} eGiftly. All rights reserved.",
+    "legal": "Brand names and trademarks belong to their respective owners. Card artwork is a stylised illustration, not official brand imagery."
+  },
+  "payments": {
+    "card": "Visa / Mastercard",
+    "apple-pay": "Apple Pay",
+    "google-pay": "Google Pay",
+    "paypal": "PayPal",
+    "binance": "Binance Pay"
+  },
+  "tabbar": {
+    "home": "Home",
+    "categories": "Categories",
+    "search": "Search",
+    "wishlist": "Wishlist",
+    "cart": "Cart"
+  },
+  "drawer": {
+    "welcome": "Welcome to eGiftly",
+    "prompt": "Sign in to see orders, codes and saved items.",
+    "signIn": "Sign in",
+    "register": "Create account",
+    "shopByCategory": "Shop by category",
+    "viewAllIn": "View all {name}",
+    "help": "Help center",
+    "language": "Language",
+    "currency": "Currency"
+  },
+  "cart": {
+    "title": "Your cart",
+    "items": "{n} items",
+    "item": "1 item",
+    "empty": "Your cart is empty",
+    "emptyBody": "Find a gift card or top up your favourite game.",
+    "browse": "Browse best sellers",
+    "instantBar": "Digital codes are delivered instantly after payment",
+    "digital": "Digital code",
+    "remove": "Remove",
+    "subtotal": "Subtotal",
+    "delivery": "Delivery",
+    "deliveryValue": "Instant · Free",
+    "total": "Total",
+    "checkout": "Secure checkout",
+    "note": "Encrypted payment",
+    "addedTitle": "Added to cart",
+    "viewCart": "View cart",
+    "wishlistSignIn": "Sign in to save items to your wishlist",
+    "youSave": "You save"
+  },
+  "regions": {
+    "US": "USA",
+    "GB": "UK",
+    "EU": "Europe",
+    "AE": "UAE",
+    "SA": "KSA",
+    "KW": "Kuwait",
+    "QA": "Qatar",
+    "BH": "Bahrain",
+    "OM": "Oman",
+    "JO": "Jordan",
+    "EG": "Egypt",
+    "TR": "Turkey",
+    "IQ": "Iraq",
+    "LB": "Lebanon",
+    "LY": "Libya",
+    "IN": "India",
+    "JP": "Japan",
+    "CA": "Canada",
+    "AU": "Australia",
+    "BR": "Brazil",
+    "HK": "Hong Kong",
+    "SG": "Singapore",
+    "MY": "Malaysia",
+    "ID": "Indonesia",
+    "PH": "Philippines",
+    "DE": "Germany",
+    "FR": "France",
+    "IT": "Italy",
+    "ES": "Spain",
+    "NL": "Netherlands",
+    "PL": "Poland",
+    "CH": "Switzerland",
+    "ZA": "South Africa",
+    "MX": "Mexico",
+    "KR": "Korea",
+    "MA": "Morocco",
+    "RU": "Russia",
+    "TW": "Taiwan",
+    "GLOBAL": "Global",
+    "MENA": "MENA",
+    "GCC": "GCC"
+  },
+  "errors": {
+    "notFoundTitle": "Page not found",
+    "notFoundBody": "The page you’re looking for doesn’t exist or has moved.",
+    "backHome": "Back to home",
+    "errorTitle": "Something went wrong",
+    "errorBody": "Please try again in a moment.",
+    "retry": "Try again"
+  }
+}

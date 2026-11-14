@@ -1,0 +1,20 @@
+import type { Locale } from "@/i18n/config";
+
+/**
+ * URL builders. Paths match the current site exactly (SEO): every page is locale-prefixed and
+ * shop pages are /shop/{category}/{brand}, products /card/{slug}.
+ */
+export const routes = {
+  home: (l: Locale) => `/${l}`,
+  shop: (l: Locale, query?: Record<string, string>) => `/${l}/shop${query ? `?${new URLSearchParams(query)}` : ""}`,
+  category: (l: Locale, category: string) => `/${l}/shop/${encodeURIComponent(category)}`,
+  brand: (l: Locale, category: string, brand: string) => `/${l}/shop/${encodeURIComponent(category)}/${encodeURIComponent(brand)}`,
+  product: (l: Locale, slug: string) => `/${l}/card/${encodeURIComponent(slug)}`,
+  site: (l: Locale, page: "faq" | "terms" | "privacy" | "refund" | "about-us" | "bulk" | "documentation") => `/${l}/site/${page}`,
+  contact: (l: Locale) => `/${l}/contact-us`,
+  orders: (l: Locale) => `/${l}/account/orders`,
+  wallet: (l: Locale) => `/${l}/account/wallet`,
+  checkout: (l: Locale) => `/${l}/checkout`,
+  /** Same path in the other language (language switcher, hreflang). */
+  switchLocale: (pathname: string, to: Locale) => pathname.replace(/^\/(en|ar)(?=\/|$)/, `/${to}`),
+};

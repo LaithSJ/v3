@@ -1,0 +1,7 @@
+.visa { color: #1A1F71 !important; font-style: italic; font-size: 12px !important; letter-spacing: -.01em !important; }
+.mc { display: inline-flex !important; align-items: center; justify-content: center; }
+.mc i { display: inline-block; width: 13px; height: 13px; border-radius: 50%; background: #EB001B; }
+.mc i + i { background: #F79E1B; margin-inline-start: -5px; mix-blend-mode: multiply; }
+.paypal { color: #003087 !important; font-style: italic; }
+.binance { color: #8A6A00 !important; }
+.apple-pay, .google-pay { color: #000 !important; }
