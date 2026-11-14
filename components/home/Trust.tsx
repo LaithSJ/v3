@@ -4,9 +4,10 @@ import s from "./Home.module.css";
 
 const ICONS: IconName[] = ["zap", "lock", "key", "headset"];
 
-export default function Trust({ t }: { t: Dictionary["trust"] }) {
+export default function Trust({ t, heading }: { t: Dictionary["trust"]; heading: string }) {
   return (
-    <section className={`container ${s.trust}`} aria-label={t.map((x) => x.title).join(", ")}>
+    <section className={`container ${s.trust}`} aria-labelledby="trust-title">
+      <h2 id="trust-title" className="sr-only">{heading}</h2>
       <div className={s.trustGrid}>
         {t.map((item, i) => (
           <div key={item.title} className={s.trustItem}>

@@ -37,7 +37,7 @@ export type CardSpec = {
 
 const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const n = (v: number) => Number(v.toFixed(2)).toString();
+const n = (v: number) => Number(v.toFixed(1)).toString();
 
 /* ---------- CSS gradient parsing ---------- */
 
@@ -113,7 +113,7 @@ function hexToRgb(hex: string): [number, number, number] {
   return [parseInt(f.slice(0, 2), 16), parseInt(f.slice(2, 4), 16), parseInt(f.slice(4, 6), 16)];
 }
 
-function conicWedges(cx: number, cy: number, r: number, fromDeg: number, colors: string[], count = 120) {
+function conicWedges(cx: number, cy: number, r: number, fromDeg: number, colors: string[], count = 36) {
   const rgb = colors.map(hexToRgb);
   const out: string[] = [];
   for (let i = 0; i < count; i++) {
@@ -122,8 +122,8 @@ function conicWedges(cx: number, cy: number, r: number, fromDeg: number, colors:
     const k = Math.min(rgb.length - 2, Math.floor(seg));
     const f = seg - k;
     const c = rgb[k].map((v, j) => Math.round(v + (rgb[k + 1][j] - v) * f));
-    const a1 = ((fromDeg + (i / count) * 360 - 0.6) * Math.PI) / 180;
-    const a2 = ((fromDeg + ((i + 1) / count) * 360 + 0.6) * Math.PI) / 180;
+    const a1 = ((fromDeg + (i / count) * 360 - 1) * Math.PI) / 180;
+    const a2 = ((fromDeg + ((i + 1) / count) * 360 + 1) * Math.PI) / 180;
     const p1 = [cx + r * Math.sin(a1), cy - r * Math.cos(a1)];
     const p2 = [cx + r * Math.sin(a2), cy - r * Math.cos(a2)];
     out.push(`<path d="M${n(cx)} ${n(cy)}L${n(p1[0])} ${n(p1[1])}A${n(r)} ${n(r)} 0 0 1 ${n(p2[0])} ${n(p2[1])}Z" fill="rgb(${c.join(",")})"/>`);

@@ -15,11 +15,11 @@ export default function BestSellers({ home, locale, dict, labels }: { home: Home
       <SectionHead id="bs-title" eyebrow={t.eyebrow} title={t.title} link={{ href: routes.shop(locale, { sort: "best-selling" }), label: t.viewAll }} />
       <BestSellerTabs
         label={t.title}
-        tabs={tabs.map((tab) => ({
-          slug: tab.slug,
-          name: tab.name ?? t.all,
-          grid: tab.products.map((p) => <ProductCard key={p.id} product={p} locale={locale} t={labels} />),
-        }))}
+        locale={locale}
+        labels={labels}
+        tabs={tabs.map((tab) => ({ slug: tab.slug, name: tab.name ?? t.all }))}
+        first={tabs[0].products.map((p) => <ProductCard key={p.id} product={p} locale={locale} t={labels} />)}
+        rest={Object.fromEntries(tabs.slice(1).map((tab) => [tab.slug, tab.products]))}
       />
     </section>
   );

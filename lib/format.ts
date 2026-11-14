@@ -5,9 +5,12 @@ export const USD: DisplayCurrency = { code: "USD", rate: 1 };
 
 const SYMBOL_CURRENCIES = new Set(["USD", "EUR", "GBP"]);
 
-/** A USD amount shown in the visitor's display currency (converted at the API's rate). */
-export function formatPrice(usd: number, currency: DisplayCurrency, locale: Locale): string {
-  return new Intl.NumberFormat(intlLocale(locale), {
+/**
+ * A USD amount shown in the visitor's display currency (converted at the API's rate). Prices use
+ * the same "$4.75" / "EGP 266.00" form in both languages; the locale argument is kept for callers.
+ */
+export function formatPrice(usd: number, currency: DisplayCurrency, _locale: Locale): string {
+  return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: currency.code,
     currencyDisplay: SYMBOL_CURRENCIES.has(currency.code) ? "narrowSymbol" : "code",

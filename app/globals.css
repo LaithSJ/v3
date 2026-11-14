@@ -83,7 +83,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 .i-lg { width: 24px; height: 24px; }
 [dir="rtl"] .flip { transform: scaleX(-1); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.tabular { font-variant-numeric: tabular-nums; }
+.tabular { font-variant-numeric: tabular-nums; unicode-bidi: isolate; direction: ltr; }
 .skip-link { position: absolute; inset-inline-start: 12px; top: -60px; z-index: 100; background: var(--ink); color: #fff; padding: 10px 14px; border-radius: var(--r-sm); }
 .skip-link:focus { top: 12px; }
 
@@ -110,6 +110,8 @@ ul { list-style: none; margin: 0; padding: 0; }
 
 /* ---------- Section scaffolding ---------- */
 .section { padding-block: var(--section) 0; }
+/* Below-the-fold sections skip layout/paint until near the viewport (still in the HTML for SEO). */
+.section { content-visibility: auto; contain-intrinsic-size: auto 640px; }
 .sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
 .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-ink); margin-bottom: 10px; }
 html[lang="ar"] .eyebrow { letter-spacing: 0; }

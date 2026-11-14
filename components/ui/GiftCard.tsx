@@ -1,3 +1,5 @@
+"use client";
+
 import { useId } from "react";
 import { cardFace, cardStyle, maskedDigits } from "@/lib/card-art/style";
 import { buildCardSvg, webText } from "@/lib/card-art/svg";
@@ -16,6 +18,8 @@ type Props = {
 /**
  * Gift card artwork (1.586:1), drawn as inline SVG from the same builder the card CLI uses.
  * Decorative: the product name is always shown as text next to it, so it is hidden from screen readers.
+ * A client component so the page payload carries only these props, not the SVG a second time;
+ * the SVG is still server-rendered into the HTML.
  */
 export default function GiftCard({ brandSlug, brandName, categorySlug, faceValue = null, seed, className }: Props) {
   const uid = "gc" + useId().replace(/[^a-zA-Z0-9]/g, "");

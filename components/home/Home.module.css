@@ -123,7 +123,7 @@ html[lang="ar"] .hero h1 { letter-spacing: 0; line-height: 1.25; }
 .go { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; background: #fff; flex: none; transition: background .2s, color .2s, border-color .2s; }
 .go :global(.i) { width: 14px; height: 14px; }
 .catTile:hover .go { background: var(--ink); border-color: var(--ink); color: #fff; }
-@media (max-width: 1099px) { .catGrid, .catGrid4 { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 1099px) { .catGrid { grid-template-columns: repeat(3, 1fr); } .catGrid4 { grid-template-columns: repeat(4, 1fr); } }
 @media (max-width: 767px) {
   .catGrid, .catGrid4 { display: grid; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 42%; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); gap: 10px; padding-bottom: 4px; }
   .catTile { scroll-snap-align: start; }
@@ -189,7 +189,7 @@ html[lang="ar"] .promo h2 { letter-spacing: 0; line-height: 1.3; }
 .pv2 { left: 46%; top: 8%; transform: rotate(8deg); }
 .pv3 { left: 14%; top: 50%; transform: rotate(-4deg); z-index: 2; }
 .pv4 { left: 50%; top: 46%; transform: rotate(10deg); z-index: 2; }
-.chip { position: absolute; z-index: 3; inset-inline-end: 8%; bottom: 10%; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-radius: var(--r); padding: 10px 14px; font-size: 13px; display: flex; align-items: center; gap: 10px; }
+.chip { position: absolute; z-index: 3; right: 8%; bottom: 10%; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-radius: var(--r); padding: 10px 14px; font-size: 13px; display: flex; align-items: center; gap: 10px; }
 .chip :global(.i) { color: #FF9A7A; }
 @media (max-width: 1099px) { .promo { grid-template-columns: 1fr; } .promoVis { height: 340px; } .promoCopy { padding: 48px 40px 0; } }
 @media (max-width: 767px) {
@@ -201,7 +201,7 @@ html[lang="ar"] .promo h2 { letter-spacing: 0; line-height: 1.3; }
   .promoStats b { font-size: 18px; }
   .promoCopy :global(.btn) { width: 100%; }
   .promoVis { height: 260px; }
-  .chip { inset-inline-end: 4%; bottom: 6%; font-size: 12px; }
+  .chip { right: 4%; bottom: 6%; font-size: 12px; }
 }
 
 /* ---------- I. Platforms ---------- */
@@ -274,7 +274,7 @@ html[lang="ar"] .why :global(.sec-title) { letter-spacing: 0; }
 .dealGrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
 .deal { display: grid; grid-template-columns: 148px 1fr; gap: 18px; align-items: center; padding: 16px; border: 1px solid var(--line); border-radius: var(--r-lg); background: #fff; position: relative; transition: box-shadow .3s, transform .3s var(--ease); }
 .deal:hover { box-shadow: var(--sh-3); transform: translateY(-3px); border-color: transparent; }
-.dealArt { position: relative; background: var(--soft); border-radius: var(--r); padding: 22px 14px; }
+.dealArt { position: relative; direction: ltr; background: var(--soft); border-radius: var(--r); padding: 22px 14px; }
 .deal :global(.price) { display: flex; align-items: baseline; gap: 8px; margin-top: 8px; }
 .deal :global(.price s) { display: inline; margin: 0; }
 .deal :global(.add-btn) { margin-top: 12px; height: 36px; font-size: 13px; }

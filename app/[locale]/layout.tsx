@@ -12,10 +12,9 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "sw
 const interTight = Inter_Tight({ subsets: ["latin"], variable: "--font-inter-tight", display: "swap" });
 const plexArabic = IBM_Plex_Sans_Arabic({
   subsets: ["arabic"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "600"],
   variable: "--font-plex-arabic",
   display: "swap",
-  preload: false, // only Arabic pages use it; don't make English pages download it
 });
 
 /**
@@ -37,7 +36,7 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
   manifest: "/site.webmanifest",
   icons: {
-    icon: [{ url: "/favicon.ico" }, { url: "/favicon-96x96.png", sizes: "96x96", type: "image/png" }, { url: "/favicon.svg", type: "image/svg+xml" }],
+    icon: [{ url: "/favicon.ico" }, { url: "/favicon-96x96.png", sizes: "96x96", type: "image/png" }],
     apple: { url: "/apple-touch-icon.png" },
   },
   formatDetection: { telephone: false },
