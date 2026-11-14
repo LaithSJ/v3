@@ -1,6 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { apiFetch } from "./client";
-import { homeSchema, navigationSchema, searchSchema } from "./schemas";
+import { homeSchema, navigationSchema, searchSchema, sitemapSchema } from "./schemas";
 import { getLocale } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/config";
 
@@ -27,4 +27,12 @@ export async function getNavigation() {
 /** Uncached: called per keystroke through the search route handler. The API caches results. */
 export async function searchSuggest(q: string, locale: Locale) {
   return apiFetch(`/search/suggest?q=${encodeURIComponent(q)}`, searchSchema, { locale, timeoutMs: 5_000 });
+}
+
+/** Category tree and product slugs for sitemap.xml (same sources as the current site's sitemap). */
+export async function getSitemapData() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("sitemap");
+  return apiFetch("/sitemap", sitemapSchema, { locale: "en", timeoutMs: 20_000 });
 }

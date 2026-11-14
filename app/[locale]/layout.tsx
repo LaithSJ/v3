@@ -18,6 +18,13 @@ const plexArabic = IBM_Plex_Sans_Arabic({
   preload: false, // only Arabic pages use it; don't make English pages download it
 });
 
+/**
+ * Both locales are prerendered (generateStaticParams) and indexable content must be complete in
+ * the HTML, so this segment deliberately renders everything up front instead of streaming
+ * placeholders behind <Suspense>.
+ */
+export const instant = false;
+
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
 }

@@ -32,7 +32,7 @@ export const homeSchema = z.object({
   stats: z.object({ products: z.number(), brands: z.number() }),
   hero: z.object({ products: z.array(productSchema) }),
   categories: z.array(
-    z.object({ slug: z.string(), name: z.string(), productCount: z.number(), brands: z.array(brandRef) }),
+    z.object({ slug: z.string(), name: z.string(), productCount: z.number(), brandCount: z.number(), brands: z.array(brandRef) }),
   ),
   featuredBrands: z.array(brandTile.extend({ fromPrice: z.number().nullable() })),
   bestSellers: z.object({
@@ -40,14 +40,14 @@ export const homeSchema = z.object({
   }),
   promo: z
     .object({
-      category: z.object({ slug: z.string(), name: z.string(), productCount: z.number() }),
+      category: z.object({ slug: z.string(), name: z.string(), productCount: z.number(), brandCount: z.number() }),
       products: z.array(productSchema),
     })
     .nullable(),
   platforms: z.array(brandTile),
   offers: z.object({ endsAt: z.string().nullable(), products: z.array(productSchema) }),
   directTopup: z.object({
-    brands: z.array(z.object({ slug: z.string(), name: z.string(), image: z.string().nullable() })),
+    brands: z.array(z.object({ slug: z.string(), categorySlug: z.string(), name: z.string(), image: z.string().nullable() })),
   }),
 });
 export type Home = z.infer<typeof homeSchema>;
@@ -77,3 +77,11 @@ export const searchSchema = z.object({
   products: z.array(productSchema),
 });
 export type SearchResult = z.infer<typeof searchSchema>;
+
+type TreeNode = { slug: string; children: TreeNode[] };
+const treeNode: z.ZodType<TreeNode> = z.lazy(() => z.object({ slug: z.string(), children: z.array(treeNode) }));
+export const sitemapSchema = z.object({
+  tree: z.array(treeNode),
+  products: z.array(z.object({ slug: z.string(), lastUpdatedAt: z.string().nullable() })),
+});
+export type SitemapData = z.infer<typeof sitemapSchema>;
