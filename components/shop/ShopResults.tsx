@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
+import { useEffect, useMemo, useState, useTransition, type ReactNode } from "react";
 import GiftCard from "@/components/ui/GiftCard";
 import Icon from "@/components/ui/Icon";
 import Price from "@/components/ui/Price";
@@ -50,27 +50,6 @@ export default function ShopResults({ data, params, locale, t, labels }: { data:
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [sheet, setSheet] = useState(false);
-  const aside = useRef<HTMLElement>(null);
-
-  // Desktop filter column: pin under the header when it fits the window; when it's taller,
-  // a negative sticky offset lets it scroll with the page until its bottom is in view.
-  useEffect(() => {
-    const el = aside.current;
-    if (!el) return;
-    const HEADER = 140;
-    const update = () => {
-      const top = window.innerWidth >= 1100 ? Math.min(HEADER, window.innerHeight - el.offsetHeight) : HEADER;
-      el.style.setProperty("--stick", `${top}px`);
-    };
-    update();
-    const ro = new ResizeObserver(update);
-    ro.observe(el);
-    window.addEventListener("resize", update);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener("resize", update);
-    };
-  }, []);
   const nf = useMemo(() => new Intl.NumberFormat(intlLocale(locale)), [locale]);
   const n = (v: number) => nf.format(v);
 
@@ -167,13 +146,13 @@ export default function ShopResults({ data, params, locale, t, labels }: { data:
 
       <div className={s.body} hidden={bare}>
         {/* ------------------------------------------------ filters */}
-        <aside ref={aside} className={`${s.aside} ${sheet ? s.sheetOpen : ""}`} aria-label={t.filters}>
+        <aside className={`${s.aside} ${sheet ? s.sheetOpen : ""}`} aria-label={t.filters}>
           <div className={s.sheetHead}>
             <b>{t.filters}</b>
             {activeCount ? <button type="button" className={s.textBtn} onClick={() => go(clearAll)}>{t.clearAll}</button> : null}
             <button type="button" className={s.iconBtn} aria-label={t.close} onClick={() => setSheet(false)}><Icon name="x" /></button>
           </div>
-          <div className={s.sheetBody}>{filters}</div>
+          <div className={s.sheetBody}>{filters}<div className={s.fade} aria-hidden="true" /></div>
           <div className={s.sheetFoot}>
             <button type="button" className="btn btn-dark" onClick={() => setSheet(false)}>
               {t.showResults} · {n(data.total)}
