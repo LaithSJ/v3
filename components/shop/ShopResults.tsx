@@ -82,6 +82,11 @@ export default function ShopResults({ data, params, locale, t, labels }: { data:
   // ---------------------------------------------------------------- chips
   const catName = (slug: string) => data.facets.categories.find((c) => c.slug === slug)?.name ?? slug;
   const brandName = (slug: string) => data.facets.brands.find((b) => b.slug === slug)?.name ?? slug;
+  // without a query, name what is being browsed: one brand, else one category
+  const browsingTitle =
+    data.applied.brand.length === 1 ? brandName(data.applied.brand[0])
+    : data.applied.category.length === 1 ? catName(data.applied.category[0])
+    : t.titleAll;
   const appliedPrice = data.applied.price ? data.facets.prices.find((p) => `${p.min}-${p.max ?? ""}` === data.applied.price) : undefined;
   const chips: { key: string; label: ReactNode; remove: ShopParams }[] = [
     ...data.applied.category.map((c) => ({ key: `c${c}`, label: catName(c), remove: { category: toggleList(params.category, c) } })),
@@ -110,7 +115,7 @@ export default function ShopResults({ data, params, locale, t, labels }: { data:
     <div className={`${s.results} ${pending ? s.pending : ""}`} aria-busy={pending}>
       {/* ------------------------------------------------ head */}
       <header className={s.head}>
-        <h1>{q ? fmt(t.titleQuery, { q: data.corrected ?? q }) : t.titleAll}</h1>
+        <h1>{q ? fmt(t.titleQuery, { q: data.corrected ?? q }) : browsingTitle}</h1>
         <p className={s.meta}>
           <b>{fmtCount(t.count, data.total, locale, n(data.total))}</b>
           <Icon name="zap" className="i-xs" />
@@ -214,6 +219,15 @@ function Filters({ data, params, t, regions, n, onChange }: { data: SearchResult
     .sort((x, y) => Number(a.brand.includes(y.slug)) - Number(a.brand.includes(x.slug)));
   const shownBrands = allBrands || brandQ ? brands : brands.slice(0, BRANDS_SHOWN);
   const types = f.types.filter((ty) => ty.count || a.type.includes(ty.key));
+
+  /** Toggle a category; picked brands that don't belong to the new category set are dropped. */
+  const categoryChange = (slug: string): ShopParams => {
+    const category = toggleList(params.category, slug);
+    const cats = category.split(",").filter(Boolean);
+    const brandCat = (b: string) => f.brands.find((x) => x.slug === b)?.categorySlug;
+    const brand = cats.length ? a.brand.filter((b) => !brandCat(b) || cats.includes(brandCat(b)!)).join(",") : params.brand ?? "";
+    return { category, brand };
+  };
   const regionList = allRegions ? f.regions : f.regions.filter((r, i) => i < REGIONS_SHOWN || a.region.includes(r.code));
 
   return (
@@ -221,7 +235,7 @@ function Filters({ data, params, t, regions, n, onChange }: { data: SearchResult
       {f.categories.length > 1 || a.category.length ? (
         <Group title={t.category} count={a.category.length}>
           {f.categories.map((c) => (
-            <Check key={c.slug} checked={a.category.includes(c.slug)} label={c.name} count={n(c.count)} onChange={() => onChange({ category: toggleList(params.category, c.slug) })} />
+            <Check key={c.slug} checked={a.category.includes(c.slug)} label={c.name} count={n(c.count)} onChange={() => onChange(categoryChange(c.slug))} />
           ))}
         </Group>
       ) : null}
