@@ -49,6 +49,9 @@ export const homeSchema = z.object({
   directTopup: z.object({
     brands: z.array(z.object({ slug: z.string(), categorySlug: z.string(), name: z.string(), image: z.string().nullable() })),
   }),
+  newArrivals: z.object({ products: z.array(productSchema) }),
+  regions: z.array(z.object({ code: z.string(), productCount: z.number() })),
+  budgets: z.array(z.object({ min: z.number(), max: z.number().nullable(), productCount: z.number() })),
 });
 export type Home = z.infer<typeof homeSchema>;
 

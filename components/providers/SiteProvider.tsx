@@ -25,7 +25,7 @@ type Ctx = {
   currencies: DisplayCurrency[];
   currency: DisplayCurrency;
   setCurrency: (code: string) => void;
-  price: (usd: number) => string;
+  price: (usd: number, whole?: boolean) => string;
   cart: CartLine[];
   cartCount: number;
   cartTotal: number;
@@ -135,7 +135,7 @@ export function SiteProvider({ locale, currencies, children }: { locale: Locale;
       currencies: list,
       currency,
       setCurrency,
-      price: (usd: number) => formatPrice(usd, currency, locale),
+      price: (usd: number, whole?: boolean) => formatPrice(usd, currency, locale, whole),
       cart,
       cartCount: cart.reduce((a, l) => a + l.qty, 0),
       cartTotal: Math.round(cart.reduce((a, l) => a + l.price * l.qty, 0) * 100) / 100,

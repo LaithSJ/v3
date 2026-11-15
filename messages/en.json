@@ -242,6 +242,69 @@
     "cta": "View API documentation",
     "cta2": "Request bulk pricing"
   },
+  "newArrivals": {
+    "eyebrow": "Just added",
+    "title": "New arrivals",
+    "viewAll": "View all"
+  },
+  "shopWay": {
+    "eyebrow": "Find your card",
+    "title": "Shop by region or budget",
+    "sub": "Cards are locked to the store region they were issued for. Pick yours, or start from what you want to spend.",
+    "regionTitle": "By region",
+    "budgetTitle": "By budget",
+    "under": "Under {max}",
+    "between": "{min} – {max}",
+    "over": "{min} and up",
+    "products": "one={n} product|other={n} products"
+  },
+  "how": {
+    "eyebrow": "How it works",
+    "title": "Your code in three steps",
+    "steps": [
+      {
+        "title": "Choose your card",
+        "body": "Pick the brand, the value and the region that matches your account."
+      },
+      {
+        "title": "Pay securely",
+        "body": "Check out with card, wallet or crypto. Every payment is encrypted."
+      },
+      {
+        "title": "Get your code",
+        "body": "Your code arrives by email and in your account, usually within seconds."
+      }
+    ]
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "title": "Questions, answered",
+    "sub": "Can't find what you're looking for? Our support team answers in English and Arabic.",
+    "all": "All FAQs",
+    "contact": "Contact support",
+    "items": [
+      {
+        "q": "How are digital gift cards delivered?",
+        "a": "Instantly by email. After you complete your purchase you receive an email with the gift card details and instructions on how to redeem it."
+      },
+      {
+        "q": "How do I redeem a digital gift card?",
+        "a": "Follow the instructions in the email. Usually this means entering the unique code on the brand's store or during its checkout."
+      },
+      {
+        "q": "Do digital gift cards expire?",
+        "a": "Most digital gift cards have an expiry date. Check the terms and conditions of each card for its validity period."
+      },
+      {
+        "q": "Can I return or refund a digital gift card?",
+        "a": "No, digital gift cards are non-refundable. Please review your order carefully before completing the payment."
+      },
+      {
+        "q": "What if I lose my gift card code?",
+        "a": "Treat your code like cash. If you lose or delete it, contact our customer support with your purchase details and we'll help you retrieve it."
+      }
+    ]
+  },
   "newsletter": {
     "title": "Stay ahead of the deals",
     "body": "Get exclusive offers, new arrivals and special promotions.",

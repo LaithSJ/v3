@@ -10,6 +10,10 @@ import Why from "@/components/home/Why";
 import Offers from "@/components/home/Offers";
 import { DirectTopup, WalletAndApi } from "@/components/home/MoreWays";
 import Newsletter from "@/components/home/Newsletter";
+import NewArrivals from "@/components/home/NewArrivals";
+import ShopYourWay from "@/components/home/ShopYourWay";
+import HowItWorks from "@/components/home/HowItWorks";
+import Faq from "@/components/home/Faq";
 import type { ProductLabels } from "@/components/ui/ProductCard";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { getHome, getNavigation } from "@/lib/api/catalog";
@@ -17,6 +21,7 @@ import { OG_IMAGE, SITE_NAME, SITE_URL, SUPPORT_EMAIL, alternates, jsonLd } from
 import { routes } from "@/lib/routes";
 import type { Home } from "@/lib/api/schemas";
 import type { Locale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries";
 
 /**
  * Both locales are prerendered (generateStaticParams) and indexable content must be complete in
@@ -46,7 +51,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-function structuredData(home: Home, locale: Locale, homeCrumb: string) {
+function structuredData(home: Home, locale: Locale, homeCrumb: string, faq: Dictionary["faq"]) {
   const best = home.bestSellers.tabs[0]?.products ?? [];
   return [
     {
@@ -97,6 +102,16 @@ function structuredData(home: Home, locale: Locale, homeCrumb: string) {
         },
       })),
     },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      inLanguage: locale,
+      mainEntity: faq.items.map((item) => ({
+        "@type": "Question",
+        name: item.q,
+        acceptedAnswer: { "@type": "Answer", text: item.a },
+      })),
+    },
   ];
 }
 
@@ -110,18 +125,22 @@ export default async function HomePage() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structuredData(home, locale, dict.meta.homeCrumb)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structuredData(home, locale, dict.meta.homeCrumb, dict.faq)) }} />
       <Hero home={home} locale={locale} dict={dict} paymentMethods={nav.paymentMethods} />
       <Trust t={dict.trust} heading={dict.a11y.trustHeading} />
       <Categories categories={home.categories} locale={locale} t={dict.categories} />
       <FeaturedBrands home={home} locale={locale} t={dict.brands} />
       <BestSellers home={home} locale={locale} dict={dict} labels={labels} />
       <Promo promo={home.promo} locale={locale} t={dict.promo} />
+      <NewArrivals products={home.newArrivals.products} locale={locale} t={dict.newArrivals} labels={labels} />
       <Platforms platforms={home.platforms} locale={locale} t={dict.platforms} />
+      <ShopYourWay home={home} locale={locale} t={dict.shopWay} regions={dict.regions} />
       <DirectTopup brands={home.directTopup.brands} locale={locale} t={dict.topup} />
+      <HowItWorks t={dict.how} />
       <Why home={home} locale={locale} t={dict.why} />
       <Offers offers={home.offers} locale={locale} t={dict.offers} labels={labels} />
       <WalletAndApi locale={locale} wallet={dict.wallet} api={dict.api} />
+      <Faq locale={locale} t={dict.faq} />
       <Newsletter t={dict.newsletter} />
     </>
   );
