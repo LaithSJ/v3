@@ -60,6 +60,16 @@ export const homeSchema = z.object({
       brands: z.array(brandTile.extend({ fromPrice: z.number().nullable() })),
     }),
   ),
+  campaign: z
+    .object({
+      key: z.string(),
+      releaseAt: z.string().nullable(),
+      released: z.boolean(),
+      endsAt: z.string().nullable(),
+      brand: brandTile,
+      products: z.array(productSchema),
+    })
+    .nullable(),
 });
 export type Home = z.infer<typeof homeSchema>;
 

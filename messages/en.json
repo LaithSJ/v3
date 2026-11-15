@@ -295,6 +295,31 @@
     "count": "one={n} product|other={n} products",
     "from": " · from {price}"
   },
+  "campaign": {
+    "countdown": "Time until launch",
+    "days": "Days",
+    "hrs": "Hrs",
+    "min": "Min",
+    "sec": "Sec",
+    "picksTitle": "Best-selling PSN cards",
+    "picksNote": "Pick the card that matches your PlayStation account's region.",
+    "add": "Add",
+    "added": "Added"
+  },
+  "campaigns": {
+    "gta6": {
+      "eyebrowSoon": "Launching {date} · PS5",
+      "eyebrowOut": "Out now on PS5",
+      "titleSoon": "GTA VI is almost here.",
+      "titleOut": "GTA VI is out now.",
+      "accentSoon": "Get your PSN credit ready.",
+      "accentOut": "Top up and start playing.",
+      "bodySoon": "Top up your PlayStation wallet with a PSN gift card today, so you can buy and play the moment it launches. Codes arrive in seconds.",
+      "bodyOut": "Add credit to your PlayStation wallet with a PSN gift card and jump in tonight. Codes arrive in seconds.",
+      "cta": "Shop PSN cards",
+      "legal": "Grand Theft Auto VI is a trademark of Take-Two Interactive Software, Inc. PlayStation and PSN are trademarks of Sony Interactive Entertainment Inc. eGiftly is not affiliated with or endorsed by either."
+    }
+  },
   "newsletter": {
     "title": "Stay ahead of the deals",
     "body": "Get exclusive offers, new arrivals and special promotions.",

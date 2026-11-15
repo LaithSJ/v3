@@ -295,6 +295,31 @@
     "count": "zero=لا منتجات|one=منتج واحد|two=منتجان|few={n} منتجات|many={n} منتجًا|other={n} منتج",
     "from": " · يبدأ من {price}"
   },
+  "campaign": {
+    "countdown": "الوقت المتبقي على الإطلاق",
+    "days": "يوم",
+    "hrs": "ساعة",
+    "min": "دقيقة",
+    "sec": "ثانية",
+    "picksTitle": "بطاقات PSN الأكثر مبيعًا",
+    "picksNote": "اختر البطاقة المطابقة لمنطقة حساب بلايستيشن الخاص بك.",
+    "add": "أضف",
+    "added": "تمت الإضافة"
+  },
+  "campaigns": {
+    "gta6": {
+      "eyebrowSoon": "الإطلاق {date} · PS5",
+      "eyebrowOut": "متوفرة الآن على PS5",
+      "titleSoon": "GTA VI على الأبواب.",
+      "titleOut": "GTA VI متوفرة الآن.",
+      "accentSoon": "جهّز رصيد PSN الخاص بك.",
+      "accentOut": "اشحن رصيدك وابدأ اللعب.",
+      "bodySoon": "اشحن محفظة بلايستيشن ببطاقة PSN اليوم، لتشتري وتلعب فور إطلاقها. تصلك الأكواد خلال ثوانٍ.",
+      "bodyOut": "أضف رصيدًا إلى محفظة بلايستيشن ببطاقة PSN وابدأ اللعب الليلة. تصلك الأكواد خلال ثوانٍ.",
+      "cta": "تسوّق بطاقات PSN",
+      "legal": "Grand Theft Auto VI علامة تجارية لشركة Take-Two Interactive Software, Inc. وPlayStation وPSN علامتان تجاريتان لشركة Sony Interactive Entertainment Inc. إي-جيفتلي غير تابعة لأيٍّ منهما ولا تحظى بتأييدهما."
+    }
+  },
   "newsletter": {
     "title": "كن أول من يعرف بالعروض",
     "body": "احصل على عروض حصرية ومنتجات جديدة وعروض خاصة.",

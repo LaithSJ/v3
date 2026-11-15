@@ -16,6 +16,7 @@ import HowItWorks from "@/components/home/HowItWorks";
 import BrandValues from "@/components/home/BrandValues";
 import GlobalCards from "@/components/home/GlobalCards";
 import CategoryBrands from "@/components/home/CategoryBrands";
+import CampaignBanner from "@/components/home/CampaignBanner";
 import type { ProductLabels } from "@/components/ui/ProductCard";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { getHome, getNavigation } from "@/lib/api/catalog";
@@ -120,6 +121,7 @@ export default async function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structuredData(home, locale, dict.meta.homeCrumb)) }} />
       <Hero home={home} locale={locale} dict={dict} paymentMethods={nav.paymentMethods} />
       <Trust t={dict.trust} heading={dict.a11y.trustHeading} />
+      <CampaignBanner campaign={home.campaign} locale={locale} dict={dict} />
       <Categories categories={home.categories} locale={locale} t={dict.categories} />
       <FeaturedBrands home={home} locale={locale} t={dict.brands} />
       <BestSellers home={home} locale={locale} dict={dict} labels={labels} />
