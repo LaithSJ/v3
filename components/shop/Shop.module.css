@@ -41,7 +41,9 @@ html[lang="ar"] .head h1 { letter-spacing: 0; line-height: 1.4; }
 @keyframes slide { from { inset-inline-start: -35%; } to { inset-inline-start: 100%; } }
 
 /* ---------- filters ---------- */
-.aside { position: sticky; top: 140px; max-height: calc(100vh - 160px); overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-inline-end: 6px; }
+/* Sticky without an inner scroll area: --stick is set from the panel's height (see ShopResults),
+   so a short panel pins under the header and a tall one scrolls with the page until its end shows. */
+.aside { position: sticky; top: var(--stick, 140px); padding-bottom: 24px; }
 .sheetHead, .sheetFoot { display: none; }
 .group { border-bottom: 1px solid var(--line-2); padding-block: 4px 12px; }
 .group:first-child { border-top: 1px solid var(--line-2); }
@@ -69,6 +71,7 @@ html[dir="rtl"] .closed .groupChev { transform: rotate(90deg); }
 .fSearch :global(.i) { position: absolute; inset-inline-start: 10px; top: 50%; translate: 0 -50%; color: var(--muted); }
 .fSearch input { width: 100%; height: 36px; border: 1px solid var(--line); border-radius: var(--r-sm); padding-inline: 32px 10px; font-size: 13.5px; background: #fff; outline: none; }
 .fSearch input:focus { border-color: var(--ink); }
+.longList { max-height: 320px; overflow-y: auto; overscroll-behavior: contain; margin-inline: -6px; padding-inline: 6px; scrollbar-width: thin; border-block: 1px solid var(--line-2); padding-block: 4px; }
 .fNone { font-size: 13px; color: var(--muted); padding: 6px 0; }
 .more { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 13px; font-weight: 600; color: var(--ink); }
 .up { transform: rotate(180deg); }
