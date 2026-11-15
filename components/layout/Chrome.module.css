@@ -42,7 +42,7 @@
 .top { display: grid; grid-template-columns: 1.6fr repeat(3, 1fr) 1.3fr; gap: 40px; padding-block: 56px 48px; }
 .about p { margin-top: 18px; max-width: 300px; line-height: 1.6; }
 .footLogo { display: inline-flex; align-items: center; height: 46px; padding-inline: 14px; border-radius: var(--r); background: #fff; }
-.footLogo img { height: 28px; width: auto; }
+.footLogo img { height: 24px; width: auto; }
 .followLabel { margin-top: 24px; font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #8C96AD; }
 .socials { display: flex; gap: 8px; margin-top: 12px; list-style: none; padding: 0; }
 .socials a { width: 40px; height: 40px; border-radius: var(--r-sm); border: 1px solid rgba(255,255,255,.12); display: grid; place-items: center; color: #D6DBE7; }
@@ -91,7 +91,7 @@
 .head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 14px 20px; border-bottom: 1px solid var(--line-2); min-height: 64px; }
 .head h2 { font-size: 18px; font-weight: 650; letter-spacing: -.02em; display: flex; align-items: center; gap: 8px; }
 .head h2 small { font-family: var(--font); font-size: 13px; color: var(--muted); font-weight: 500; }
-.head img { height: 30px; width: auto; }
+.head img { height: 26px; width: auto; }
 .iconBtn { position: relative; display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-sm); }
 .iconBtn:hover { background: var(--soft); }
 .body { flex: 1; overflow: auto; }

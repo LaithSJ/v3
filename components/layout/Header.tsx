@@ -149,7 +149,7 @@ export default function Header({ locale, dict, nav }: { locale: Locale; dict: Di
       }}
       logo={
         <Link className={s.logo} href={routes.home(locale)} aria-label={dict.a11y.home}>
-          <Image src="/media/logo.webp" alt="" width={779} height={320} priority sizes="90px" />
+          <Image src="/media/logo-tight.webp" alt="" width={535} height={178} priority sizes="120px" />
         </Link>
       }
       search={

@@ -54,7 +54,7 @@ export default function Footer({ locale, dict, nav, year }: { locale: Locale; di
         <div className={s.top}>
           <div className={s.about}>
             <Link href={routes.home(locale)} className={s.footLogo} aria-label={dict.a11y.home}>
-              <Image src="/media/logo.webp" alt="" width={779} height={320} sizes="90px" />
+              <Image src="/media/logo-tight.webp" alt="" width={535} height={178} sizes="90px" />
             </Link>
             <p>{t.about}</p>
             <div className={s.followLabel}>{t.follow}</div>

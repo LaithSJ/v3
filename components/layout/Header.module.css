@@ -8,7 +8,7 @@
 }
 .menuBtn { grid-area: menu; display: none !important; }
 .logo { grid-area: logo; display: inline-flex; align-items: center; }
-.logo img { height: 34px; width: auto; }
+.logo img { height: 32px; width: auto; }
 .catBtn { grid-area: cat; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding-inline: 14px; border-radius: var(--r); background: var(--soft); font-weight: 600; font-size: 14px; transition: background .2s; }
 .catBtn:hover, .catBtn[aria-expanded="true"] { background: var(--soft-2); }
 .chev { width: 14px; height: 14px; transition: transform .2s; }
@@ -145,7 +145,7 @@ html[lang="ar"] .megaInner h4 { letter-spacing: 0; }
 /* Mobile: two-row app-style header */
 @media (max-width: 767px) {
   .main { grid-template-columns: auto 1fr auto; grid-template-areas: "menu logo actions" "search search search"; height: auto; row-gap: 10px; column-gap: 4px; padding-block: 10px 12px; }
-  .logo img { height: 30px; }
+  .logo img { height: 28px; }
   .form { height: 44px; }
   .kbd { display: none; }
   .actions .account, .actions .wishBtn { display: none; }

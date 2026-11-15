@@ -36,7 +36,7 @@ function MenuDrawer({ t, categories }: { t: OverlayLabels; categories: Category[
     <aside className={`${s.drawer} ${s.left} ${open ? s.drawerOpen : ""}`} aria-label={t.a11y.menu} aria-hidden={!open} inert={!open}>
       <div className={s.head}>
         <Link href={routes.home(locale)} onClick={closeDrawer} aria-label={t.a11y.home}>
-          <Image src="/media/logo.webp" alt="" width={779} height={320} sizes="80px" />
+          <Image src="/media/logo-tight.webp" alt="" width={535} height={178} sizes="80px" />
         </Link>
         <button type="button" className={s.iconBtn} aria-label={t.a11y.close} onClick={closeDrawer}><Icon name="x" /></button>
       </div>
