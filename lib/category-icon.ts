@@ -10,6 +10,7 @@ const MAP: Record<string, IconName> = {
   software: "monitor",
   telecommunication: "phone",
   "payment-cards": "card",
+  transportation: "car",
 };
 
 export const categoryIcon = (slug: string): IconName => MAP[slug] ?? "grid";

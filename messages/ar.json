@@ -45,6 +45,7 @@
   },
   "header": {
     "allCategories": "جميع الفئات",
+    "more": "المزيد",
     "searchPlaceholder": "ابحث عن بطاقات الهدايا والألعاب والاشتراكات...",
     "searchButton": "بحث",
     "cancel": "إلغاء",
@@ -135,14 +136,15 @@
     "eyebrow": "تصفّح",
     "title": "تسوّق حسب الفئة",
     "all": "جميع الفئات",
-    "products": "{n} منتج"
+    "products": "zero=لا منتجات|one=منتج واحد|two=منتجان|few={n} منتجات|many={n} منتجًا|other={n} منتج"
   },
   "brands": {
     "eyebrow": "أشهر العلامات",
     "title": "علامات تجارية مميزة",
     "sub": "العلامات التي تعرفها، متوفرة لكل المناطق الرئيسية.",
     "all": "كل العلامات ({n})",
-    "meta": "{n} منتج · يبدأ من {price}",
+    "count": "zero=لا منتجات|one=منتج واحد|two=منتجان|few={n} منتجات|many={n} منتجًا|other={n} منتج",
+    "from": " · يبدأ من {price}",
     "instant": "فوري"
   },
   "bestSellers": {
@@ -173,7 +175,7 @@
   "platforms": {
     "eyebrow": "منظومتك",
     "title": "تسوّق حسب المنصة",
-    "products": "{n} منتج"
+    "products": "zero=لا منتجات|one=منتج واحد|two=منتجان|few={n} منتجات|many={n} منتجًا|other={n} منتج"
   },
   "why": {
     "eyebrow": "لماذا إي-جيفتلي",

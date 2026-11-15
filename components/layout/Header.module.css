@@ -90,7 +90,7 @@ html[lang="ar"] .ddTitle { letter-spacing: 0; }
 /* Category nav row */
 .nav { display: flex; align-items: center; justify-content: space-between; height: 46px; }
 .links { display: flex; align-items: center; gap: 2px; height: 100%; }
-.link { position: relative; display: inline-flex; align-items: center; gap: 5px; height: 100%; padding-inline: 12px; font-size: 14px; font-weight: 500; color: var(--ink-2); transition: color .15s; }
+.link { position: relative; display: inline-flex; align-items: center; gap: 5px; height: 100%; padding-inline: 12px; font-size: 14px; font-weight: 500; color: var(--ink-2); white-space: nowrap; transition: color .15s; }
 .link:first-child { padding-inline-start: 0; }
 .link .chev { width: 13px; height: 13px; color: var(--muted-2); }
 .link:hover, .linkActive { color: var(--ink); }
@@ -99,7 +99,7 @@ html[lang="ar"] .ddTitle { letter-spacing: 0; }
 .link:first-child::after { inset-inline-start: 0; }
 .linkActive::after { transform: scaleX(1); }
 .hot { color: var(--accent-ink); font-weight: 600; }
-.aside { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.aside { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); white-space: nowrap; min-width: 0; overflow: hidden; }
 .aside :global(.i) { width: 15px; height: 15px; color: var(--ok); }
 
 /* Mega menu */

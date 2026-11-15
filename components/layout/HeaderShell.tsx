@@ -28,7 +28,11 @@ type Labels = {
   navAside: string;
   bestSellers: string;
   topup: string;
+  more: string;
 };
+
+/** Category links shown in the nav bar; the rest sit behind "More" (the all-categories panel). */
+const NAV_MAX = 4;
 
 type Props = {
   t: Labels;
@@ -176,7 +180,7 @@ export default function HeaderShell({ t, logo, search, accountHref, categories, 
 
         <nav className={`container ${s.nav}`} aria-label={t.navLabel}>
           <div className={s.links}>
-            {categories.map((c) => (
+            {categories.slice(0, NAV_MAX).map((c) => (
               <Link
                 key={c.slug}
                 href={routes.category(locale, c.slug)}
@@ -189,6 +193,18 @@ export default function HeaderShell({ t, logo, search, accountHref, categories, 
                 <Icon name="chevron-down" className={s.chev} />
               </Link>
             ))}
+            {categories.length > NAV_MAX ? (
+              <Link
+                href={routes.shop(locale)}
+                className={`${s.link} ${mega === "all" ? s.linkActive : ""}`}
+                onMouseEnter={() => hoverOpen("all")}
+                aria-expanded={mega === "all"}
+                aria-controls="mega-menu"
+              >
+                <span>{t.more}</span>
+                <Icon name="chevron-down" className={s.chev} />
+              </Link>
+            ) : null}
             <Link href={`${routes.home(locale)}#topup`} className={`${s.link} ${s.hot}`} onMouseEnter={hoverClose}>{t.topup}</Link>
             <Link href={`${routes.home(locale)}#bestsellers`} className={s.link} onMouseEnter={hoverClose}>{t.bestSellers}</Link>
           </div>

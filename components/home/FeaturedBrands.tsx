@@ -6,7 +6,7 @@ import SectionHead from "./SectionHead";
 import { cardStyle } from "@/lib/card-art/style";
 import { routes } from "@/lib/routes";
 import { formatCount } from "@/lib/format";
-import { fmt } from "@/i18n/fmt";
+import { fmt, fmtCount } from "@/i18n/fmt";
 import type { Home } from "@/lib/api/schemas";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -14,7 +14,7 @@ import s from "./Home.module.css";
 
 export default function FeaturedBrands({ home, locale, t }: { home: Home; locale: Locale; t: Dictionary["brands"] }) {
   if (!home.featuredBrands.length) return null;
-  const [before, after] = t.meta.split("{price}");
+  const [before, after] = t.from.split("{price}");
   return (
     <section className="section container" aria-labelledby="brands-title">
       <SectionHead id="brands-title" eyebrow={t.eyebrow} title={t.title} sub={t.sub} link={{ href: routes.shop(locale), label: fmt(t.all, { n: home.stats.brands }) }} />
@@ -25,7 +25,8 @@ export default function FeaturedBrands({ home, locale, t }: { home: Home; locale
             <div className={s.btTxt}>
               <h3>{b.name}</h3>
               <span className={s.btMeta}>
-                {fmt(before, { n: formatCount(b.productCount, locale) })}
+                {fmtCount(t.count, b.productCount, locale, formatCount(b.productCount, locale))}
+                {b.fromPrice !== null ? before : null}
                 {b.fromPrice !== null ? <Price usd={b.fromPrice} /> : null}
                 {after ?? ""}
               </span>

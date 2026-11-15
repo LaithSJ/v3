@@ -45,6 +45,7 @@
   },
   "header": {
     "allCategories": "All categories",
+    "more": "More",
     "searchPlaceholder": "Search gift cards, games and subscriptions...",
     "searchButton": "Search",
     "cancel": "Cancel",
@@ -135,14 +136,15 @@
     "eyebrow": "Browse",
     "title": "Shop by category",
     "all": "All categories",
-    "products": "{n} products"
+    "products": "one={n} product|other={n} products"
   },
   "brands": {
     "eyebrow": "Top brands",
     "title": "Featured brands",
     "sub": "The names you know, with stock in every major region.",
     "all": "All {n} brands",
-    "meta": "{n} products · from {price}",
+    "count": "one={n} product|other={n} products",
+    "from": " · from {price}",
     "instant": "Instant"
   },
   "bestSellers": {
@@ -173,7 +175,7 @@
   "platforms": {
     "eyebrow": "Your ecosystem",
     "title": "Shop by platform",
-    "products": "{n} products"
+    "products": "one={n} product|other={n} products"
   },
   "why": {
     "eyebrow": "Why eGiftly",

@@ -5,7 +5,7 @@ import SectionHead from "./SectionHead";
 import { categoryIcon } from "@/lib/category-icon";
 import { routes } from "@/lib/routes";
 import { formatCount } from "@/lib/format";
-import { fmt } from "@/i18n/fmt";
+import { fmtCount } from "@/i18n/fmt";
 import type { Home } from "@/lib/api/schemas";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -16,7 +16,7 @@ export default function Categories({ categories, locale, t }: { categories: Home
   return (
     <section className="section container" id="categories" aria-labelledby="cat-title">
       <SectionHead id="cat-title" eyebrow={t.eyebrow} title={t.title} link={{ href: routes.shop(locale), label: t.all }} />
-      <div className={`${s.catGrid} ${categories.length <= 4 ? s.catGrid4 : ""} rail`}>
+      <div className={`${s.catGrid} ${categories.length <= 4 || categories.length > 6 ? s.catGrid4 : ""} rail`}>
         {categories.map((c) => (
           <Link key={c.slug} href={routes.category(locale, c.slug)} className={s.catTile}>
             <div className={s.catVis}>
@@ -28,7 +28,7 @@ export default function Categories({ categories, locale, t }: { categories: Home
               ))}
             </div>
             <div className={s.catBody}>
-              <div><h3>{c.name}</h3><span>{fmt(t.products, { n: formatCount(c.productCount, locale) })}</span></div>
+              <div><h3>{c.name}</h3><span>{fmtCount(t.products, c.productCount, locale, formatCount(c.productCount, locale))}</span></div>
               <span className={s.go}><Icon name="arrow-right" className="flip" /></span>
             </div>
           </Link>

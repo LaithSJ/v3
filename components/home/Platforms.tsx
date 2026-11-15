@@ -4,7 +4,7 @@ import SectionHead from "./SectionHead";
 import { cardStyle, platformStyle } from "@/lib/card-art/style";
 import { routes } from "@/lib/routes";
 import { formatCount } from "@/lib/format";
-import { fmt } from "@/i18n/fmt";
+import { fmtCount } from "@/i18n/fmt";
 import type { Home } from "@/lib/api/schemas";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -28,7 +28,7 @@ export default function Platforms({ platforms, locale, t }: { platforms: Home["p
               <span className={s.pIc}><Icon name={isIconName(ps.icon) ? ps.icon : "grid"} /></span>
               <div>
                 <div className={s.pName}>{b.name}</div>
-                <div className={s.pSub}><span>{fmt(t.products, { n: formatCount(b.productCount, locale) })}</span><Icon name="arrow-right" className="flip" /></div>
+                <div className={s.pSub}><span>{fmtCount(t.products, b.productCount, locale, formatCount(b.productCount, locale))}</span><Icon name="arrow-right" className="flip" /></div>
               </div>
             </Link>
           );

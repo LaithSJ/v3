@@ -145,6 +145,7 @@ export default function Header({ locale, dict, nav }: { locale: Locale; dict: Di
         navAside: dict.header.navAside,
         bestSellers: dict.header.bestSellers,
         topup: dict.header.topup,
+        more: dict.header.more,
       }}
       logo={
         <Link className={s.logo} href={routes.home(locale)} aria-label={dict.a11y.home}>
