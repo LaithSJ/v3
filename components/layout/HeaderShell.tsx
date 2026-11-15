@@ -43,10 +43,15 @@ type Props = {
   panels: Record<MegaKey, ReactNode>;
 };
 
-/** Dropdown with outside-click and Escape handling. */
+/** Dropdown with outside-click and Escape handling; closes whenever the search opens. */
 function Dropdown({ label, children, ariaLabel }: { label: ReactNode; children: (close: () => void) => ReactNode; ariaLabel: string }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const onSearch = () => setOpen(false);
+    window.addEventListener("egiftly:search-opened", onSearch);
+    return () => window.removeEventListener("egiftly:search-opened", onSearch);
+  }, []);
   useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false);
