@@ -643,6 +643,7 @@
     "metaDeep": "{name} Gift Cards | {parents} | Egiftly",
     "descCategory": "Buy {name} digital gift cards instantly. Browse all denominations, compare prices, and get instant email delivery.",
     "descDeep": "Buy {name} digital gift cards instantly. Secure checkout and instant email delivery.",
-    "more": "+{n} more"
+    "more": "+{n} more",
+    "less": "Show less"
   }
 }

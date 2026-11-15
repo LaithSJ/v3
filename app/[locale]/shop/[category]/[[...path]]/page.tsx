@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import Icon from "@/components/ui/Icon";
 import ShopResults from "@/components/shop/ShopResults";
+import ChildChips from "@/components/shop/ChildChips";
 import type { ProductLabels } from "@/components/ui/ProductCard";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { getSearchResults } from "@/lib/api/catalog";
@@ -120,32 +121,20 @@ async function Tree({ params, searchParams }: { params: Params; searchParams: Se
 
 const CHILDREN_SHOWN = 8;
 
-/**
- * The next level down (brands of a category, countries of a brand, plans of a country). The
- * first 8 show; the rest open from "+N more" (a <details>, so the links stay in the HTML).
- */
+/** The next level down (brands of a category, countries of a brand, plans of a country). */
 function Children({ node, segments, locale, dict }: { node: ShopNode; segments: string[]; locale: Locale; dict: Dictionary }) {
   if (node.level === "subBrand" || node.children.length < 2) return null;
   const nf = new Intl.NumberFormat(intlLocale(locale));
-  const chip = (c: ShopNode["children"][number]) => (
-    <Link key={c.slug} href={`/${locale}${urlPath([...segments, c.slug])}`} className={s.child}>
-      <b>{c.name}</b>
-      <small>{fmtCount(dict.pdp.cards, c.count, locale, nf.format(c.count))}</small>
-    </Link>
-  );
-  const rest = node.children.slice(CHILDREN_SHOWN);
+  const items = node.children.map((c) => ({
+    slug: c.slug,
+    name: c.name,
+    meta: fmtCount(dict.pdp.cards, c.count, locale, nf.format(c.count)),
+    href: `/${locale}${urlPath([...segments, c.slug])}`,
+  }));
   return (
     <nav className={s.children} aria-label={dict.tree.browse[node.level]}>
       <span>{dict.tree.browse[node.level]}</span>
-      <div className={s.childList}>
-        {node.children.slice(0, CHILDREN_SHOWN).map(chip)}
-        {rest.length ? (
-          <details className={s.moreChildren}>
-            <summary>{fmt(dict.tree.more, { n: nf.format(rest.length) })}</summary>
-            <div className={s.childList}>{rest.map(chip)}</div>
-          </details>
-        ) : null}
-      </div>
+      <ChildChips items={items} shown={CHILDREN_SHOWN} moreLabel={fmt(dict.tree.more, { n: nf.format(items.length - CHILDREN_SHOWN) })} lessLabel={dict.tree.less} />
     </nav>
   );
 }
