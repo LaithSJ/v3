@@ -350,7 +350,15 @@
     "docs": "API documentation",
     "sitemap": "Sitemap",
     "rights": "© {year} eGiftly. All rights reserved.",
-    "legal": "Brand names and trademarks belong to their respective owners. Card artwork is a stylised illustration, not official brand imagery."
+    "legal": "Brand names and trademarks belong to their respective owners. Card artwork is a stylised illustration, not official brand imagery.",
+    "supportTitle": "Need help with an order?",
+    "supportSub": "Real people answer in English and Arabic.",
+    "email": "Email",
+    "whatsapp": "WhatsApp",
+    "phoneUae": "UAE phone",
+    "follow": "Follow eGiftly",
+    "help": "Help",
+    "allCategories": "All categories"
   },
   "payments": {
     "card": "Visa / Mastercard",
