@@ -90,6 +90,20 @@ export default function HeaderShell({ t, logo, search, accountHref, categories, 
     return () => document.removeEventListener("keydown", onKey);
   }, [mega]);
 
+  // Only one header overlay at a time: the mega menu closes when search opens, and opening
+  // the mega menu tells search to close.
+  useEffect(() => {
+    const onSearch = () => {
+      clearTimeout(timer.current);
+      setMega(null);
+    };
+    window.addEventListener("egiftly:search-opened", onSearch);
+    return () => window.removeEventListener("egiftly:search-opened", onSearch);
+  }, []);
+  useEffect(() => {
+    if (mega) window.dispatchEvent(new Event("egiftly:mega-opened"));
+  }, [mega]);
+
   // Close the menu after navigation.
   // eslint-disable-next-line react-hooks/set-state-in-effect -- reset UI state on route change
   useEffect(() => setMega(null), [pathname]);

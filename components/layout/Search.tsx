@@ -100,6 +100,7 @@ export default function Search({ t }: { t: Labels }) {
   const onFocus = () => {
     setRecent(readRecent());
     setOpen(true);
+    window.dispatchEvent(new Event("egiftly:search-opened"));
     if (window.innerWidth < 768) {
       setFull(true);
       document.body.style.overflow = "hidden";
@@ -123,11 +124,14 @@ export default function Search({ t }: { t: Labels }) {
       input.current?.focus();
     };
     const onQuery = (e: Event) => setQ((e as CustomEvent<string>).detail ?? "");
+    const onMega = () => close();
     window.addEventListener("keydown", onKey);
     document.addEventListener("mousedown", onDown);
     window.addEventListener("egiftly:search", onOpen);
     window.addEventListener("egiftly:query", onQuery);
+    window.addEventListener("egiftly:mega-opened", onMega);
     return () => {
+      window.removeEventListener("egiftly:mega-opened", onMega);
       window.removeEventListener("keydown", onKey);
       document.removeEventListener("mousedown", onDown);
       window.removeEventListener("egiftly:search", onOpen);
