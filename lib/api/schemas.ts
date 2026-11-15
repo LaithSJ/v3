@@ -150,3 +150,26 @@ export const sitemapSchema = z.object({
   products: z.array(z.object({ slug: z.string(), lastUpdatedAt: z.string().nullable() })),
 });
 export type SitemapData = z.infer<typeof sitemapSchema>;
+
+/** GET /v3/product/{slug}: the product page. */
+export const productPageSchema = z.object({
+  product: productSchema,
+  seo: z.object({ title: z.string().nullable(), description: z.string().nullable(), keywords: z.string().nullable(), image: z.string().nullable() }),
+  brand: brandTile,
+  about: z.string().nullable(),
+  redeem: z.string().nullable(),
+  regions: z.array(z.object({ code: z.string().nullable(), count: z.number(), slug: z.string() })),
+  amounts: z.array(productSchema),
+  related: z.array(productSchema),
+  qtyLimit: z.number(),
+});
+export type ProductPage = z.infer<typeof productPageSchema>;
+
+/** GET /v3/product/{slug}/stock: v2's live stock check. */
+export const stockSchema = z.object({
+  inStock: z.boolean(),
+  currentPrice: z.union([z.string(), z.number()]).transform(Number),
+  newPrice: z.union([z.string(), z.number()]).transform(Number),
+  priceChanged: z.boolean(),
+});
+export type Stock = z.infer<typeof stockSchema>;

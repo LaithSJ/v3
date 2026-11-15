@@ -1,6 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
-import { apiFetch } from "./client";
-import { homeSchema, navigationSchema, searchResultsSchema, searchSchema, sitemapSchema } from "./schemas";
+import { ApiError, apiFetch } from "./client";
+import { homeSchema, navigationSchema, productPageSchema, searchResultsSchema, searchSchema, sitemapSchema, stockSchema } from "./schemas";
 import { getLocale } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/config";
 import type { ShopParams } from "@/lib/shop";
@@ -40,6 +40,27 @@ export async function getSearchResults(params: ShopParams, locale: Locale) {
   cacheTag("search");
   const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v) as [string, string][]);
   return apiFetch(`/search?${qs}`, searchResultsSchema, { locale, timeoutMs: 10_000 });
+}
+
+/**
+ * A product page's data, or null when the product doesn't exist or isn't for sale (API 404).
+ * Cached per (slug, locale) like the home data; prices refresh within five minutes.
+ */
+export async function getProduct(slug: string, locale: Locale) {
+  "use cache";
+  cacheLife({ stale: 60, revalidate: 300, expire: 86_400 });
+  cacheTag("product", `product:${slug}`);
+  try {
+    return await apiFetch(`/product/${encodeURIComponent(slug)}`, productPageSchema, { locale });
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 404) return null;
+    throw e;
+  }
+}
+
+/** Live stock (asks suppliers): uncached, called from the browser through /api/stock. */
+export async function getStock(slug: string, locale: Locale) {
+  return apiFetch(`/product/${encodeURIComponent(slug)}/stock`, stockSchema, { locale, timeoutMs: 15_000 });
 }
 
 /** Category tree and product slugs for sitemap.xml (same sources as the current site's sitemap). */

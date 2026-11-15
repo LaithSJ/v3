@@ -1,0 +1,112 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Icon from "@/components/ui/Icon";
+import { useSite } from "@/components/providers/SiteProvider";
+import { toCartProduct } from "@/components/ui/ProductCard";
+import { fmt } from "@/i18n/fmt";
+import type { Product, Stock } from "@/lib/api/schemas";
+import type { Dictionary } from "@/i18n/dictionaries";
+import s from "./Pdp.module.css";
+
+type T = Dictionary["pdp"];
+type StockState = "checking" | "in" | "out" | "unknown";
+
+/**
+ * Price, live stock, quantity and the buy buttons. Stock is asked live (suppliers) after the
+ * page loads; until it answers, or if the check fails, buying stays possible and checkout
+ * confirms availability, as on the current site.
+ */
+export default function BuyBox({ product, qtyLimit, t, labels }: { product: Product; qtyLimit: number; t: T; labels: { addedTitle: string; viewCart: string; off: string } }) {
+  const { price, addToCart, toast, openDrawer, locale } = useSite();
+  const [qty, setQty] = useState(1);
+  const [stock, setStock] = useState<StockState>("checking");
+  const [livePrice, setLivePrice] = useState(product.price);
+  const [added, setAdded] = useState(false);
+
+  useEffect(() => {
+    const ctrl = new AbortController();
+    fetch(`/api/stock/${encodeURIComponent(product.slug)}?locale=${locale}`, { signal: ctrl.signal })
+      .then((r) => (r.ok ? (r.json() as Promise<Stock>) : Promise.reject(new Error(String(r.status)))))
+      .then((d) => {
+        setStock(d.inStock ? "in" : "out");
+        if (d.priceChanged && d.newPrice > 0) setLivePrice(d.newPrice);
+      })
+      .catch((e: Error) => e.name !== "AbortError" && setStock("unknown"));
+    return () => ctrl.abort();
+  }, [product.slug, locale]);
+
+  const item = { ...toCartProduct(product), price: livePrice };
+  const out = stock === "out";
+  const add = (andCheckout = false) => {
+    addToCart(item, qty, qtyLimit);
+    if (andCheckout) {
+      openDrawer("cart");
+      return;
+    }
+    setAdded(true);
+    setTimeout(() => setAdded(false), 1600);
+    toast({ title: labels.addedTitle, sub: `${qty} × ${product.name}`, product: item, action: { label: labels.viewCart, run: () => openDrawer("cart") } });
+  };
+
+  return (
+    <>
+      <div className={s.priceBox}>
+        <div>
+          <div className={s.pbMain}>
+            <b className="tabular">{price(livePrice * qty)}</b>
+            {product.priceBeforeDiscount ? <s className="tabular">{price(product.priceBeforeDiscount * qty)}</s> : null}
+            {product.discountPercent ? <span className={s.save}>{fmt(labels.off, { n: product.discountPercent })}</span> : null}
+          </div>
+          {livePrice !== product.price ? <p className={s.pbNote}>{t.priceUpdated}</p> : null}
+        </div>
+        <div className={s.pbMeta}>
+          <span className={`${s.stock} ${s[`stock_${stock}`] ?? ""}`} role="status">
+            {stock === "checking" ? t.checking : stock === "in" ? t.inStock : stock === "out" ? t.outOfStock : t.stockUnknown}
+          </span>
+          <span>{t.delivery}</span>
+        </div>
+      </div>
+
+      {out ? <p className={s.outNote}><Icon name="alert" className="i-sm" />{t.outNote}</p> : null}
+
+      <div className={s.actions}>
+        <div className={s.qty} role="group" aria-label={fmt(t.qtyMax, { n: qtyLimit })}>
+          <button type="button" aria-label="−" onClick={() => setQty((q) => Math.max(1, q - 1))} disabled={qty <= 1}><Icon name="minus" /></button>
+          <span className="tabular" aria-live="polite">{qty}</span>
+          <button type="button" aria-label="+" onClick={() => setQty((q) => Math.min(qtyLimit, q + 1))} disabled={qty >= qtyLimit}><Icon name="plus" /></button>
+        </div>
+        <button type="button" className={`btn btn-primary ${s.add} ${added ? s.added : ""}`} onClick={() => add()} disabled={out}>
+          <Icon name={added ? "check" : "bag"} />{added ? t.added : t.add}
+        </button>
+      </div>
+      <button type="button" className={`btn btn-dark ${s.buyNow}`} onClick={() => add(true)} disabled={out}>
+        <Icon name="zap" />{t.buyNow}
+      </button>
+      <p className={s.qtyNote}>{fmt(t.qtyMax, { n: qtyLimit })}</p>
+    </>
+  );
+}
+
+/** Share (native sheet, else copy the link) and wishlist (needs an account, like elsewhere). */
+export function Tools({ t, signIn, name }: { t: T; signIn: string; name: string }) {
+  const { toast } = useSite();
+  const share = async () => {
+    const url = window.location.href.split("?")[0];
+    try {
+      if (navigator.share) await navigator.share({ title: name, url });
+      else {
+        await navigator.clipboard.writeText(url);
+        toast({ title: t.linkCopied });
+      }
+    } catch {
+      /* dismissed */
+    }
+  };
+  return (
+    <div className={s.tools}>
+      <button type="button" className={s.tool} aria-label={t.share} onClick={share}><Icon name="share" /></button>
+      <button type="button" className={s.tool} aria-label={t.wishlist} onClick={() => toast({ title: signIn })}><Icon name="heart" /></button>
+    </div>
+  );
+}

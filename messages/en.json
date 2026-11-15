@@ -454,7 +454,11 @@
     "TW": "Taiwan",
     "GLOBAL": "Global",
     "MENA": "MENA",
-    "GCC": "GCC"
+    "GCC": "GCC",
+    "WW": "Worldwide",
+    "AR": "Argentina",
+    "NZ": "New Zealand",
+    "TH": "Thailand"
   },
   "errors": {
     "notFoundTitle": "Page not found",
@@ -527,5 +531,106 @@
     "loading": "Updating results…",
     "metaQuery": "\"{q}\" — Search Results | Egiftly",
     "metaAll": "Browse Gift Cards | Egiftly"
+  },
+  "pdp": {
+    "instant": "Instant delivery",
+    "digital": "Digital code",
+    "views": {
+      "card": [
+        "Gift card",
+        "Card front"
+      ],
+      "image": [
+        "Product image",
+        "Official"
+      ],
+      "code": [
+        "Your code",
+        "After payment"
+      ]
+    },
+    "codeMock": {
+      "title": "Your code is ready",
+      "label": "Redeem code",
+      "copy": "Copy",
+      "foot": "Also saved in My orders"
+    },
+    "share": "Share",
+    "linkCopied": "Link copied",
+    "wishlist": "Save to wishlist",
+    "kinds": {
+      "gift": "Digital gift card",
+      "game": "In-game credit",
+      "subscription": "Subscription"
+    },
+    "region": "Region",
+    "regionHelp": "Which region is my account?",
+    "regionSteps": [
+      "Open your account settings on the console, app or website.",
+      "Find Country / Region under your account information.",
+      "Pick the same region here. Codes only work in the region they're issued for."
+    ],
+    "regionNote": "Works only with {region} accounts.",
+    "regionGlobal": "Works with accounts in any region.",
+    "regionNone": "Check the product name for the store region before you buy.",
+    "amount": "Choose amount",
+    "options": "one={n} option|other={n} options",
+    "checking": "Checking availability…",
+    "inStock": "In stock",
+    "outOfStock": "Out of stock",
+    "stockUnknown": "Availability is confirmed at checkout",
+    "priceUpdated": "Price updated to the latest supplier price",
+    "delivery": "Delivered by email and in My orders, usually within seconds",
+    "qtyMax": "Up to {n} per order",
+    "add": "Add to cart",
+    "added": "Added",
+    "buyNow": "Buy now",
+    "outNote": "This card is out of stock right now. Try another amount or region.",
+    "promise": [
+      {
+        "t": "Instant delivery",
+        "s": "Your code arrives by email and in your account, usually within seconds."
+      },
+      {
+        "t": "Secure checkout",
+        "s": "Encrypted payments with card, wallet or crypto."
+      },
+      {
+        "t": "Real support",
+        "s": "Our team answers in English and Arabic."
+      }
+    ],
+    "payWith": "Pay with",
+    "tabs": {
+      "desc": "Description",
+      "redeem": "How to redeem",
+      "region": "Region"
+    },
+    "about": "About {brand}",
+    "facts": "Details",
+    "fact": {
+      "brand": "Brand",
+      "category": "Category",
+      "region": "Region",
+      "value": "Value",
+      "type": "Type",
+      "delivery": "Delivery",
+      "deliveryValue": "Instant, by email"
+    },
+    "redeemFallback": [
+      "Complete your order. Your code arrives by email and in My orders.",
+      "Open the email and follow its redeem instructions.",
+      "Usually this means entering the code in the brand's store or app."
+    ],
+    "regionsTitle": "{brand} regions",
+    "regionsNote": "Codes only work on accounts from the region they're issued for. Pick the card that matches your account.",
+    "cards": "one={n} card|other={n} cards",
+    "thisCard": "This card",
+    "noRegion": "Not specified",
+    "related": "More in {category}",
+    "relatedEyebrow": "You might also like",
+    "viewAll": "View all",
+    "metaDescription": "Buy {name} for {price}. Instant delivery to your inbox. Secure checkout.",
+    "moreRegions": "+{n} more regions"
   }
 }

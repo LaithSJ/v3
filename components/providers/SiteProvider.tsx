@@ -29,7 +29,8 @@ type Ctx = {
   cart: CartLine[];
   cartCount: number;
   cartTotal: number;
-  addToCart: (p: CartProduct) => void;
+  /** Adds `qty` (default 1) of a product, never more than `max` in total (default 99). */
+  addToCart: (p: CartProduct, qty?: number, max?: number) => void;
   setQty: (id: number, qty: number) => void;
   removeFromCart: (id: number) => void;
   drawer: "menu" | "cart" | null;
@@ -118,10 +119,12 @@ export function SiteProvider({ locale, currencies, children }: { locale: Locale;
     [dismissToast],
   );
 
-  const addToCart = useCallback((p: CartProduct) => {
+  const addToCart = useCallback((p: CartProduct, qty = 1, max = 99) => {
     setCart((lines) => {
       const found = lines.find((l) => l.id === p.id);
-      return found ? lines.map((l) => (l.id === p.id ? { ...l, qty: Math.min(99, l.qty + 1) } : l)) : [...lines, { ...p, qty: 1 }];
+      return found
+        ? lines.map((l) => (l.id === p.id ? { ...l, qty: Math.min(max, l.qty + qty) } : l))
+        : [...lines, { ...p, qty: Math.min(max, qty) }];
     });
   }, []);
   const setQty = useCallback((id: number, qty: number) => {
