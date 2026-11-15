@@ -377,21 +377,9 @@ html[lang="ar"] .news h2 { letter-spacing: 0; line-height: 1.35; }
 .step h3 { font-size: 17px; font-weight: 600; letter-spacing: -.015em; }
 .step p { font-size: 14px; color: var(--muted); margin-top: 6px; line-height: 1.55; }
 
-/* ---------- FAQ ---------- */
-.faq { display: grid; grid-template-columns: 1fr 1.4fr; gap: 64px; align-items: start; }
-.faqLinks { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 24px; }
-.faqList { border-top: 1px solid var(--line); }
-.qa { border-bottom: 1px solid var(--line); }
-.qa summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 0; font-size: 16px; font-weight: 600; color: var(--ink); }
-.qa summary::-webkit-details-marker { display: none; }
-.qa summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
-.qaIc { flex: none; width: 18px; height: 18px; color: var(--muted); transition: transform .2s var(--ease); }
-.qa[open] .qaIc { transform: rotate(45deg); }
-.qa p { color: var(--muted); font-size: 15px; line-height: 1.6; padding-bottom: 20px; padding-inline-end: 40px; }
 
 @media (max-width: 1099px) {
   .way { grid-template-columns: 1fr; }
-  .faq { grid-template-columns: 1fr; gap: 28px; }
 }
 @media (max-width: 767px) {
   .wayPanel { padding: 18px; border-radius: var(--r-lg); }
@@ -402,8 +390,6 @@ html[lang="ar"] .news h2 { letter-spacing: 0; line-height: 1.35; }
   .step { padding: 20px; }
   .stepTop { margin-bottom: 14px; }
   .stepNo { font-size: 32px; }
-  .qa summary { font-size: 15px; padding: 16px 0; }
-  .qa p { padding-inline-end: 0; }
 }
 
 /* ---------- Top {category} brands ---------- */

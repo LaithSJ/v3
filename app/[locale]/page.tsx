@@ -13,7 +13,6 @@ import Newsletter from "@/components/home/Newsletter";
 import NewArrivals from "@/components/home/NewArrivals";
 import ShopYourWay from "@/components/home/ShopYourWay";
 import HowItWorks from "@/components/home/HowItWorks";
-import Faq from "@/components/home/Faq";
 import BrandValues from "@/components/home/BrandValues";
 import GlobalCards from "@/components/home/GlobalCards";
 import CategoryBrands from "@/components/home/CategoryBrands";
@@ -54,7 +53,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-function structuredData(home: Home, locale: Locale, homeCrumb: string, faq: Dictionary["faq"]) {
+function structuredData(home: Home, locale: Locale, homeCrumb: string) {
   const best = home.bestSellers.tabs[0]?.products ?? [];
   return [
     {
@@ -105,16 +104,6 @@ function structuredData(home: Home, locale: Locale, homeCrumb: string, faq: Dict
         },
       })),
     },
-    {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      inLanguage: locale,
-      mainEntity: faq.items.map((item) => ({
-        "@type": "Question",
-        name: item.q,
-        acceptedAnswer: { "@type": "Answer", text: item.a },
-      })),
-    },
   ];
 }
 
@@ -128,7 +117,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structuredData(home, locale, dict.meta.homeCrumb, dict.faq)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structuredData(home, locale, dict.meta.homeCrumb)) }} />
       <Hero home={home} locale={locale} dict={dict} paymentMethods={nav.paymentMethods} />
       <Trust t={dict.trust} heading={dict.a11y.trustHeading} />
       <Categories categories={home.categories} locale={locale} t={dict.categories} />
@@ -148,7 +137,6 @@ export default async function HomePage() {
       <Why home={home} locale={locale} t={dict.why} />
       <Offers offers={home.offers} locale={locale} t={dict.offers} labels={labels} />
       <WalletAndApi locale={locale} wallet={dict.wallet} api={dict.api} />
-      <Faq locale={locale} t={dict.faq} />
       <Newsletter t={dict.newsletter} />
     </>
   );

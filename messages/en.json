@@ -276,35 +276,6 @@
       }
     ]
   },
-  "faq": {
-    "eyebrow": "FAQ",
-    "title": "Questions, answered",
-    "sub": "Can't find what you're looking for? Our support team answers in English and Arabic.",
-    "all": "All FAQs",
-    "contact": "Contact support",
-    "items": [
-      {
-        "q": "How are digital gift cards delivered?",
-        "a": "Instantly by email. After you complete your purchase you receive an email with the gift card details and instructions on how to redeem it."
-      },
-      {
-        "q": "How do I redeem a digital gift card?",
-        "a": "Follow the instructions in the email. Usually this means entering the unique code on the brand's store or during its checkout."
-      },
-      {
-        "q": "Do digital gift cards expire?",
-        "a": "Most digital gift cards have an expiry date. Check the terms and conditions of each card for its validity period."
-      },
-      {
-        "q": "Can I return or refund a digital gift card?",
-        "a": "No, digital gift cards are non-refundable. Please review your order carefully before completing the payment."
-      },
-      {
-        "q": "What if I lose my gift card code?",
-        "a": "Treat your code like cash. If you lose or delete it, contact our customer support with your purchase details and we'll help you retrieve it."
-      }
-    ]
-  },
   "brandValues": {
     "eyebrow": "Pick your amount",
     "title": "Top brands, every value",
