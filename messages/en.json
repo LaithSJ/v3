@@ -305,6 +305,25 @@
       }
     ]
   },
+  "brandValues": {
+    "eyebrow": "Pick your amount",
+    "title": "Top brands, every value",
+    "sub": "Our best-selling brands, from the smallest card up.",
+    "viewAll": "Shop all brands"
+  },
+  "globalCards": {
+    "eyebrow": "No region lock",
+    "title": "Global cards",
+    "sub": "Cards labelled Global, not tied to one country's store.",
+    "viewAll": "View all"
+  },
+  "categoryBrands": {
+    "eyebrow": "Top brands",
+    "title": "Top {category} brands",
+    "all": "All {n} brands",
+    "count": "one={n} product|other={n} products",
+    "from": " · from {price}"
+  },
   "newsletter": {
     "title": "Stay ahead of the deals",
     "body": "Get exclusive offers, new arrivals and special promotions.",

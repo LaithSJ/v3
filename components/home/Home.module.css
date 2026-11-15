@@ -405,3 +405,20 @@ html[lang="ar"] .news h2 { letter-spacing: 0; line-height: 1.35; }
   .qa summary { font-size: 15px; padding: 16px 0; }
   .qa p { padding-inline-end: 0; }
 }
+
+/* ---------- Top {category} brands ---------- */
+.cbGrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+.cbGrid4 { grid-template-columns: repeat(4, 1fr); }
+.cbCard { display: flex; flex-direction: column; padding: 14px 14px 16px; border-radius: var(--r-lg); background: var(--soft); border: 1.5px solid transparent; transition: background .2s, box-shadow .25s, transform .25s var(--ease); min-width: 0; }
+.cbCard:hover { background: #fff; box-shadow: var(--sh-2), 0 0 0 1.5px var(--bc) inset; transform: translateY(-2px); }
+.cbArt { transition: transform .3s var(--ease); }
+.cbCard:hover .cbArt { transform: translateY(-3px) rotate(-1.5deg); }
+.cbCard h3 { margin-top: 14px; font-family: var(--font); font-size: 15px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cbMeta { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }
+@media (max-width: 1099px) { .cbGrid { grid-template-columns: repeat(3, 1fr); } .cbGrid4 { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 767px) {
+  .cbGrid { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 44%; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); gap: 10px; }
+  .cbCard { scroll-snap-align: start; padding: 10px 10px 12px; }
+  .cbCard h3 { font-size: 14px; margin-top: 10px; }
+  .cbMeta { font-size: 12px; }
+}

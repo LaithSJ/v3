@@ -52,6 +52,14 @@ export const homeSchema = z.object({
   newArrivals: z.object({ products: z.array(productSchema) }),
   regions: z.array(z.object({ code: z.string(), productCount: z.number() })),
   budgets: z.array(z.object({ min: z.number(), max: z.number().nullable(), productCount: z.number() })),
+  brandValues: z.object({ tabs: z.array(z.object({ brand: brandTile, products: z.array(productSchema) })) }),
+  globalCards: z.object({ products: z.array(productSchema) }),
+  categoryBrands: z.array(
+    z.object({
+      category: z.object({ slug: z.string(), name: z.string(), brandCount: z.number() }),
+      brands: z.array(brandTile.extend({ fromPrice: z.number().nullable() })),
+    }),
+  ),
 });
 export type Home = z.infer<typeof homeSchema>;
 

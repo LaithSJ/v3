@@ -14,6 +14,9 @@ import NewArrivals from "@/components/home/NewArrivals";
 import ShopYourWay from "@/components/home/ShopYourWay";
 import HowItWorks from "@/components/home/HowItWorks";
 import Faq from "@/components/home/Faq";
+import BrandValues from "@/components/home/BrandValues";
+import GlobalCards from "@/components/home/GlobalCards";
+import CategoryBrands from "@/components/home/CategoryBrands";
 import type { ProductLabels } from "@/components/ui/ProductCard";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { getHome, getNavigation } from "@/lib/api/catalog";
@@ -131,10 +134,15 @@ export default async function HomePage() {
       <Categories categories={home.categories} locale={locale} t={dict.categories} />
       <FeaturedBrands home={home} locale={locale} t={dict.brands} />
       <BestSellers home={home} locale={locale} dict={dict} labels={labels} />
+      <BrandValues tabs={home.brandValues.tabs} locale={locale} t={dict.brandValues} labels={labels} />
       <Promo promo={home.promo} locale={locale} t={dict.promo} />
+      <CategoryBrands row={home.categoryBrands[0]} locale={locale} t={dict.categoryBrands} />
       <NewArrivals products={home.newArrivals.products} locale={locale} t={dict.newArrivals} labels={labels} />
+      <CategoryBrands row={home.categoryBrands[1]} locale={locale} t={dict.categoryBrands} />
       <Platforms platforms={home.platforms} locale={locale} t={dict.platforms} />
+      <GlobalCards products={home.globalCards.products} locale={locale} t={dict.globalCards} labels={labels} />
       <ShopYourWay home={home} locale={locale} t={dict.shopWay} regions={dict.regions} />
+      {home.categoryBrands.slice(2).map((row) => <CategoryBrands key={row.category.slug} row={row} locale={locale} t={dict.categoryBrands} />)}
       <DirectTopup brands={home.directTopup.brands} locale={locale} t={dict.topup} />
       <HowItWorks t={dict.how} />
       <Why home={home} locale={locale} t={dict.why} />
