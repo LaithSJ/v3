@@ -6,8 +6,11 @@ import Icon from "@/components/ui/Icon";
 import GiftCard from "@/components/ui/GiftCard";
 import { useSite } from "@/components/providers/SiteProvider";
 import { routes } from "@/lib/routes";
+import { shopHref } from "@/lib/shop";
 import { categoryIcon } from "@/lib/category-icon";
-import { fmt } from "@/i18n/fmt";
+import { cardStyle } from "@/lib/card-art/style";
+import { fmt, fmtCount } from "@/i18n/fmt";
+import { intlLocale } from "@/i18n/config";
 import type { SearchResult } from "@/lib/api/schemas";
 import type { Dictionary } from "@/i18n/dictionaries";
 import s from "./Header.module.css";
@@ -21,19 +24,35 @@ type Labels = Dictionary["search"] & {
   regions: Dictionary["regions"];
 };
 
-function highlight(text: string, q: string): ReactNode {
-  const word = q.trim().split(/\s+/)[0];
-  if (!word) return text;
-  const i = text.toLowerCase().indexOf(word.toLowerCase());
-  if (i < 0) return text;
-  return (
-    <>
-      {text.slice(0, i)}
-      <mark>{text.slice(i, i + word.length)}</mark>
-      {text.slice(i + word.length)}
-    </>
-  );
+const RECENT_KEY = "egiftly_recent_searches";
+
+function readRecent(): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(RECENT_KEY) ?? "[]");
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string").slice(0, 6) : [];
+  } catch {
+    return [];
+  }
 }
+
+function saveRecent(q: string) {
+  try {
+    const list = readRecent().filter((x) => x.toLowerCase() !== q.toLowerCase());
+    localStorage.setItem(RECENT_KEY, JSON.stringify([q, ...list].slice(0, 6)));
+  } catch {
+    /* storage unavailable: recent searches are a convenience */
+  }
+}
+
+/** Mark every query word (2+ letters) in the text. */
+function highlight(text: string, q: string): ReactNode {
+  const words = q.trim().split(/\s+/).filter((w) => w.length > 1).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  if (!words.length) return text;
+  const re = new RegExp(`(${words.join("|")})`, "ig");
+  return text.split(re).map((part, i) => (i % 2 ? <mark key={i}>{part}</mark> : part));
+}
+
+type Target = { href: string; save?: string };
 
 export default function Search({ t }: { t: Labels }) {
   const { locale, price } = useSite();
@@ -44,9 +63,11 @@ export default function Search({ t }: { t: Labels }) {
   const [data, setData] = useState<SearchResult | null>(null);
   const [failed, setFailed] = useState(false);
   const [active, setActive] = useState(-1);
+  const [recent, setRecent] = useState<string[]>([]);
   const root = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const listId = useId();
+  const nf = new Intl.NumberFormat(intlLocale(locale));
 
   // Debounced fetch through our own route handler (the API key stays on the server).
   useEffect(() => {
@@ -77,6 +98,7 @@ export default function Search({ t }: { t: Labels }) {
   }, []);
 
   const onFocus = () => {
+    setRecent(readRecent());
     setOpen(true);
     if (window.innerWidth < 768) {
       setFull(true);
@@ -84,7 +106,7 @@ export default function Search({ t }: { t: Labels }) {
     }
   };
 
-  // "/" focuses search; clicks outside close it; the mobile tab bar can open it.
+  // "/" focuses search; clicks outside close it; the tab bar opens it; /shop sets its query.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const tag = (document.activeElement?.tagName ?? "").toLowerCase();
@@ -100,25 +122,54 @@ export default function Search({ t }: { t: Labels }) {
       window.scrollTo({ top: 0 });
       input.current?.focus();
     };
+    const onQuery = (e: Event) => setQ((e as CustomEvent<string>).detail ?? "");
     window.addEventListener("keydown", onKey);
     document.addEventListener("mousedown", onDown);
     window.addEventListener("egiftly:search", onOpen);
+    window.addEventListener("egiftly:query", onQuery);
     return () => {
       window.removeEventListener("keydown", onKey);
       document.removeEventListener("mousedown", onDown);
       window.removeEventListener("egiftly:search", onOpen);
+      window.removeEventListener("egiftly:query", onQuery);
     };
   }, [close]);
 
-  const products = data?.products ?? [];
-  const categories = data?.categories ?? [];
-  const targets = [...categories.map((c) => routes.category(locale, c.slug)), ...products.map((p) => routes.product(locale, p.slug))];
-  const go = (href: string) => {
-    close();
-    router.push(href);
-  };
   const query = q.trim();
+  const typing = query.length >= 2;
+  const products = data?.products ?? [];
+  const categories = typing ? data?.categories ?? [] : [];
+  const brands = typing ? data?.brands ?? [] : [];
+  const searchHref = (term: string) => shopHref(locale, {}, { q: term });
+
+  // keyboard order: brands, categories, products
+  const targets: Target[] = [
+    ...brands.map((b) => ({ href: shopHref(locale, {}, { brand: b.slug }) })),
+    ...categories.map((c) => ({ href: shopHref(locale, {}, { category: c.slug }) })),
+    ...products.map((p) => ({ href: routes.product(locale, p.slug), save: typing ? query : undefined })),
+  ];
+  const go = (target: Target) => {
+    if (target.save) saveRecent(target.save);
+    close();
+    router.push(target.href);
+  };
+  const search = (term: string) => {
+    const v = term.trim();
+    if (!v) return;
+    saveRecent(v);
+    setQ(v);
+    go({ href: searchHref(v) });
+  };
+  const clearRecent = () => {
+    try {
+      localStorage.removeItem(RECENT_KEY);
+    } catch {
+      /* ignore */
+    }
+    setRecent([]);
+  };
   const optionId = (i: number) => `${listId}-o${i}`;
+  const option = (i: number) => ({ id: optionId(i), role: "option" as const, "aria-selected": active === i, className: `${s.item} ${active === i ? s.active : ""}`, onClick: () => go(targets[i]) });
 
   return (
     <div ref={root} className={`${s.search} ${open ? s.open : ""} ${full ? s.full : ""}`}>
@@ -127,10 +178,11 @@ export default function Search({ t }: { t: Labels }) {
           className={s.form}
           role="search"
           autoComplete="off"
+          action={`/${locale}/shop`}
           onSubmit={(e) => {
             e.preventDefault();
             if (active >= 0 && targets[active]) return go(targets[active]);
-            if (query) go(routes.shop(locale, { q: query }));
+            search(query);
           }}
         >
           <Icon name="search" />
@@ -138,6 +190,7 @@ export default function Search({ t }: { t: Labels }) {
             ref={input}
             className={s.input}
             type="search"
+            name="q"
             value={q}
             placeholder={t.placeholder}
             aria-label={t.aria}
@@ -146,6 +199,7 @@ export default function Search({ t }: { t: Labels }) {
             aria-controls={listId}
             aria-autocomplete="list"
             aria-activedescendant={active >= 0 ? optionId(active) : undefined}
+            enterKeyHint="search"
             onFocus={onFocus}
             onChange={(e) => setQ(e.target.value)}
             onKeyDown={(e) => {
@@ -165,7 +219,35 @@ export default function Search({ t }: { t: Labels }) {
       <div className={s.panel} id={listId} role="listbox" aria-label={t.aria} onMouseDown={(e) => e.preventDefault()}>
         {failed ? (
           <div className={s.empty}>{t.error}</div>
-        ) : query.length >= 2 && data && !products.length && !categories.length ? (
+        ) : !typing ? (
+          <>
+            {recent.length ? (
+              <div className={s.group}>
+                <div className={s.label}>
+                  <span>{t.recent}</span>
+                  <button type="button" className={s.clear} onClick={clearRecent}>{t.clearRecent}</button>
+                </div>
+                <div className={s.chips}>
+                  {recent.map((r) => <button key={r} type="button" className={s.chip} onClick={() => search(r)}><Icon name="clock" className="i-xs" />{r}</button>)}
+                </div>
+              </div>
+            ) : null}
+            {data?.trending.length ? (
+              <div className={s.group}>
+                <div className={s.label}><span>{t.trending}</span></div>
+                <div className={s.chips}>
+                  {data.trending.map((b) => <button key={b.slug} type="button" className={s.chip} onClick={() => search(b.name)}><Icon name="trending" className="i-xs" />{b.name}</button>)}
+                </div>
+              </div>
+            ) : null}
+            {products.length ? (
+              <div className={s.group}>
+                <div className={s.label}><span>{t.popular}</span></div>
+                {products.map((p, j) => <ProductRow key={p.id} p={p} q="" t={t} price={price} {...option(brands.length + categories.length + j)} />)}
+              </div>
+            ) : null}
+          </>
+        ) : data && !data.total && !categories.length ? (
           <div className={s.empty}>
             <b>{fmt(t.noResults, { q: query })}</b>
             <br />
@@ -173,15 +255,31 @@ export default function Search({ t }: { t: Labels }) {
           </div>
         ) : (
           <>
+            {data?.corrected ? (
+              <div className={s.corrected}><Icon name="info" className="i-sm" />{fmt(t.showingFor, { q: data.corrected })}</div>
+            ) : null}
+            {brands.length ? (
+              <div className={s.group}>
+                <div className={s.label}><span>{t.brands}</span></div>
+                {brands.map((b, i) => (
+                  <div key={b.slug} {...option(i)}>
+                    <span className={s.brandSw} style={{ background: cardStyle(b.slug, b.name, b.categorySlug).background }} aria-hidden="true" />
+                    <div className={s.text}>
+                      <div className={s.name}>{highlight(b.name, data?.corrected ?? query)}</div>
+                      <div className={s.meta}>{fmtCount(t.cards, b.count, locale, nf.format(b.count))}</div>
+                    </div>
+                    <Icon name="arrow-right" className="i-sm flip" />
+                  </div>
+                ))}
+              </div>
+            ) : null}
             {categories.length ? (
               <div className={s.group}>
                 <div className={s.label}><span>{t.categories}</span></div>
-                {categories.map((c, i) => (
-                  <div key={c.slug} id={optionId(i)} role="option" aria-selected={active === i} className={`${s.item} ${active === i ? s.active : ""}`} onClick={() => go(routes.category(locale, c.slug))}>
+                {categories.map((c, j) => (
+                  <div key={c.slug} {...option(brands.length + j)}>
                     <span className={s.srIcon}><Icon name={categoryIcon(c.slug)} className="i-sm" /></span>
-                    <div className={s.text}>
-                      <div className={s.name}>{c.name}</div>
-                    </div>
+                    <div className={s.text}><div className={s.name}>{c.name}</div></div>
                     <Icon name="arrow-right" className="i-sm flip" />
                   </div>
                 ))}
@@ -190,37 +288,36 @@ export default function Search({ t }: { t: Labels }) {
             {products.length ? (
               <div className={s.group}>
                 <div className={s.label}>
-                  <span>{query.length >= 2 ? t.products : t.popular}</span>
-                  {query.length >= 2 ? <span>{products.length === 1 ? t.result : fmt(t.results, { n: products.length })}</span> : null}
+                  <span>{t.products}</span>
+                  <span>{data && data.total === 1 ? t.result : fmt(t.results, { n: nf.format(data?.total ?? products.length) })}</span>
                 </div>
-                {products.map((p, j) => {
-                  const i = categories.length + j;
-                  const region = p.region ? ((t.regions as Record<string, string>)[p.region] ?? p.region) : null;
-                  return (
-                    <div key={p.id} id={optionId(i)} role="option" aria-selected={active === i} className={`${s.item} ${active === i ? s.active : ""}`} onClick={() => go(routes.product(locale, p.slug))}>
-                      <div className={s.thumb}>
-                        <GiftCard brandSlug={p.brand.slug} brandName={p.brand.name} categorySlug={p.category.slug} faceValue={p.faceValue} seed={p.slug} />
-                      </div>
-                      <div className={s.text}>
-                        <div className={s.name}>{query.length >= 2 ? highlight(p.name, query) : p.name}</div>
-                        <div className={s.meta}>{[p.category.name, region, t.instant].filter(Boolean).join(" · ")}</div>
-                      </div>
-                      <div className={`${s.srPrice} tabular`}>{price(p.price)}</div>
-                    </div>
-                  );
-                })}
+                {products.map((p, j) => <ProductRow key={p.id} p={p} q={data?.corrected ?? query} t={t} price={price} {...option(brands.length + categories.length + j)} />)}
               </div>
             ) : null}
-            {query.length >= 2 ? (
-              <a className={s.all} href={routes.shop(locale, { q: query })} onClick={(e) => { e.preventDefault(); go(routes.shop(locale, { q: query })); }}>
-                <Icon name="search" className="i-sm" />
-                <span>{fmt(t.seeAll, { q: query })}</span>
-                <Icon name="arrow-right" className="i-sm flip" />
-              </a>
-            ) : null}
+            <a className={s.all} href={searchHref(query)} onClick={(e) => { e.preventDefault(); search(query); }}>
+              <Icon name="search" className="i-sm" />
+              <span>{data?.total ? fmt(t.seeAllN, { n: nf.format(data.total), q: query }) : fmt(t.seeAll, { q: query })}</span>
+              <Icon name="arrow-right" className="i-sm flip" />
+            </a>
           </>
         )}
       </div>
+    </div>
+  );
+}
+
+function ProductRow({ p, q, t, price, ...opt }: { p: SearchResult["products"][number]; q: string; t: Labels; price: (usd: number) => string } & React.HTMLAttributes<HTMLDivElement>) {
+  const region = p.region ? ((t.regions as Record<string, string>)[p.region] ?? p.region) : null;
+  return (
+    <div {...opt}>
+      <div className={s.thumb}>
+        <GiftCard brandSlug={p.brand.slug} brandName={p.brand.name} categorySlug={p.category.slug} faceValue={p.faceValue} seed={p.slug} />
+      </div>
+      <div className={s.text}>
+        <div className={s.name}>{q ? highlight(p.name, q) : p.name}</div>
+        <div className={s.meta}>{[p.category.name, region, t.instant].filter(Boolean).join(" · ")}</div>
+      </div>
+      <div className={`${s.srPrice} tabular`}>{price(p.price)}</div>
     </div>
   );
 }

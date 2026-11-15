@@ -92,12 +92,56 @@ export type Navigation = z.infer<typeof navigationSchema>;
 export type NavCategory = Navigation["categories"][number];
 export type Currency = Navigation["currencies"][number];
 
+const brandHit = z.object({ slug: z.string(), name: z.string(), categorySlug: z.string(), count: z.number() });
+
 export const searchSchema = z.object({
   query: z.string(),
+  corrected: z.string().nullable(),
+  total: z.number(),
   categories: z.array(z.object({ slug: z.string(), name: z.string(), productCount: z.number() })),
+  brands: z.array(brandHit),
+  trending: z.array(z.object({ slug: z.string(), name: z.string(), categorySlug: z.string() })),
   products: z.array(productSchema),
 });
 export type SearchResult = z.infer<typeof searchSchema>;
+
+/** GET /v3/search: one page of results with facet counts (the /shop page). */
+export const searchResultsSchema = z.object({
+  query: z.string(),
+  corrected: z.string().nullable(),
+  total: z.number(),
+  page: z.number(),
+  perPage: z.number(),
+  sort: z.string(),
+  applied: z.object({
+    category: z.array(z.string()),
+    brand: z.array(z.string()),
+    region: z.array(z.string()),
+    type: z.array(z.string()),
+    price: z.string().nullable(),
+    sale: z.boolean(),
+  }),
+  products: z.array(productSchema),
+  facets: z.object({
+    categories: z.array(z.object({ slug: z.string(), name: z.string(), count: z.number() })),
+    brands: z.array(brandHit),
+    regions: z.array(z.object({ code: z.string(), count: z.number() })),
+    types: z.array(z.object({ key: z.string(), count: z.number() })),
+    prices: z.array(z.object({ min: z.number(), max: z.number().nullable(), count: z.number() })),
+    sale: z.number(),
+  }),
+  spotlight: z
+    .object({
+      brand: z.object({ slug: z.string(), name: z.string(), categorySlug: z.string() }),
+      count: z.number(),
+      fromPrice: z.number(),
+      regions: z.array(z.string()),
+      top: productSchema,
+    })
+    .nullable(),
+  related: z.array(z.string()),
+});
+export type SearchResults = z.infer<typeof searchResultsSchema>;
 
 type TreeNode = { slug: string; children: TreeNode[] };
 const treeNode: z.ZodType<TreeNode> = z.lazy(() => z.object({ slug: z.string(), children: z.array(treeNode) }));
