@@ -119,9 +119,8 @@ export default async function HomePage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structuredData(home, locale, dict.meta.homeCrumb)) }} />
       <Hero home={home} locale={locale} dict={dict} paymentMethods={nav.paymentMethods} />
-      <Trust t={dict.trust} heading={dict.a11y.trustHeading} />
-      <CampaignBanner campaign={home.campaign} locale={locale} dict={dict} />
       <Categories categories={home.categories} locale={locale} t={dict.categories} />
+      <CampaignBanner campaign={home.campaign} locale={locale} dict={dict} />
       <FeaturedBrands home={home} locale={locale} t={dict.brands} />
       <BestSellers home={home} locale={locale} dict={dict} labels={labels} />
       <BrandValues tabs={home.brandValues.tabs} locale={locale} t={dict.brandValues} labels={labels} />
@@ -139,6 +138,7 @@ export default async function HomePage() {
       <Offers offers={home.offers} locale={locale} t={dict.offers} labels={labels} />
       <WalletAndApi locale={locale} wallet={dict.wallet} api={dict.api} />
       <Newsletter t={dict.newsletter} />
+      <Trust t={dict.trust} heading={dict.a11y.trustHeading} />
     </>
   );
 }
