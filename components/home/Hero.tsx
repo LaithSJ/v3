@@ -3,7 +3,6 @@ import GiftCard from "@/components/ui/GiftCard";
 import Icon from "@/components/ui/Icon";
 import Price from "@/components/ui/Price";
 import PaymentMarks from "@/components/ui/PaymentMarks";
-import { routes } from "@/lib/routes";
 import { formatCount, formatCountPlus } from "@/lib/format";
 import { maskedDigits } from "@/lib/card-art/style";
 import { fmt } from "@/i18n/fmt";

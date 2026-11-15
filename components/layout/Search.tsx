@@ -148,8 +148,8 @@ export default function Search({ t }: { t: Labels }) {
 
   // keyboard order: brands, categories, products
   const targets: Target[] = [
-    ...brands.map((b) => ({ href: shopHref(locale, {}, { brand: b.slug }) })),
-    ...categories.map((c) => ({ href: shopHref(locale, {}, { category: c.slug }) })),
+    ...brands.map((b) => ({ href: routes.brand(locale, b.categorySlug, b.slug) })),
+    ...categories.map((c) => ({ href: routes.category(locale, c.slug) })),
     ...products.map((p) => ({ href: routes.product(locale, p.slug), save: typing ? query : undefined })),
   ];
   const go = (target: Target) => {

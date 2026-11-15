@@ -13,7 +13,6 @@ import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { getHome, getNavigation, getProduct } from "@/lib/api/catalog";
 import { cardFace, cardStyle } from "@/lib/card-art/style";
 import { sanitizeHtml } from "@/lib/sanitize";
-import { shopHref } from "@/lib/shop";
 import { OG_IMAGE, SITE_NAME, SITE_URL, alternates, jsonLd } from "@/lib/seo";
 import { routes } from "@/lib/routes";
 import { fmt, fmtCount } from "@/i18n/fmt";
@@ -95,9 +94,9 @@ async function Product({ params }: { params: Params }) {
       <nav className={s.crumbs} aria-label="Breadcrumb">
         <Link href={routes.home(locale)}>{dict.meta.homeCrumb}</Link>
         <Icon name="chevron-right" className="i-xs flip" />
-        <Link href={shopHref(locale, {}, { category: p.category.slug })}>{p.category.name}</Link>
+        <Link href={routes.category(locale, p.category.slug)}>{p.category.name}</Link>
         <Icon name="chevron-right" className={`i-xs flip ${s.hideM}`} />
-        <Link href={shopHref(locale, {}, { brand: data.brand.slug })} className={s.hideM}>{data.brand.name}</Link>
+        <Link href={routes.brand(locale, data.brand.categorySlug, data.brand.slug)} className={s.hideM}>{data.brand.name}</Link>
         <Icon name="chevron-right" className="i-xs flip" />
         <b>{p.name}</b>
       </nav>
@@ -108,7 +107,7 @@ async function Product({ params }: { params: Params }) {
         <div className={s.buy}>
           <div className={s.top}>
             <div className={s.brandRow}>
-              <Link href={shopHref(locale, {}, { brand: data.brand.slug })} className={s.brandChip}>
+              <Link href={routes.brand(locale, data.brand.categorySlug, data.brand.slug)} className={s.brandChip}>
                 <span className={s.sw} style={{ background: style.background }} />{data.brand.name}
               </Link>
               <span className={s.dot} />
@@ -184,7 +183,7 @@ async function Product({ params }: { params: Params }) {
               <div className="eyebrow">{t.relatedEyebrow}</div>
               <h2 className="sec-title" id="rel-title">{fmt(t.related, { category: p.category.name })}</h2>
             </div>
-            <Link href={shopHref(locale, {}, { category: p.category.slug })} className="link-arrow"><span>{t.viewAll}</span><Icon name="arrow-right" className="i-sm flip" /></Link>
+            <Link href={routes.category(locale, p.category.slug)} className="link-arrow"><span>{t.viewAll}</span><Icon name="arrow-right" className="i-sm flip" /></Link>
           </div>
           <div className={s.related}>
             {data.related.slice(0, 4).map((r) => <ProductCard key={r.id} product={r} locale={locale} t={labels} />)}

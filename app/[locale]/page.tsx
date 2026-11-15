@@ -24,7 +24,6 @@ import { OG_IMAGE, SITE_NAME, SITE_URL, SUPPORT_EMAIL, alternates, jsonLd } from
 import { routes } from "@/lib/routes";
 import type { Home } from "@/lib/api/schemas";
 import type { Locale } from "@/i18n/config";
-import type { Dictionary } from "@/i18n/dictionaries";
 
 /**
  * Both locales are prerendered (generateStaticParams) and indexable content must be complete in

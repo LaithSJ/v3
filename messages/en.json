@@ -632,5 +632,17 @@
     "viewAll": "View all",
     "metaDescription": "Buy {name} for {price}. Instant delivery to your inbox. Secure checkout.",
     "moreRegions": "+{n} more regions"
+  },
+  "tree": {
+    "browse": {
+      "category": "Shop by brand",
+      "brand": "Shop by country",
+      "brandCountry": "Shop by plan"
+    },
+    "metaCategory": "{name} Gift Cards | Egiftly",
+    "metaDeep": "{name} Gift Cards | {parents} | Egiftly",
+    "descCategory": "Buy {name} digital gift cards instantly. Browse all denominations, compare prices, and get instant email delivery.",
+    "descDeep": "Buy {name} digital gift cards instantly. Secure checkout and instant email delivery.",
+    "more": "+{n} more"
   }
 }

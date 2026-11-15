@@ -116,6 +116,8 @@ export const searchResultsSchema = z.object({
   applied: z.object({
     category: z.array(z.string()),
     brand: z.array(z.string()),
+    brandCountry: z.array(z.string()),
+    subBrand: z.array(z.string()),
     region: z.array(z.string()),
     type: z.array(z.string()),
     price: z.string().nullable(),
@@ -173,3 +175,4 @@ export const stockSchema = z.object({
   priceChanged: z.boolean(),
 });
 export type Stock = z.infer<typeof stockSchema>;
+

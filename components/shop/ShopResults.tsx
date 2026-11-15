@@ -9,7 +9,7 @@ import Price from "@/components/ui/Price";
 import ProductCard, { regionLabel, type ProductLabels } from "@/components/ui/ProductCard";
 import { cardStyle } from "@/lib/card-art/style";
 import { routes } from "@/lib/routes";
-import { hasFilters, shopHref, toggleList, type ShopParams } from "@/lib/shop";
+import { hasFilters, shopHref, toggleList, type ShopBase, type ShopParams } from "@/lib/shop";
 import { fmt, fmtCount } from "@/i18n/fmt";
 import { intlLocale, type Locale } from "@/i18n/config";
 import type { SearchResults } from "@/lib/api/schemas";
@@ -46,7 +46,11 @@ export function rememberSearch(q: string) {
   }
 }
 
-export default function ShopResults({ data, params, locale, t, labels }: { data: SearchResults; params: ShopParams; locale: Locale; t: T; labels: ProductLabels }) {
+/**
+ * Results with filters. On a catalogue tree page, `base` keeps filter links on that page,
+ * `heading` names the node (its own name, e.g. "Shahid Bahrain") and `extra` (e.g. "browse by country" chips) sits under the heading.
+ */
+export default function ShopResults({ data, params, locale, t, labels, base, heading, extra }: { data: SearchResults; params: ShopParams; locale: Locale; t: T; labels: ProductLabels; base?: ShopBase; heading?: string; extra?: ReactNode }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [sheet, setSheet] = useState(false);
@@ -54,7 +58,7 @@ export default function ShopResults({ data, params, locale, t, labels }: { data:
   const n = (v: number) => nf.format(v);
 
   const go = (changes: ShopParams, scrollTop = false) => {
-    startTransition(() => router.push(shopHref(locale, params, changes), { scroll: false }));
+    startTransition(() => router.push(shopHref(locale, params, changes, base), { scroll: false }));
     if (scrollTop) window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -77,7 +81,9 @@ export default function ShopResults({ data, params, locale, t, labels }: { data:
   const q = params.q ?? "";
   const filtered = hasFilters(params);
   const pages = Math.max(1, Math.ceil(data.total / data.perPage));
-  const activeCount = data.applied.category.length + data.applied.brand.length + data.applied.region.length + data.applied.type.length + (data.applied.price ? 1 : 0) + (data.applied.sale ? 1 : 0);
+  const activeCount =
+    data.applied.category.filter((c) => c !== base?.locked.category).length + data.applied.brand.filter((b) => b !== base?.locked.brand).length +
+    data.applied.region.length + data.applied.type.length + (data.applied.price ? 1 : 0) + (data.applied.sale ? 1 : 0);
 
   // ---------------------------------------------------------------- chips
   const catName = (slug: string) => data.facets.categories.find((c) => c.slug === slug)?.name ?? slug;
@@ -95,8 +101,8 @@ export default function ShopResults({ data, params, locale, t, labels }: { data:
     ...data.applied.type.map((ty) => ({ key: `t${ty}`, label: (t.types as Record<string, string>)[ty] ?? ty, remove: { type: toggleList(params.type, ty) } })),
     ...(data.applied.price ? [{ key: "price", label: appliedPrice ? priceLabel(appliedPrice.min, appliedPrice.max, t) : data.applied.price, remove: { price: "" } }] : []),
     ...(data.applied.sale ? [{ key: "sale", label: t.onSale, remove: { sale: "" } }] : []),
-  ];
-  const clearAll: ShopParams = { category: "", brand: "", region: "", type: "", price: "", sale: "" };
+  ].filter((c) => c.key !== `c${base?.locked.category}` && c.key !== `b${base?.locked.brand}`); // the page itself is that filter
+  const clearAll: ShopParams = { category: "", brand: "", region: "", type: "", price: "", sale: "", ...(base?.locked ?? {}) };
   // nothing found and nothing to narrow: the empty state takes the whole width
   const bare = !data.total && !filtered;
 
@@ -115,7 +121,7 @@ export default function ShopResults({ data, params, locale, t, labels }: { data:
     <div className={`${s.results} ${pending ? s.pending : ""}`} aria-busy={pending}>
       {/* ------------------------------------------------ head */}
       <header className={s.head}>
-        <h1>{q ? fmt(t.titleQuery, { q: data.corrected ?? q }) : browsingTitle}</h1>
+        <h1>{q ? fmt(t.titleQuery, { q: data.corrected ?? q }) : (heading ?? browsingTitle)}</h1>
         <p className={s.meta}>
           <b>{fmtCount(t.count, data.total, locale, n(data.total))}</b>
           <Icon name="zap" className="i-xs" />
@@ -127,7 +133,7 @@ export default function ShopResults({ data, params, locale, t, labels }: { data:
             <Link href={shopHref(locale, {}, { q })} prefetch={false}>“{q}”</Link>
           </p>
         ) : null}
-        {data.related.length && data.total ? (
+        {data.related.length && data.total && !(base && !q) ? (
           <div className={s.related}>
             <span>{q ? t.related : t.popular}</span>
             {data.related.map((r) => (
@@ -138,6 +144,8 @@ export default function ShopResults({ data, params, locale, t, labels }: { data:
           </div>
         ) : null}
       </header>
+
+      {extra}
 
       {/* ------------------------------------------------ spotlight */}
       {data.spotlight && data.page === 1 ? <Spotlight sp={data.spotlight} locale={locale} t={t} regions={labels.regions} onOnly={(slug) => go({ brand: slug })} count={fmtCount(t.count, data.spotlight.count, locale, n(data.spotlight.count))} /> : null}
@@ -194,7 +202,7 @@ export default function ShopResults({ data, params, locale, t, labels }: { data:
               <div className={s.grid}>
                 {data.products.map((p) => <ProductCard key={p.id} product={p} locale={locale} t={labels} />)}
               </div>
-              <Pagination page={data.page} pages={pages} total={data.total} perPage={data.perPage} params={params} locale={locale} t={t} n={n} />
+              <Pagination page={data.page} pages={pages} total={data.total} perPage={data.perPage} params={params} locale={locale} t={t} n={n} base={base} />
             </>
           ) : (
             <Empty q={q} filtered={filtered} data={data} locale={locale} t={t} onClear={() => go(clearAll)} />
@@ -381,11 +389,11 @@ function Spotlight({ sp, locale, t, regions, onOnly, count }: { sp: NonNullable<
 
 // ---------------------------------------------------------------- pagination & empty
 
-function Pagination({ page, pages, total, perPage, params, locale, t, n }: { page: number; pages: number; total: number; perPage: number; params: ShopParams; locale: Locale; t: T; n: (v: number) => string }) {
+function Pagination({ page, pages, total, perPage, params, locale, t, n, base }: { page: number; pages: number; total: number; perPage: number; params: ShopParams; locale: Locale; t: T; n: (v: number) => string; base?: ShopBase }) {
   const from = (page - 1) * perPage + 1;
   const to = Math.min(total, page * perPage);
   const nums = [...new Set([1, page - 1, page, page + 1, pages].filter((p) => p >= 1 && p <= pages))].sort((x, y) => x - y);
-  const href = (p: number) => shopHref(locale, params, { page: String(p) });
+  const href = (p: number) => shopHref(locale, params, { page: String(p) }, base);
   return (
     <div className={s.paging}>
       <p>{fmt(t.showing, { from: n(from), to: n(to), total: n(total) })}</p>
