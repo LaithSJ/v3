@@ -4,7 +4,7 @@ This file is the single source of truth for the rebuild. **Read it fully before 
 you finish a task, update "Status" and "Task list" below (and the API repo's `CLAUDE.md` if the API
 side changed) in the same commit.** Keep entries short and factual; put dates in `YYYY-MM-DD` form.
 
-Last updated: 2026-11-16 (login, registration, email verification, password reset done; auth moved into a modal).
+Last updated: 2026-11-16 (auth modal and cart sync + checkout merged into `feature/auth`).
 
 ---
 
@@ -15,8 +15,8 @@ site. Two repos, both local only (nothing is pushed or merged to master):
 
 | | Path | Stack | Current branch |
 |---|---|---|---|
-| **Website** (this repo) | `/Users/laithelhaj/Sites/laith/EGIFTLY_PROJECT/website` | Next.js 16.4.6, React 19, TypeScript, CSS Modules (no Tailwind), zod 4 | `feature/auth` (from `feature/homepage-phase1`) |
-| **API** | `/Users/laithelhaj/Sites/laith/egiftly/api` | Laravel (PHP 8.3) | `feature/v3-auth` (from `feature/v3-website-api`) |
+| **Website** (this repo) | `/Users/laithelhaj/Sites/laith/EGIFTLY_PROJECT/website` | Next.js 16.4.6, React 19, TypeScript, CSS Modules (no Tailwind), zod 4 | `feature/auth` (revamp branch: `feature/checkout` and `feature/auth-modal` merged in, 2026-11-16; both source branches kept) |
+| **API** | `/Users/laithelhaj/Sites/laith/egiftly/api` | Laravel (PHP 8.3) | `feature/v3-auth` (`feature/checkout` merged in, 2026-11-16) |
 
 Reference only — **never modify**:
 - Old/live website: `/Users/laithelhaj/Sites/laith/egiftly/claude_projects/website` (source of truth for URLs, SEO, behaviour).
@@ -51,7 +51,7 @@ node tests/visual/shoot.mjs <url> <outPrefix> [widths] [--full] [--mega]   # Pla
 
 # API
 cd /Users/laithelhaj/Sites/laith/egiftly/api
-vendor/bin/phpunit tests/Feature/V3/WebsiteApiTest.php tests/Feature/V3/AuthApiTest.php   # 17 + 19 tests, all pass
+vendor/bin/phpunit tests/Feature/V3/WebsiteApiTest.php tests/Feature/V3/AuthApiTest.php tests/Feature/V3/CartApiTest.php tests/Feature/V3/PayApiTest.php   # 17 + 19 + 11 + 11 tests, all pass
 ```
 
 Gotchas:
@@ -90,6 +90,8 @@ All routes need header `X-Website-Service-Key` (middleware `website-service-key`
 | `GET /shop/{category}[/{brand}[/{brand-country}[/{sub-brand}]]]` | tree node: levels, SEO (from `reporting_names`), children with counts; 404 for unreal chains |
 | `GET /product/{slug}` · `GET /product/{slug}/stock` | product page data · live supplier stock + price (v2 `checkStock`, uncached) |
 | `GET /sitemap` · `POST /newsletter` | sitemap data · newsletter signup |
+| `GET /cart`, `POST /cart/merge` (`replace:true` mirrors), `PUT/DELETE /cart/items/{denominationId}` | signed-in cart: priced server-side, no supplier calls (section 6b) |
+| `POST /pay/methods`, `POST /pay/methods/{id}/settings`, `POST /pay` | checkout: all methods with reasons, a method's widgets + fee-inclusive totals, pay (wraps v2 `PayController`) |
 | `GET /auth/config`, `POST /auth/{login,register,otp/verify,otp/resend,password/forgot,password/verify,password/reset,logout}`, `GET /auth/me` | accounts (section 6) |
 
 Rules: prices only via `Denomination::getDenominationsByIds` + `Controller::getDenominationDiscount`; "sellable" = active, fixed price, not direct top-up, not in the hidden `payment-cards` category. Curation lives in `config/website.php` (platforms, promo category, GTA campaign banner, budget bands, search synonyms, cache TTLs). Denominations have new columns `face_value`, `face_unit`, `region_code` (backfill: `php artisan denominations:backfill-face-values`).
@@ -114,6 +116,15 @@ Rules: prices only via `Denomination::getDenominationsByIds` + `Controller::getD
 - Session state in the UI: `components/providers/AuthProvider.tsx` asks `/api/auth/me` after load (keeps pages static); header `AccountButton`, mobile drawer in `Overlays.tsx`.
 - Logout blacklists the JWT (needs `JWT_BLACKLIST_ENABLED=true` in the API env; it is in local `.env`; **confirm in production**).
 
+## 6b. Cart and checkout design (done 2026-11-16)
+
+- **Two carts, one truth when signed in.** Guests: browser cart (`egiftly_cart_v3`). `components/providers/CartSync.tsx` (inside `AuthProvider`) MERGES it into the account's server cart once per sign-in/page load (larger quantity wins, idempotent), shows the re-priced result, then mirrors every later change with a debounced `replace` so a removal sticks. Signed out: nothing is sent. The browser never sends a price: only `{denominationId, quantity}`.
+- **BFF** `app/api/checkout/*` (cart, cart/items/[id], methods, methods/[id]/settings, pay) share `lib/checkout/route.ts` (`callSignedIn`): JWT from the httpOnly cookie, visitor IP forwarded, answer parsed through zod (`lib/checkout/schemas.ts`, unknown keys dropped), 401/430 clear the session (403 does not: it is a refusal such as "identity check required"). `lib/auth/upstream.ts#apiCall` is the generic /v3 caller.
+- **Page** `/checkout` (`components/checkout/*`): focused header (the store chrome is hidden by a `body:has([data-focus-page])` rule in `globals.css`), items with quantity/remove (edits go to the server and the answer re-prices everything), region confirmation, ALL payment methods (off ones greyed with the API's reason, KYC state), the selected method's server-driven widgets inline (`MethodPanel`: the API's summary rows and button are dropped, the page has its own summary and one pay button), sticky summary, mobile summary toggle + bottom bar. Prices show in the display currency; the real charge is USD and the page says so.
+- **Pay**: sends only `{methodId, fields}`; the API uses the user's own latest pending cart. Success returns `{orderId}` (→ `/{locale}/order/pending?id=`, a placeholder page) or `{gatewayUrl}` (https only, full navigation); either clears the browser cart. A failed attempt can leave the legacy cart marked failed, so the page puts the same lines back (`replace`) so the customer can retry.
+- **Not built (no real data behind them)**: express checkout buttons, promo codes, points, VAT/billing country, phone/SMS, saved cards, "working-code guarantee" claim, gift sending. No payment-method logos (brand names are text).
+- Gateway return URLs (PayPal, Binance, card hosted pages) are configured per gateway in the API and still point at the CURRENT site's `/order/pending`; point them at the new site before launch.
+
 ## 7. Status (what is done)
 
 Website `feature/auth` (auth work is commit `9829aba`) on top of `feature/homepage-phase1`; API `feature/v3-auth` (auth work is commit `f5078a47`) on top of `feature/v3-website-api`. Nothing from the rebuild is merged to master or pushed. 2026-11-16: the two legacy auth fixes (registration no longer reports success on a failed insert; login timing equal for unknown emails) shipped to production as a separate hotfix and master was merged into `feature/v3-auth`. Use `git log --oneline -8` for the current tip.
@@ -123,13 +134,15 @@ Done (verified with build, screenshots in en/ar at 1440/768/390, and tests):
 - Header (mega menu, search, language, currency with 2-decimal prices, cart drawer, account button), mobile drawer, tab bar, footer (support strip, socials from the old site).
 - Search: suggest dropdown (recent, trending, brands, categories, products, spelling correction) and `/shop` results page with facets, chips, sort, pagination, mobile filter sheet.
 - Catalogue tree pages (232 sitemap URLs checked) and product page `/card/{slug}` (gallery, region/amount pickers, live stock, quantity, add to cart/buy now, tabs, related, SEO + JSON-LD).
+- Merged revamp (`feature/auth`, tip code commit `b69a395`): checkout signs guests in through the auth modal (`useAuthModal().open("login", {next})`, plus a prompt with `useAuthLink` links; `/login` stays as the deep-link fallback; an expired session calls `useAuth().refresh()`, which re-shows the prompt). The modal's `<dialog>` must stay exempt from the chrome-hiding rule in `globals.css`. Smoke test on the merged build (en/ar, 1440/390): header opens the modal, guest cart survives sign-in and merges, checkout shows 6 methods with reasons, nothing paid.
+- Cart sync + checkout (section 6b). API: 11 cart tests + 11 pay tests; verified in a browser with a temporary local user (guest redirect, merge with tampered prices, all six methods with reasons, KYC refusal, hostile BFF input, stubbed success redirect), screenshots en/ar at 1440/1280/768/390.
 - Auth: sign in / register / forgot password as a modal from every entry point, plus the standalone `/login`, `/register`, `/forgot-password` pages and BFF routes (section 6). Branch `feature/auth-modal` (from `feature/checkout`; worked in a separate git worktree `../website-auth-modal` because another session had uncommitted checkout work in the main tree). API: 19 auth tests + 17 catalogue tests pass.
 - Card image generator `npm run card`.
 - Sitemap (1.7k URLs) and robots identical to the old site's rules.
 
 ## 8. Task list (what is left, suggested order)
 
-1. **Cart sync + checkout** (`/checkout`). Live checkout: login required → server cart (`/v2/cart/*`) → `POST /v2/pay/methods/card` (methods + summary) → `POST /v2/pay/method/setting/{id}/card` (server-driven widgets: label/value rows, fields, info, button) → `POST /v2/pay/{id}/card` → redirect to `/order/pending?id=` or a gateway URL. Active methods locally: Wallet, Binance, PayPal, Card, Apple Pay, Google Pay (card/Apple/Google Pay need approved KYC). Needed first: v3 cart endpoints (merge the browser guest cart into the server cart after login; re-price server-side), and routing `/pay/*` through this server's BFF (token never in the browser; forward visitor IP). Read the prototype `checkout.*` files, build, show Laith. Disabled methods must show their reason.
+1. ~~Cart sync + checkout~~ **done 2026-11-16** (section 6b). Left over: Laith to review the look; a real wallet payment was NOT run locally (it dispatches `CardOrderHandler` to the Redis queue, which can buy from a real supplier), so the success path is covered by API tests with the legacy controller replaced, plus a browser test with the pay answer stubbed. Do one supervised wallet purchase in a safe environment before launch. Stock is not checked in the cart (v2 asks suppliers on every read); pay refuses an out-of-stock line with the API's message. KYC rows have no "verify now" link until the account area (task 3) exists.
 2. **Order pages**: `/order/pending?id=` (poll `/v2/order/info` every 5 s; statuses pending/processing/completed/failed/refunded) and codes. Codes are never in a normal API answer: `GET /v2/order/codes/info` gives counts + a one-time `revealToken`; real codes come only from `POST /v2/order/codes/reveal`, which requires the service key, so it must be called from a server route handler (see the old site's `app/api/order/codes/reveal/route.ts`).
 3. **Account area**: orders, wallet (fund via Binance/voucher/Vodafone Cash/InstaPay…), profile/security, support tickets, KYC verification, passkeys. Header/drawer already link to `routes.orders/wallet` (404 until built).
 4. **Static pages** `/site/{faq,terms,privacy,refund,about-us,bulk,documentation}` and `/contact-us` (content from `GET /v2/content/{page}`, English and Arabic HTML; sanitize with `lib/sanitize.ts`). Footer and Why-section link to them.
@@ -141,7 +154,7 @@ Done (verified with build, screenshots in en/ar at 1440/768/390, and tests):
 
 ## 9. Known data gaps and open decisions
 
-- Prototype shows first/last name, phone, country, referral code, welcome points, cashback, ratings, reviews, "sold this week", gift sending: **the API has none of this**; deliberately not built.
+- Prototype shows first/last name, phone, country, referral code, welcome points, cashback, ratings, reviews, "sold this week", gift sending, promo codes, points at checkout, VAT by billing country, "working-code guarantee", express-pay buttons, saved cards, SMS order link: **the API has none of this**; deliberately not built.
 - Brand descriptions (`brands.title`) and redeem steps (`brands.description`) exist in English only; Arabic pages show English text there. Needs two new columns + translations.
 - Registration answers "account already exists" for a verified email (enumeration signal, limited by rate limits/Turnstile/risk engine). A uniform answer needs a new "you already have an account" email. Decide with Laith.
 - v2 endpoints (live site) have no password policy, JWT TTL is 30 days (website cookie capped at 14), bcrypt rounds 10. Changing them affects the live site: ask first.

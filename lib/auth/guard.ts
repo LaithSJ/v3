@@ -22,19 +22,27 @@ function allowedHosts(request: Request): Set<string> {
 
 export type Guarded = { response: Response } | { json: unknown };
 
-export async function guardedJson(request: Request): Promise<Guarded> {
-  const deny = (status: number) => ({ response: Response.json({ ok: false, code: 0, message: null, data: {} }, { status, headers: { "Cache-Control": "no-store" } }) });
+const denyWith = (status: number) => Response.json({ ok: false, code: 0, message: null, data: {} }, { status, headers: { "Cache-Control": "no-store" } });
 
+/** Same-origin check for a state-changing request without a body (e.g. DELETE). Returns the refusal, or null when fine. */
+export function guardOrigin(request: Request): Response | null {
   const origin = request.headers.get("origin");
   let originHost = "";
   try {
     originHost = origin ? new URL(origin).host.toLowerCase() : "";
   } catch {
-    return deny(403);
+    return denyWith(403);
   }
-  if (!originHost || !allowedHosts(request).has(originHost)) return deny(403);
+  if (!originHost || !allowedHosts(request).has(originHost)) return denyWith(403);
   const site = request.headers.get("sec-fetch-site");
-  if (site && site !== "same-origin") return deny(403);
+  if (site && site !== "same-origin") return denyWith(403);
+  return null;
+}
+
+export async function guardedJson(request: Request): Promise<Guarded> {
+  const deny = (status: number) => ({ response: denyWith(status) });
+  const refused = guardOrigin(request);
+  if (refused) return { response: refused };
 
   if (!(request.headers.get("content-type") ?? "").toLowerCase().startsWith("application/json")) return deny(415);
   const declared = Number(request.headers.get("content-length") ?? 0);
