@@ -6,6 +6,7 @@ import Icon from "@/components/ui/Icon";
 import { authPost, deviceSignals, EMAIL_RE, recaptchaToken } from "@/lib/auth/client";
 import { routes } from "@/lib/routes";
 import { Alert, Field, PasswordField, TextInput, ViewLink } from "./Fields";
+import SocialButtons, { useSocialSignIn } from "./Social";
 import Turnstile from "./Turnstile";
 import VerifyStep from "./VerifyStep";
 import { commonFailure, useTurnstileGate } from "./gate";
@@ -41,6 +42,7 @@ export default function RegisterFlow({ locale, t, email, onEmail, next, go, onDo
   const [exists, setExists] = useState(false);
   const [fieldError, setFieldError] = useState<{ email?: string; password?: string; terms?: string }>({});
   const [busy, setBusy] = useState(false);
+  const social = useSocialSignIn({ locale, t, gate, onError: setError, onDone });
   const redirect = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (redirect.current) clearTimeout(redirect.current); }, []);
   useEffect(() => {
@@ -131,6 +133,7 @@ export default function RegisterFlow({ locale, t, email, onEmail, next, go, onDo
       <h1>{t.register.title}</h1>
       <p className={s.sub}>{t.register.sub}</p>
       {error ? <Alert>{error}</Alert> : null}
+      <SocialButtons mode="register" social={social} t={t} disabled={busy} />
       <form onSubmit={submit} noValidate>
         <Field label={t.email} htmlFor="reg-email" hint={t.emailHint} error={exists ? <>{t.errors.exists} <ViewLink view="login" locale={locale} next={next} go={go} className={s.link}>{t.errors.existsLink}</ViewLink></> : fieldError.email}>
           <TextInput id="reg-email" name="email" type="email" inputMode="email" autoComplete="email" placeholder={t.emailPlaceholder} value={email} onChange={(e) => onEmail(e.target.value)} invalid={!!fieldError.email || exists} maxLength={254} autoFocus />
