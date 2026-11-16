@@ -26,6 +26,12 @@ export type CheckoutLabels = {
   a11y: { home: string; increase: string; decrease: string };
 };
 
+/** A message with an {amount}-style placeholder where only the number is left-to-right (so "$23.89" stays intact inside Arabic text). */
+function withAmount(template: string, value: string, key = "amount"): ReactNode {
+  const [before, after = ""] = template.split(`{${key}}`);
+  return <>{before}<bdi className="tabular">{value}</bdi>{after}</>;
+}
+
 type View = "boot" | "loading" | "ready" | "empty" | "error";
 type SettingsState = { state: "loading" | "error" | "ok"; data?: MethodSettings };
 
@@ -140,6 +146,7 @@ export default function Checkout({ locale, labels }: { locale: Locale; labels: C
   }, [sync, locale, router, loginUrl, applyCart, loadMethods, cart?.items.length]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loading the checkout starts a fetch and shows its progress
     if (user && sync.ready) void load();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run when the account or the first merge changes, not on every render
   }, [user?.id, sync.ready]);
@@ -324,14 +331,14 @@ export default function Checkout({ locale, labels }: { locale: Locale; labels: C
       : part === "{refund}" ? <Link key={i} href={routes.site(locale, "refund")}>{t.refundLink}</Link>
       : part,
   );
-  const payLabel = busy ? t.button.busy : fmt(t.button.pay, { amount: price(total) });
+  const payLabel: ReactNode = busy ? t.button.busy : withAmount(t.button.pay, price(total));
   const showUsdNote = currency.code !== "USD";
   const usd = (n: number) => `$${n.toFixed(2)}`;
 
   const payButton = (
     <button type="button" className={`btn btn-primary ${s.pay}`} onClick={() => void pay()} disabled={!canPay} aria-disabled={!canPay}>
       <Icon name="lock" className="i-sm" />
-      <span className="tabular">{payLabel}</span>
+      <span>{payLabel}</span>
     </button>
   );
 
@@ -393,7 +400,7 @@ export default function Checkout({ locale, labels }: { locale: Locale; labels: C
                           <div className={s.itemM}>
                             {region ? <span className="region"><Icon name="globe" />{region}</span> : null}
                             <span>{t.items.digital}</span>
-                            <span className="tabular">{fmt(t.items.each, { price: price(l.unitPrice) })}</span>
+                            <span>{withAmount(t.items.each, price(l.unitPrice), "price")}</span>
                           </div>
                         </div>
                         <div className={s.itemR}>
@@ -449,9 +456,9 @@ export default function Checkout({ locale, labels }: { locale: Locale; labels: C
                     {methods.list.map((m) => {
                       const on = selected === m.id && !m.disabled;
                       const st = settings[m.id];
-                      const sub = m.disabled
+                      const sub: ReactNode = m.disabled
                         ? m.msg || t.pay.off
-                        : m.balance != null ? fmt(t.pay.balance, { amount: price(m.balance) }) : m.balanceLabel ? fmt(t.pay.balance, { amount: m.balanceLabel }) : null;
+                        : m.balance != null ? withAmount(t.pay.balance, price(m.balance)) : m.balanceLabel ? withAmount(t.pay.balance, m.balanceLabel) : null;
                       return (
                         <div key={m.id} className={`${s.optWrap} ${on ? s.sel : ""} ${m.disabled ? s.off : ""}`}>
                           <label className={s.opt}>
@@ -512,7 +519,7 @@ export default function Checkout({ locale, labels }: { locale: Locale; labels: C
                 <div><span>{t.summary.delivery}</span><span className={s.free}>{t.summary.deliveryValue}</span></div>
               </div>
               <div className={s.tot}><span>{t.summary.total}</span><b className="tabular">{price(total)}</b></div>
-              {showUsdNote ? <p className={s.usd}>{fmt(t.summary.chargedUsd, { amount: usd(total) })}</p> : null}
+              {showUsdNote ? <p className={s.usd}>{withAmount(t.summary.chargedUsd, usd(total))}</p> : null}
               {payButton}
               <p className={s.terms}>{termsParts}</p>
             </div>

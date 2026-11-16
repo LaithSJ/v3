@@ -13,8 +13,8 @@ export async function checkoutCall<T>(method: "GET" | "POST" | "PUT" | "DELETE",
     const url = method === "GET" || method === "DELETE" ? `/api/checkout${path}${path.includes("?") ? "&" : "?"}locale=${locale}` : `/api/checkout${path}`;
     const res = await fetch(url, {
       method,
-      headers: body ? { "Content-Type": "application/json" } : undefined,
-      body: body ? JSON.stringify({ locale, ...body }) : method === "POST" || method === "PUT" ? JSON.stringify({ locale }) : undefined,
+      headers: method === "POST" || method === "PUT" ? { "Content-Type": "application/json" } : undefined,
+      body: method === "POST" || method === "PUT" ? JSON.stringify({ locale, ...body }) : undefined,
       credentials: "same-origin",
       cache: "no-store",
     });

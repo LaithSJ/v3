@@ -37,7 +37,9 @@ export function CartSyncProvider({ locale, children }: { locale: Locale; childre
   const [ready, setReady] = useState(false);
 
   const cartRef = useRef(cart);
-  cartRef.current = cart;
+  useEffect(() => {
+    cartRef.current = cart; // declared first: later effects and timers read the latest cart from here
+  });
   const synced = useRef<string | null>(null); // signature the server is known to hold
   const chain = useRef<Promise<unknown>>(Promise.resolve());
   const merged = useRef<number | null>(null); // user id whose cart was merged
