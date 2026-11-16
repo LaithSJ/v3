@@ -1,13 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Icon from "@/components/ui/Icon";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useSite } from "@/components/providers/SiteProvider";
-import { safeNext } from "@/lib/auth/next";
-import { routes } from "@/lib/routes";
+import { useAuthLink } from "@/components/auth/AuthModalProvider";
 import { fmt } from "@/i18n/fmt";
 import type { Locale } from "@/i18n/config";
 import s from "./Header.module.css";
@@ -18,10 +17,10 @@ type Labels = { hello: string; account: string; menu: string; greeting: string; 
  * Header account entry. Signed out (or still finding out): a sign-in link that returns to this page
  * afterwards. Signed in: the customer's name and a small menu with the wallet balance and sign-out.
  */
-export default function AccountButton({ locale, t }: { locale: Locale; t: Labels }) {
+export default function AccountButton({ t }: { locale: Locale; t: Labels }) {
   const { user, logout } = useAuth();
   const { price, toast } = useSite();
-  const pathname = usePathname();
+  const signIn = useAuthLink("login");
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -40,9 +39,8 @@ export default function AccountButton({ locale, t }: { locale: Locale; t: Labels
   }, [open]);
 
   if (!user) {
-    const back = safeNext(pathname, locale);
     return (
-      <Link href={routes.login(locale, back === `/${locale}` ? undefined : back)} className={s.account} aria-label={t.account}>
+      <Link {...signIn} className={s.account} aria-label={t.account}>
         <Icon name="user" className="i-lg" />
         <span><small>{t.hello}</small><b>{t.account}</b></span>
       </Link>

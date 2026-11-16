@@ -8,7 +8,7 @@ import Icon from "@/components/ui/Icon";
 import GiftCard from "@/components/ui/GiftCard";
 import { useSite } from "@/components/providers/SiteProvider";
 import { useAuth } from "@/components/providers/AuthProvider";
-import { safeNext } from "@/lib/auth/next";
+import { useAuthLink, useAuthModal, useSignInPrompt } from "@/components/auth/AuthModalProvider";
 import { cardStyle } from "@/lib/card-art/style";
 import { categoryIcon } from "@/lib/category-icon";
 import { routes } from "@/lib/routes";
@@ -34,8 +34,8 @@ function MenuDrawer({ t, categories }: { t: OverlayLabels; categories: Category[
   const { locale, drawer, closeDrawer, currencies, currency, setCurrency, toast } = useSite();
   const { user, logout } = useAuth();
   const pathname = usePathname();
-  const back = safeNext(pathname, locale);
-  const authBack = back === `/${locale}` ? undefined : back;
+  const signInLink = useAuthLink("login");
+  const registerLink = useAuthLink("register");
   const [openCat, setOpenCat] = useState<string | null>(null);
   const open = drawer === "menu";
   return (
@@ -71,8 +71,8 @@ function MenuDrawer({ t, categories }: { t: OverlayLabels; categories: Category[
               <b>{t.drawer.welcome}</b>
               <span>{t.drawer.prompt}</span>
               <div className={s.row}>
-                <Link className="btn btn-dark btn-sm" href={routes.login(locale, authBack)} onClick={closeDrawer}>{t.drawer.signIn}</Link>
-                <Link className="btn btn-ghost btn-sm" href={routes.register(locale, authBack)} onClick={closeDrawer}>{t.drawer.register}</Link>
+                <Link className="btn btn-dark btn-sm" {...signInLink} onClick={(e) => { signInLink.onClick(e); closeDrawer(); }}>{t.drawer.signIn}</Link>
+                <Link className="btn btn-ghost btn-sm" {...registerLink} onClick={(e) => { registerLink.onClick(e); closeDrawer(); }}>{t.drawer.register}</Link>
               </div>
             </>
           )}
@@ -146,6 +146,8 @@ function MenuDrawer({ t, categories }: { t: OverlayLabels; categories: Category[
 function CartDrawer({ t }: { t: OverlayLabels }) {
   const { locale, drawer, closeDrawer, cart, cartCount, cartTotal, setQty, removeFromCart, price } = useSite();
   const open = drawer === "cart";
+  const { user } = useAuth();
+  const { open: openAuth, preload } = useAuthModal();
   const saved = cart.reduce((a, l) => a + (l.priceBeforeDiscount ? (l.priceBeforeDiscount - l.price) * l.qty : 0), 0);
   return (
     <aside className={`${s.drawer} ${s.right} ${open ? s.drawerOpen : ""}`} aria-label={t.cart.title} aria-hidden={!open} inert={!open}>
@@ -197,7 +199,20 @@ function CartDrawer({ t }: { t: OverlayLabels }) {
           {saved > 0 ? <div className={`${s.line} ${s.save}`}><span>{t.cart.youSave}</span><span className="tabular">−{price(saved)}</span></div> : null}
           <div className={s.line}><span>{t.cart.delivery}</span><span>{t.cart.deliveryValue}</span></div>
           <div className={`${s.line} ${s.total}`}><span>{t.cart.total}</span><span className="tabular">{price(cartTotal)}</span></div>
-          <Link href={routes.checkout(locale)} className="btn btn-primary" onClick={closeDrawer}><Icon name="lock" className="i-sm" />{t.cart.checkout}</Link>
+          <Link
+            href={routes.checkout(locale)}
+            className="btn btn-primary"
+            onMouseEnter={user === null ? preload : undefined}
+            onFocus={user === null ? preload : undefined}
+            onClick={(e) => {
+              closeDrawer();
+              // signed out: ask for the account here and carry on to checkout afterwards, instead of bouncing through a login page
+              if (user !== null || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+              e.preventDefault();
+              openAuth("login", { next: routes.checkout(locale) });
+            }}
+          ><Icon name="lock" className="i-sm" />{t.cart.checkout}
+          </Link>
           <div className={s.note}><Icon name="shield" />{t.cart.note}</div>
         </div>
       ) : null}
@@ -229,7 +244,8 @@ function Toasts({ t }: { t: OverlayLabels }) {
 }
 
 function TabBar({ t }: { t: OverlayLabels }) {
-  const { locale, openDrawer, cartCount, toast } = useSite();
+  const { locale, openDrawer, cartCount } = useSite();
+  const signInPrompt = useSignInPrompt();
   const pathname = usePathname();
   return (
     <nav className={s.tabbar} aria-label={t.a11y.quickNav}>
@@ -238,7 +254,7 @@ function TabBar({ t }: { t: OverlayLabels }) {
       </Link>
       <button type="button" onClick={() => openDrawer("menu")}><Icon name="grid" />{t.tabbar.categories}</button>
       <button type="button" onClick={() => window.dispatchEvent(new Event("egiftly:search"))}><Icon name="search" />{t.tabbar.search}</button>
-      <button type="button" onClick={() => toast({ title: t.cart.wishlistSignIn })}><Icon name="heart" />{t.tabbar.wishlist}</button>
+      <button type="button" onClick={() => signInPrompt(t.cart.wishlistSignIn)}><Icon name="heart" />{t.tabbar.wishlist}</button>
       <button type="button" onClick={() => openDrawer("cart")}>
         <Icon name="bag" />{t.tabbar.cart}
         <span className={`badge ${cartCount ? "show" : ""}`} aria-hidden="true">{cartCount}</span>

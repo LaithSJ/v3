@@ -1,16 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Icon from "@/components/ui/Icon";
 import { authPost, deviceSignals, EMAIL_RE, recaptchaToken } from "@/lib/auth/client";
-import { safeNext } from "@/lib/auth/next";
 import { routes } from "@/lib/routes";
-import { Alert, Field, PasswordField, TextInput } from "./Fields";
+import { Alert, Field, PasswordField, TextInput, ViewLink } from "./Fields";
 import Turnstile from "./Turnstile";
 import VerifyStep from "./VerifyStep";
 import { commonFailure, useTurnstileGate } from "./gate";
+import type { AuthView } from "./context";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import s from "./Auth.module.css";
@@ -30,12 +29,10 @@ function Steps({ current, labels }: { current: number; labels: string[] }) {
   );
 }
 
-export default function RegisterFlow({ locale, t }: { locale: Locale; t: T }) {
-  const router = useRouter();
-  const next = safeNext(useSearchParams().get("next"), locale);
+/** Create an account. `onGuard(true)` while the visitor is on the code screen: leaving then strands an unverified account. */
+export default function RegisterFlow({ locale, t, email, onEmail, next, go, onDone, onGuard }: { locale: Locale; t: T; email: string; onEmail: (v: string) => void; next?: string; go: (v: AuthView) => void; onDone: () => void; onGuard?: (active: boolean) => void }) {
   const gate = useTurnstileGate();
   const [step, setStep] = useState<Step>("details");
-  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [terms, setTerms] = useState(false);
   const [rejected, setRejected] = useState<string | undefined>();
@@ -46,6 +43,10 @@ export default function RegisterFlow({ locale, t }: { locale: Locale; t: T }) {
   const [busy, setBusy] = useState(false);
   const redirect = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (redirect.current) clearTimeout(redirect.current); }, []);
+  useEffect(() => {
+    onGuard?.(step === "verify");
+    return () => onGuard?.(false);
+  }, [step, onGuard]);
 
   const submit = async (e?: FormEvent) => {
     e?.preventDefault();
@@ -103,9 +104,9 @@ export default function RegisterFlow({ locale, t }: { locale: Locale; t: T }) {
           t={t}
           onBack={() => setStep("details")}
           onSignedIn={(user) => {
-            if (!user) return router.replace(routes.login(locale, next === `/${locale}` ? undefined : next));
+            if (!user) return go("login"); // verified, but the automatic sign-in failed: the sign-in screen takes it from here
             setStep("done");
-            redirect.current = setTimeout(() => router.replace(next), 1800);
+            redirect.current = setTimeout(onDone, 1800);
           }}
         />
       </div>
@@ -119,7 +120,7 @@ export default function RegisterFlow({ locale, t }: { locale: Locale; t: T }) {
         <span className={`${s.ic} ${s.icOk}`}><Icon name="check" /></span>
         <h1>{t.done.title}</h1>
         <p className={s.sub}>{t.done.sub}</p>
-        <button type="button" className={`btn btn-primary ${s.submit}`} onClick={() => router.replace(next)}>{t.done.continue}</button>
+        <button type="button" className={`btn btn-primary ${s.submit}`} onClick={onDone}>{t.done.continue}</button>
       </div>
     );
   }
@@ -131,8 +132,8 @@ export default function RegisterFlow({ locale, t }: { locale: Locale; t: T }) {
       <p className={s.sub}>{t.register.sub}</p>
       {error ? <Alert>{error}</Alert> : null}
       <form onSubmit={submit} noValidate>
-        <Field label={t.email} htmlFor="reg-email" hint={t.emailHint} error={exists ? <>{t.errors.exists} <Link className={s.link} href={routes.login(locale, next === `/${locale}` ? undefined : next)}>{t.errors.existsLink}</Link></> : fieldError.email}>
-          <TextInput id="reg-email" name="email" type="email" inputMode="email" autoComplete="email" placeholder={t.emailPlaceholder} value={email} onChange={(e) => setEmail(e.target.value)} invalid={!!fieldError.email || exists} maxLength={254} autoFocus />
+        <Field label={t.email} htmlFor="reg-email" hint={t.emailHint} error={exists ? <>{t.errors.exists} <ViewLink view="login" locale={locale} next={next} go={go} className={s.link}>{t.errors.existsLink}</ViewLink></> : fieldError.email}>
+          <TextInput id="reg-email" name="email" type="email" inputMode="email" autoComplete="email" placeholder={t.emailPlaceholder} value={email} onChange={(e) => onEmail(e.target.value)} invalid={!!fieldError.email || exists} maxLength={254} autoFocus />
         </Field>
         <PasswordField id="reg-password" label={t.passwordCreate} value={password} onChange={setPassword} t={t} error={fieldError.password} autoComplete="new-password" placeholder={t.passwordCreatePlaceholder} meter rejected={rejected} />
         <input className={s.hp} type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" value={website} onChange={(e) => setWebsite(e.target.value)} />
@@ -145,7 +146,7 @@ export default function RegisterFlow({ locale, t }: { locale: Locale; t: T }) {
         {gate.siteKey ? <Turnstile siteKey={gate.siteKey} locale={locale} onToken={gate.setToken} resetSignal={gate.resetSignal} /> : null}
         <button type="submit" className={`btn btn-primary ${s.submit}`} disabled={busy}>{busy ? t.creating : t.createAccount}</button>
       </form>
-      <p className={s.alt}>{t.haveAccount} <Link href={routes.login(locale, next === `/${locale}` ? undefined : next)}>{t.signIn}</Link></p>
+      <p className={s.alt}>{t.haveAccount} <ViewLink view="login" locale={locale} next={next} go={go}>{t.signIn}</ViewLink></p>
     </div>
   );
 }

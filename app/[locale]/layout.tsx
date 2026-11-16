@@ -6,6 +6,8 @@ import { getNavigation } from "@/lib/api/catalog";
 import { SITE_URL, SITE_NAME } from "@/lib/seo";
 import { SiteProvider } from "@/components/providers/SiteProvider";
 import { AuthProvider } from "@/components/providers/AuthProvider";
+import { AuthModalProvider } from "@/components/auth/AuthModalProvider";
+import { getAuthConfig } from "@/lib/auth/config";
 import SiteChrome from "@/components/layout/SiteChrome";
 import "../globals.css";
 
@@ -45,7 +47,7 @@ export const metadata: Metadata = {
 
 export default async function LocaleLayout({ children }: LayoutProps<"/[locale]">) {
   const locale = await getLocale();
-  const [dict, nav] = await Promise.all([getDictionary(), getNavigation()]);
+  const [dict, nav, authConfig] = await Promise.all([getDictionary(), getNavigation(), getAuthConfig(locale)]);
 
   return (
     <html lang={locale} dir={dirOf(locale)} className={`${inter.variable} ${interTight.variable} ${plexArabic.variable}`}>
@@ -53,9 +55,11 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
         <a className="skip-link" href="#main">{dict.a11y.skip}</a>
         <SiteProvider locale={locale} currencies={nav.currencies}>
           <AuthProvider locale={locale}>
-            <SiteChrome locale={locale} dict={dict} nav={nav}>
-              {children}
-            </SiteChrome>
+            <AuthModalProvider locale={locale} t={dict.auth} extraSecret={authConfig.passwordResetExtraSecret}>
+              <SiteChrome locale={locale} dict={dict} nav={nav}>
+                {children}
+              </SiteChrome>
+            </AuthModalProvider>
           </AuthProvider>
         </SiteProvider>
       </body>

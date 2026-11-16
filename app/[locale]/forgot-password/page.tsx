@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import AuthShell from "@/components/auth/AuthShell";
-import ForgotFlow from "@/components/auth/ForgotFlow";
-import { getDictionary, getLocale } from "@/i18n/dictionaries";
-import { getAuthConfig } from "@/lib/auth/config";
+import AuthPage from "@/components/auth/AuthPage";
+import { getDictionary } from "@/i18n/dictionaries";
 import { SITE_NAME } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -11,14 +9,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: { absolute: `${dict.auth.forgot.title} | ${SITE_NAME}` }, robots: { index: false, follow: false } };
 }
 
-export default async function ForgotPasswordPage() {
-  const [locale, dict] = await Promise.all([getLocale(), getDictionary()]);
-  const config = await getAuthConfig(locale);
+export default function ForgotPasswordPage() {
   return (
-    <AuthShell mode="forgot" dict={dict}>
-      <Suspense>
-        <ForgotFlow locale={locale} t={dict.auth} extraSecret={config.passwordResetExtraSecret} />
-      </Suspense>
-    </AuthShell>
+    <Suspense>
+      <AuthPage initialView="forgot" />
+    </Suspense>
   );
 }

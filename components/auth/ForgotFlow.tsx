@@ -1,13 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import Icon from "@/components/ui/Icon";
 import { authPost, EMAIL_RE } from "@/lib/auth/client";
-import { routes } from "@/lib/routes";
-import { Alert, Field, OtpInput, PasswordField, TextInput } from "./Fields";
+import { Alert, Field, OtpInput, PasswordField, TextInput, ViewLink } from "./Fields";
 import Turnstile from "./Turnstile";
 import { commonFailure, useTurnstileGate } from "./gate";
+import type { AuthView } from "./context";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import s from "./Auth.module.css";
@@ -20,10 +19,9 @@ type Step = "email" | "code" | "password" | "done";
  * the API requires it: `extraSecret`), then the new password. The answer to "send code" is the same
  * whether or not the email has an account.
  */
-export default function ForgotFlow({ locale, t, extraSecret }: { locale: Locale; t: T; extraSecret: boolean }) {
+export default function ForgotFlow({ locale, t, extraSecret, email, onEmail, go }: { locale: Locale; t: T; extraSecret: boolean; email: string; onEmail: (v: string) => void; go: (v: AuthView) => void }) {
   const gate = useTurnstileGate();
   const [step, setStep] = useState<Step>("email");
-  const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [secret, setSecret] = useState("");
   const [password, setPassword] = useState("");
@@ -99,7 +97,7 @@ export default function ForgotFlow({ locale, t, extraSecret }: { locale: Locale;
         <span className={`${s.ic} ${s.icOk}`}><Icon name="check" /></span>
         <h1>{t.reset.doneTitle}</h1>
         <p className={s.sub}>{t.reset.doneSub}</p>
-        <Link href={routes.login(locale)} className={`btn btn-primary ${s.submit}`}>{t.signIn}</Link>
+        <ViewLink view="login" locale={locale} go={go} className={`btn btn-primary ${s.submit}`}>{t.signIn}</ViewLink>
       </div>
     );
   }
@@ -148,12 +146,12 @@ export default function ForgotFlow({ locale, t, extraSecret }: { locale: Locale;
       {error ? <Alert>{error}</Alert> : null}
       <form onSubmit={sendCode} noValidate>
         <Field label={t.email} htmlFor="forgot-email" error={fieldError.email}>
-          <TextInput id="forgot-email" name="email" type="email" inputMode="email" autoComplete="email" placeholder={t.emailPlaceholder} value={email} onChange={(e) => setEmail(e.target.value)} invalid={!!fieldError.email} maxLength={254} autoFocus />
+          <TextInput id="forgot-email" name="email" type="email" inputMode="email" autoComplete="email" placeholder={t.emailPlaceholder} value={email} onChange={(e) => onEmail(e.target.value)} invalid={!!fieldError.email} maxLength={254} autoFocus />
         </Field>
         {gate.siteKey ? <Turnstile siteKey={gate.siteKey} locale={locale} onToken={gate.setToken} resetSignal={gate.resetSignal} /> : null}
         <button type="submit" className={`btn btn-primary ${s.submit}`} disabled={busy}>{busy ? t.reset.sending : t.reset.send}</button>
       </form>
-      <p className={s.alt}><Link href={routes.login(locale)}>{t.backToLogin}</Link></p>
+      <p className={s.alt}><ViewLink view="login" locale={locale} go={go}>{t.backToLogin}</ViewLink></p>
     </div>
   );
 }

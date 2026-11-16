@@ -1,12 +1,37 @@
 "use client";
 
-import { useId, useRef, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode } from "react";
+import Link from "next/link";
+import { useId, useRef, useState, type ClipboardEvent, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import Icon from "@/components/ui/Icon";
+import { routes } from "@/lib/routes";
+import type { Locale } from "@/i18n/config";
+import type { AuthView } from "./context";
 import { passwordScore } from "@/lib/auth/client";
 import type { Dictionary } from "@/i18n/dictionaries";
 import s from "./Auth.module.css";
 
 type T = Dictionary["auth"];
+
+/**
+ * A link to another auth screen. It keeps a real href (the standalone page, new tab, no-JS), but a plain
+ * click switches the view in place, so the typed email survives and nothing navigates.
+ */
+export function ViewLink({ view, locale, next, go, className, children }: { view: AuthView; locale: Locale; next?: string; go: (v: AuthView) => void; className?: string; children: ReactNode }) {
+  const href = view === "login" ? routes.login(locale, next) : view === "register" ? routes.register(locale, next) : routes.forgotPassword(locale);
+  return (
+    <Link
+      href={href}
+      className={className}
+      onClick={(e: MouseEvent<HTMLAnchorElement>) => {
+        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        go(view);
+      }}
+    >
+      {children}
+    </Link>
+  );
+}
 
 export function Alert({ kind = "error", children }: { kind?: "error" | "ok" | "info"; children: ReactNode }) {
   return (

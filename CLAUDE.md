@@ -4,7 +4,7 @@ This file is the single source of truth for the rebuild. **Read it fully before 
 you finish a task, update "Status" and "Task list" below (and the API repo's `CLAUDE.md` if the API
 side changed) in the same commit.** Keep entries short and factual; put dates in `YYYY-MM-DD` form.
 
-Last updated: 2026-11-16 (login, registration, email verification, password reset done).
+Last updated: 2026-11-16 (login, registration, email verification, password reset done; auth moved into a modal).
 
 ---
 
@@ -103,6 +103,11 @@ Rules: prices only via `Denomination::getDenominationsByIds` + `Controller::getD
 - **Turnstile** is shown only when the API answers 428 (it supplies the site key); the refused attempt repeats automatically (`components/auth/gate.ts`). **reCAPTCHA v3** token + device signals (random id, timezone, FingerprintJS 5.2.0 pinned) go with registration only. Registration then needs the emailed 6-digit code; verification does not start a session, so the form signs in with the password it still holds in memory.
 - **Password policy** (API `app/Services/Auth/PasswordPolicy.php`, applied to the v3 register/reset only): ≥8 chars, ≤72 bytes, two of {upper+lower, digit, symbol} unless ≥16 chars, not a common password, no email in it. The v2 endpoints (old site) still accept anything.
 - **Password reset** = emailed PIN + (when the API's `PASSWORD_RESET_EXTRA_SECRET` is on, which `GET /auth/config` reports) a second emailed code.
+- **Auth modal (2026-11-16) is the main flow.** One native `<dialog>` (`components/auth/AuthModal.tsx`, opened with `showModal()`) holds sign in, create account (details → code → done) and forgot password; switching view keeps the typed email (`AuthFlow.tsx` owns it). `AuthModalProvider` (in `app/[locale]/layout.tsx`, inside `AuthProvider`) exposes **`useAuthModal()`** → `{ open(view?: "login"|"register"|"forgot", { next?, onSuccess?, returnTo? }), close(), preload(), isOpen }`. After success it closes, calls `AuthProvider.refresh()`, runs `onSuccess`, and pushes `safeNext(next)` if given; otherwise the visitor stays on the page. Also: `useAuthLink(view, { next?, before? })` (props for a sign-in/register `<Link>`: real href, plain click opens the dialog, prefetch off, preload on hover/focus; does nothing on the auth pages) and `useSignInPrompt()` (wishlist buttons: toast with a "Sign in" action when signed out). Entry points: header `AccountButton`, mobile drawer, cart drawer checkout button when signed out (`next=/checkout`), wishlist buttons (header, tab bar, product card, PDP).
+  - The dialog is lazy (`next/dynamic`, `ssr:false`), loaded on first open or hover/focus of a trigger; FingerprintJS stays a dynamic import inside `deviceSignals`. Gotcha: Turbopack still puts `Auth.module.css` (~3.7 KB gzip) in the shared stylesheet.
+  - Each opening mounts a fresh dialog, so closing drops every field and password. Esc/backdrop/close ask for confirmation when an account was just created and its code is unverified (`onGuard` from `RegisterFlow`/`LoginForm`; strings `auth.modal.*`). Scroll lock uses `scrollbar-gutter: stable` + `overflow:hidden` on `<html>` (no layout shift). Focus returns to the opener; if the opener sat in a drawer it goes to `#main`. The dialog has a fixed height so views don't jump; under 560px it is a full-height sheet with safe areas.
+  - `/login`, `/register`, `/forgot-password` remain real, noindex pages: `AuthPage.tsx` shows the same `AuthFlow` beside the full `AuthArt` panel; switching view rewrites the address bar with `history.replaceState` (keeps `?next=`), success goes to `safeNext(?next)`. `AuthShell.tsx` was removed. Flow components (`LoginForm`, `RegisterFlow`, `ForgotFlow`) are now presentational (props: `email`, `go`, `onDone`, `onGuard`); no logic or BFF/security code changed.
+  - Not verifiable in the sandbox: the Turnstile widget (check in a real browser inside the dialog), password-manager autofill, Lighthouse.
 - Session state in the UI: `components/providers/AuthProvider.tsx` asks `/api/auth/me` after load (keeps pages static); header `AccountButton`, mobile drawer in `Overlays.tsx`.
 - Logout blacklists the JWT (needs `JWT_BLACKLIST_ENABLED=true` in the API env; it is in local `.env`; **confirm in production**).
 
@@ -115,7 +120,7 @@ Done (verified with build, screenshots in en/ar at 1440/768/390, and tests):
 - Header (mega menu, search, language, currency with 2-decimal prices, cart drawer, account button), mobile drawer, tab bar, footer (support strip, socials from the old site).
 - Search: suggest dropdown (recent, trending, brands, categories, products, spelling correction) and `/shop` results page with facets, chips, sort, pagination, mobile filter sheet.
 - Catalogue tree pages (232 sitemap URLs checked) and product page `/card/{slug}` (gallery, region/amount pickers, live stock, quantity, add to cart/buy now, tabs, related, SEO + JSON-LD).
-- Auth: `/login`, `/register`, `/forgot-password` + BFF routes (section 6). API: 19 auth tests + 17 catalogue tests pass.
+- Auth: sign in / register / forgot password as a modal from every entry point, plus the standalone `/login`, `/register`, `/forgot-password` pages and BFF routes (section 6). Branch `feature/auth-modal` (from `feature/checkout`; worked in a separate git worktree `../website-auth-modal` because another session had uncommitted checkout work in the main tree). API: 19 auth tests + 17 catalogue tests pass.
 - Card image generator `npm run card`.
 - Sitemap (1.7k URLs) and robots identical to the old site's rules.
 

@@ -1,34 +1,33 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { authPost, EMAIL_RE } from "@/lib/auth/client";
-import { safeNext } from "@/lib/auth/next";
-import { routes } from "@/lib/routes";
 import { useAuth } from "@/components/providers/AuthProvider";
-import { Alert, Field, PasswordField, TextInput } from "./Fields";
+import { Alert, Field, PasswordField, TextInput, ViewLink } from "./Fields";
 import Turnstile from "./Turnstile";
 import VerifyStep from "./VerifyStep";
 import { commonFailure, useTurnstileGate } from "./gate";
+import type { AuthView } from "./context";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import s from "./Auth.module.css";
 
 type T = Dictionary["auth"];
 
-export default function LoginForm({ locale, t }: { locale: Locale; t: T }) {
-  const router = useRouter();
-  const next = safeNext(useSearchParams().get("next"), locale);
+/** Sign in. `email` lives in the parent so it survives a switch to another screen; `next` is only used to build the links. */
+export default function LoginForm({ locale, t, email, onEmail, next, go, onDone, onGuard }: { locale: Locale; t: T; email: string; onEmail: (v: string) => void; next?: string; go: (v: AuthView) => void; onDone: () => void; onGuard?: (active: boolean) => void }) {
   const { setUser } = useAuth();
   const gate = useTurnstileGate();
-  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [fieldError, setFieldError] = useState<{ email?: string; password?: string }>({});
   const [busy, setBusy] = useState(false);
   const [unverified, setUnverified] = useState(false);
   const [verifying, setVerifying] = useState(false);
+  useEffect(() => {
+    onGuard?.(verifying);
+    return () => onGuard?.(false);
+  }, [verifying, onGuard]);
 
   const submit = async (e?: FormEvent) => {
     e?.preventDefault();
@@ -44,7 +43,7 @@ export default function LoginForm({ locale, t }: { locale: Locale; t: T }) {
     const res = await authPost("/login", locale, { email: mail, password, ...(tk ? { turnstile_token: tk } : {}) });
     if (res.ok && res.data.user) {
       setUser(res.data.user);
-      router.replace(next);
+      onDone();
       return;
     }
     setBusy(false);
@@ -78,7 +77,7 @@ export default function LoginForm({ locale, t }: { locale: Locale; t: T }) {
         t={t}
         startCooldown
         onBack={() => setVerifying(false)}
-        onSignedIn={(user) => (user ? router.replace(next) : (setVerifying(false), setUnverified(false), setError(t.errors.afterVerify)))}
+        onSignedIn={(user) => (user ? onDone() : (setVerifying(false), setUnverified(false), setError(t.errors.afterVerify)))}
       />
     );
   }
@@ -96,7 +95,7 @@ export default function LoginForm({ locale, t }: { locale: Locale; t: T }) {
       ) : null}
       <form onSubmit={submit} noValidate>
         <Field label={t.email} htmlFor="login-email" error={fieldError.email}>
-          <TextInput id="login-email" name="email" type="email" inputMode="email" autoComplete="username" placeholder={t.emailPlaceholder} value={email} onChange={(e) => setEmail(e.target.value)} invalid={!!fieldError.email} maxLength={254} autoFocus />
+          <TextInput id="login-email" name="email" type="email" inputMode="email" autoComplete="username" placeholder={t.emailPlaceholder} value={email} onChange={(e) => onEmail(e.target.value)} invalid={!!fieldError.email} maxLength={254} autoFocus />
         </Field>
         <PasswordField
           id="login-password"
@@ -107,12 +106,12 @@ export default function LoginForm({ locale, t }: { locale: Locale; t: T }) {
           error={fieldError.password}
           autoComplete="current-password"
           placeholder={t.passwordPlaceholder}
-          aside={<Link href={routes.forgotPassword(locale)} className={`${s.link} ${s.linkSm}`}>{t.forgotLink}</Link>}
+          aside={<ViewLink view="forgot" locale={locale} go={go} className={`${s.link} ${s.linkSm}`}>{t.forgotLink}</ViewLink>}
         />
         {gate.siteKey ? <Turnstile siteKey={gate.siteKey} locale={locale} onToken={gate.setToken} resetSignal={gate.resetSignal} /> : null}
         <button type="submit" className={`btn btn-primary ${s.submit}`} disabled={busy}>{busy ? t.signingIn : t.signIn}</button>
       </form>
-      <p className={s.alt}>{t.noAccount} <Link href={routes.register(locale, next === `/${locale}` ? undefined : next)}>{t.createAccount}</Link></p>
+      <p className={s.alt}>{t.noAccount} <ViewLink view="register" locale={locale} next={next} go={go}>{t.createAccount}</ViewLink></p>
     </div>
   );
 }

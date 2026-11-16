@@ -839,6 +839,13 @@
       "signOut": "Sign out",
       "signingOut": "Signing out…",
       "signedOut": "You've been signed out."
+    },
+    "modal": {
+      "close": "Close",
+      "leaveTitle": "Leave before verifying?",
+      "leaveBody": "Your account is created but your email isn't verified yet. You can sign in later and we'll send a new code.",
+      "leaveStay": "Keep going",
+      "leaveClose": "Leave"
     }
   }
 }
