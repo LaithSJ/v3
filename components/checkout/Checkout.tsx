@@ -1,8 +1,6 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import FocusPage from "./FocusPage";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import GiftCard from "@/components/ui/GiftCard";
@@ -48,7 +46,7 @@ export default function Checkout({ locale, labels }: { locale: Locale; labels: C
   const { user, refresh } = useAuth();
   const modal = useAuthModal();
   const sync = useCartSync();
-  const { price, currency, currencies, setCurrency } = useSite();
+  const { price, currency } = useSite();
 
   const [view, setView] = useState<View>("boot");
   const [cart, setCart] = useState<ServerCart | null>(null);
@@ -264,12 +262,10 @@ export default function Checkout({ locale, labels }: { locale: Locale; labels: C
 
   // ---- pieces --------------------------------------------------------------------------------------------------
 
+  // the store header, nav and footer stay (the page lives inside the normal layout); this strip only shows where the customer is
   const header = (
-    <header className={s.hdr}>
-      <div className={`container ${s.hdrIn}`}>
-        <Link className={s.logo} href={routes.home(locale)} aria-label={labels.a11y.home}>
-          <Image src="/media/logo-tight.webp" alt="" width={535} height={178} priority sizes="120px" />
-        </Link>
+    <div className={s.stepsBar}>
+      <div className="container">
         <ol className={s.progress} aria-label={t.stepsLabel}>
           <li className={s.done}>
             <a href={routes.home(locale)} onClick={(e) => { e.preventDefault(); router.push(routes.home(locale)); }}>
@@ -279,23 +275,12 @@ export default function Checkout({ locale, labels }: { locale: Locale; labels: C
           <li className={s.cur} aria-current="step"><span>2</span>{t.steps.checkout}</li>
           <li><span>3</span>{t.steps.codes}</li>
         </ol>
-        <div className={s.hdrEnd}>
-          <label className={s.cur}>
-            <span className="sr-only">{labels.currency.title}</span>
-            <select value={currency.code} onChange={(e) => setCurrency(e.target.value)}>
-              {currencies.map((c) => <option key={c.code} value={c.code}>{c.code}</option>)}
-            </select>
-            <Icon name="chevron-down" className="i-sm" />
-          </label>
-          <span className={s.secure}><Icon name="lock" className="i-sm" /><span>{t.secure}</span></span>
-        </div>
       </div>
-    </header>
+    </div>
   );
 
   const shell = (body: ReactNode) => (
     <div className={s.page}>
-      <FocusPage />
       {header}
       {body}
     </div>
@@ -342,14 +327,14 @@ export default function Checkout({ locale, labels }: { locale: Locale; labels: C
 
   if (view === "empty" || !cart || cart.items.length === 0) {
     return shell(
-      <main className={`container ${s.main}`}>
+      <div className={`container ${s.main}`}>
         <div className={s.empty}>
           <span className={s.emptyIc}><Icon name="bag" className="i-lg" /></span>
           <b>{t.empty.title}</b>
           <p>{t.empty.body}</p>
           <Link href={`${routes.home(locale)}#bestsellers`} className="btn btn-dark btn-sm">{t.empty.cta}</Link>
         </div>
-      </main>,
+      </div>,
     );
   }
 
@@ -372,7 +357,7 @@ export default function Checkout({ locale, labels }: { locale: Locale; labels: C
   );
 
   return shell(
-    <main className={s.main}>
+    <div className={s.main}>
       <div className="container">
         <button type="button" className={s.sumToggle} aria-expanded={summaryOpen} aria-controls="co-aside" onClick={() => setSummaryOpen((o) => !o)}>
           <span><Icon name="bag" className="i-sm" />{summaryOpen ? t.summary.hide : t.summary.show}<Icon name="chevron-down" className={`i-sm ${s.chev}`} /></span>
@@ -579,7 +564,7 @@ export default function Checkout({ locale, labels }: { locale: Locale; labels: C
           </div>
         </div>
       ) : null}
-    </main>,
+    </div>,
   );
 }
 
