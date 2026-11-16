@@ -860,7 +860,6 @@
     },
     "secure": "Secure checkout",
     "loading": "Preparing your checkout…",
-    "toLogin": "Taking you to sign in…",
     "empty": {
       "title": "Your cart is empty",
       "body": "Add a gift card or top-up to check out.",
@@ -933,6 +932,12 @@
       "title": "Order received",
       "body": "We're confirming your payment. Order #{id}.",
       "home": "Back to home"
+    },
+    "guest": {
+      "title": "Sign in to check out",
+      "body": "Your cart is saved. Sign in or create an account to pay for it.",
+      "signIn": "Sign in",
+      "register": "Create account"
     }
   }
 }

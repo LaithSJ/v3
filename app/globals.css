@@ -176,4 +176,4 @@ html[lang="ar"] .sec-title { letter-spacing: 0; line-height: 1.35; }
 }
 
 /* Checkout has its own focused header: hide the store chrome (header, announcement, footer, drawers, tab bar). */
-body:has([data-focus-page]) > :not(.skip-link):not(main):not(script):not(noscript):not(next-route-announcer):not([data-nextjs-toast]) { display: none !important; }
+body:has([data-focus-page]) > :not(.skip-link):not(main):not(dialog):not(script):not(noscript):not(next-route-announcer):not([data-nextjs-toast]) { display: none !important; }

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import GiftCard from "@/components/ui/GiftCard";
 import Icon from "@/components/ui/Icon";
+import { useAuthLink, useAuthModal } from "@/components/auth/AuthModalProvider";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useCartSync } from "@/components/providers/CartSync";
 import { useSite } from "@/components/providers/SiteProvider";
@@ -43,7 +44,8 @@ type SettingsState = { state: "loading" | "error" | "ok"; data?: MethodSettings 
 export default function Checkout({ locale, labels }: { locale: Locale; labels: CheckoutLabels }) {
   const { t } = labels;
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, refresh } = useAuth();
+  const modal = useAuthModal();
   const sync = useCartSync();
   const { price, currency, currencies, setCurrency } = useSite();
 
@@ -66,10 +68,20 @@ export default function Checkout({ locale, labels }: { locale: Locale; labels: C
   const regionRef = useRef<HTMLLabelElement>(null);
   const loadId = useRef(0);
 
-  const loginUrl = routes.login(locale, routes.checkout(locale));
+  // A guest signs in in the dialog (same `next`); the /login page is only the deep-link fallback behind the links below.
+  const checkoutPath = routes.checkout(locale);
+  const signInLink = useAuthLink("login", { next: checkoutPath });
+  const registerLink = useAuthLink("register", { next: checkoutPath });
+  const asked = useRef(false);
   useEffect(() => {
-    if (user === null) router.replace(loginUrl);
-  }, [user, router, loginUrl]);
+    if (user === null && !asked.current) {
+      asked.current = true;
+      modal.open("login", { next: checkoutPath });
+    }
+    if (user) asked.current = false;
+  }, [user, modal, checkoutPath]);
+  /** The API no longer accepts the session (the BFF already cleared the cookie): ask who we are, which shows the sign-in prompt. */
+  const expired = useCallback(() => void refresh(), [refresh]);
 
   const showAlert = useCallback((message: string) => {
     setAlert(message);
@@ -80,14 +92,14 @@ export default function Checkout({ locale, labels }: { locale: Locale; labels: C
   const failure = useCallback(
     (res: { status: number; message: string | null; retryAfter: number | null }): string => {
       if (res.status === 401) {
-        router.replace(loginUrl);
+        expired();
         return "";
       }
       if (res.status === 0) return t.errors.network;
       if (res.status === 429) return t.errors.tooMany;
       return res.message || t.errors.generic;
     },
-    [router, loginUrl, t],
+    [expired, t],
   );
 
   const loadSettings = useCallback(
@@ -112,10 +124,10 @@ export default function Checkout({ locale, labels }: { locale: Locale; labels: C
   const loadMethods = useCallback(async () => {
     setMethods((m) => ({ ...m, state: "loading" }));
     const res = await checkoutCall<{ methods: PayMethod[] }>("POST", "/methods", locale);
-    if (res.status === 401) return void router.replace(loginUrl);
+    if (res.status === 401) return void expired();
     if (res.status === 409) return void setView("empty");
     setMethods(res.data ? { state: "ok", list: res.data.methods } : { state: "error", list: [] });
-  }, [locale, router, loginUrl]);
+  }, [locale, expired]);
 
   /** Show the server's cart (and make the browser cart match it). */
   const applyCart = useCallback(
@@ -134,7 +146,7 @@ export default function Checkout({ locale, labels }: { locale: Locale; labels: C
     await sync.settle();
     const res = await checkoutCall<ServerCart>("GET", "/cart", locale);
     if (id !== loadId.current) return;
-    if (res.status === 401) return void router.replace(loginUrl);
+    if (res.status === 401) return void expired();
     if (!res.data) return void setView("error");
     const before = cart?.items.length ?? 0;
     applyCart(res.data);
@@ -143,7 +155,7 @@ export default function Checkout({ locale, labels }: { locale: Locale; labels: C
     setView("ready");
     setSettings({});
     await loadMethods();
-  }, [sync, locale, router, loginUrl, applyCart, loadMethods, cart?.items.length]);
+  }, [sync, locale, expired, applyCart, loadMethods, cart?.items.length]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- loading the checkout starts a fetch and shows its progress
@@ -288,12 +300,28 @@ export default function Checkout({ locale, labels }: { locale: Locale; labels: C
     </div>
   );
 
-  if (view === "boot" || view === "loading" || user === undefined || user === null) {
+  if (user === null) {
+    return shell(
+      <div className={s.state}>
+        <div>
+          <Icon name="user" className="i-lg" />
+          <b style={{ display: "block", margin: "10px 0 4px", color: "var(--ink)", font: "650 20px var(--display)" }}>{t.guest.title}</b>
+          <p style={{ margin: "0 0 18px" }}>{t.guest.body}</p>
+          <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
+            <Link {...signInLink} className="btn btn-dark btn-sm">{t.guest.signIn}</Link>
+            <Link {...registerLink} className="btn btn-ghost btn-sm">{t.guest.register}</Link>
+          </div>
+        </div>
+      </div>,
+    );
+  }
+
+  if (view === "boot" || view === "loading" || user === undefined) {
     return shell(
       <div className={s.state} role="status">
         <div>
           <div className={s.spin} />
-          {user === null ? t.toLogin : t.loading}
+          {t.loading}
         </div>
       </div>,
     );
