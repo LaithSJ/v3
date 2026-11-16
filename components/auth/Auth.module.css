@@ -135,8 +135,8 @@ html[dir="rtl"] .flipX { transform: none; }
 .dlg::backdrop { background: rgba(11,21,48,.58); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: auFade .25s ease; }
 .card { position: relative; display: grid; grid-template-columns: 360px minmax(0, 1fr); height: 100%; }
 .col { position: relative; min-width: 0; overflow-y: auto; overscroll-behavior: contain; padding: 60px 40px 32px; }
-.col .box { margin-inline: auto; }
-.col .box h1 { font-size: 28px; }
+.col > .box { margin-inline: auto; }
+.col > .box h1 { font-size: 28px; }
 .close { position: absolute; z-index: 3; top: 12px; inset-inline-end: 12px; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; color: var(--muted); background: #fff; transition: background .15s, color .15s; }
 .close:hover { background: var(--soft); color: var(--ink); }
 .close:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
@@ -168,7 +168,7 @@ html[dir="rtl"] .flipX { transform: none; }
 @media (max-width: 559px) {
   .dlg { width: 100vw; height: 100dvh; max-height: none; border-radius: 0; animation-name: auSheet; }
   .col { padding: calc(56px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom)); }
-  .col .box h1 { font-size: 26px; }
+  .col > .box h1 { font-size: 26px; }
   .close { top: calc(10px + env(safe-area-inset-top)); inset-inline-end: 10px; }
 }
 @keyframes auSheet { from { transform: translateY(32px); opacity: 0; } }
