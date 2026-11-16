@@ -60,7 +60,7 @@ Gotchas:
 - Playwright scripts: put throwaway ones in `tests/visual/_probe.mjs` and delete them after. Save screenshots under the session scratchpad, not in the repo.
 - Local API: `http://api.loc.e-giftly.com` (Apache vhost). The website calls `API_BASE_URL=http://api.loc.e-giftly.com/v3`.
 - **Local login needs Turnstile** because the local `.env` is a prod copy with `LOGIN_REQUIRE_TURNSTILE=true` and `OTP_RESEND_REQUIRE_TURNSTILE=true`. Turnstile only passes in a real browser on an allowed hostname. For manual testing log in with an account verified within the last 10 minutes (the API skips Turnstile then), or flip those flags locally and restore them. Real registration needs a valid reCAPTCHA token and sends email: do not run it against made-up addresses.
-- 35 older tests in `tests/Feature/Auth`, `Fraud`, `Dashboard/AdminGateTest` fail in this environment **before and after** this work (they expect Turnstile flags off). Not caused by the rebuild; do not "fix" them as part of unrelated tasks.
+- 35 older tests in `tests/Feature/Auth`, `Fraud`, `Dashboard/AdminGateTest` failed in this environment **before and after** this work (they expect Turnstile flags off). Laith set `LOGIN_REQUIRE_TURNSTILE=false` in the local `.env` on 2026-11-16, so some may pass now: re-run single files to get a fresh baseline. Not caused by the rebuild; do not "fix" them as part of unrelated tasks.
 - Test fixtures use the `zz-` prefix and run inside rolled-back transactions. If you create temporary rows in the local DB by hand, delete them afterwards.
 - `.env.local` (gitignored) holds `API_BASE_URL`, `WEBSITE_SERVICE_SECRET`, `SITE_URL`, `NEXT_PUBLIC_RECAPTCHA_SITE_KEY`. `.env.example` lists every variable with comments; keep it current.
 
@@ -108,7 +108,7 @@ Rules: prices only via `Denomination::getDenominationsByIds` + `Controller::getD
 
 ## 7. Status (what is done)
 
-Website `feature/auth` (auth work is commit `9829aba`) on top of `feature/homepage-phase1`; API `feature/v3-auth` (auth work is commit `f5078a47`) on top of `feature/v3-website-api`. Nothing merged or pushed. Use `git log --oneline -8` for the current tip.
+Website `feature/auth` (auth work is commit `9829aba`) on top of `feature/homepage-phase1`; API `feature/v3-auth` (auth work is commit `f5078a47`) on top of `feature/v3-website-api`. Nothing from the rebuild is merged to master or pushed. 2026-11-16: the two legacy auth fixes (registration no longer reports success on a failed insert; login timing equal for unknown emails) shipped to production as a separate hotfix and master was merged into `feature/v3-auth`. Use `git log --oneline -8` for the current tip.
 
 Done (verified with build, screenshots in en/ar at 1440/768/390, and tests):
 - Homepage: hero, categories, GTA VI/PSN campaign banner (config `website.campaign`), featured brands, best sellers, top brands by value, category brand rows, new arrivals, platforms, global cards, region/budget shortcuts, direct top-up, how it works, why eGiftly, offers (hidden when no discounts), wallet/API blocks, newsletter, trust strip at the bottom. Lighthouse mobile was 90+ before the later sections were added: **re-measure**.
