@@ -229,3 +229,17 @@ html[lang="ar"] .blockHead h2 { letter-spacing: 0; }
 .pillWait { background: var(--accent-50); color: var(--accent-ink); }
 .pillWait .pulse { width: 7px; height: 7px; }
 @media (prefers-reduced-motion: reduce) { .waiting .codeBox { animation: none; } }
+
+/* loading skeleton: same blocks and sizes as the loaded page */
+.sk { background: linear-gradient(90deg, var(--soft) 30%, var(--soft-2) 50%, var(--soft) 70%) 0 0 / 300% 100%; animation: ordShimmer 1.2s infinite linear; border-radius: var(--r); }
+@media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
+.skCrumbs { height: 14px; width: 260px; }
+.skHero { height: 223px; margin-top: 20px; border-radius: var(--r-xl); }
+.skSteps { height: 78px; margin-top: 18px; border-radius: var(--r-lg); }
+.skTitle { height: 30px; width: 240px; }
+.skNote { height: 46px; margin-top: 16px; }
+.skCard { height: 175px; border-radius: var(--r-lg); }
+.skSummary { height: 360px; border-radius: var(--r-lg); }
+.skHelp { height: 130px; border-radius: var(--r-lg); }
+@media (max-width: 1099px) { .skHero { height: 300px; } }
+@media (max-width: 767px) { .skHero { height: 380px; } .skSteps { height: 130px; } .skCard { height: 220px; } }

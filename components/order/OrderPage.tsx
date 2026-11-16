@@ -108,7 +108,7 @@ export default function OrderPage({ locale, t, homeLabel, redeemFallback, region
   }, [load, t.metaTitle]);
 
   // ----------------------------------------------------------------------------- render
-  if (user === undefined || (user && load.state === "boot")) return <Shell><div className={s.skel} aria-hidden="true" /></Shell>;
+  if (user === undefined || (user && load.state === "boot")) return <OrderSkeleton />;
   if (user === null) {
     return (
       <Shell>
@@ -141,6 +141,30 @@ export default function OrderPage({ locale, t, homeLabel, redeemFallback, region
   }
   if (load.state !== "ok") return null;
   return <Order info={load.info} locale={locale} t={t} homeLabel={homeLabel} redeemFallback={redeemFallback} regions={regions} related={related} />;
+}
+
+/** The page while the order loads: the same blocks in the same places as the loaded page, so nothing jumps. */
+function OrderSkeleton() {
+  return (
+    <div className={`container ${s.page}`} role="status" aria-busy="true" aria-label="Loading">
+      <div className={`${s.sk} ${s.skCrumbs}`} aria-hidden="true" />
+      <div className={`${s.sk} ${s.skHero}`} aria-hidden="true" />
+      <div className={`${s.sk} ${s.skSteps}`} aria-hidden="true" />
+      <div className={s.grid} aria-hidden="true">
+        <section className={s.main}>
+          <div className={`${s.sk} ${s.skTitle}`} />
+          <div className={`${s.sk} ${s.skNote}`} />
+          <div className={s.codes}>
+            {[0, 1].map((i) => <div key={i} className={`${s.sk} ${s.skCard}`} />)}
+          </div>
+        </section>
+        <aside className={s.aside}>
+          <div className={`${s.sk} ${s.skSummary}`} />
+          <div className={`${s.sk} ${s.skHelp}`} />
+        </aside>
+      </div>
+    </div>
+  );
 }
 
 function Shell({ children }: { children: ReactNode }) {
