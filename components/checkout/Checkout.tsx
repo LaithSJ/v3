@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import FocusPage from "./FocusPage";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import GiftCard from "@/components/ui/GiftCard";
@@ -294,7 +295,7 @@ export default function Checkout({ locale, labels }: { locale: Locale; labels: C
 
   const shell = (body: ReactNode) => (
     <div className={s.page}>
-      <div data-focus-page hidden />
+      <FocusPage />
       {header}
       {body}
     </div>
