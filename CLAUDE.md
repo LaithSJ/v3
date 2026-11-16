@@ -15,8 +15,8 @@ site. Two repos, both local only (nothing is pushed or merged to master):
 
 | | Path | Stack | Current branch |
 |---|---|---|---|
-| **Website** (this repo) | `/Users/laithelhaj/Sites/laith/EGIFTLY_PROJECT/website` | Next.js 16.4.6, React 19, TypeScript, CSS Modules (no Tailwind), zod 4 | `feature/checkout` (from `feature/auth`) |
-| **API** | `/Users/laithelhaj/Sites/laith/egiftly/api` | Laravel (PHP 8.3) | `feature/checkout` (from `feature/v3-auth`) |
+| **Website** (this repo) | `/Users/laithelhaj/Sites/laith/EGIFTLY_PROJECT/website` | Next.js 16.4.6, React 19, TypeScript, CSS Modules (no Tailwind), zod 4 | `feature/auth` (revamp branch: `feature/checkout` and `feature/auth-modal` merged in, 2026-11-16; both source branches kept) |
+| **API** | `/Users/laithelhaj/Sites/laith/egiftly/api` | Laravel (PHP 8.3) | `feature/v3-auth` (`feature/checkout` merged in, 2026-11-16) |
 
 Reference only — **never modify**:
 - Old/live website: `/Users/laithelhaj/Sites/laith/egiftly/claude_projects/website` (source of truth for URLs, SEO, behaviour).
@@ -131,6 +131,7 @@ Done (verified with build, screenshots in en/ar at 1440/768/390, and tests):
 - Header (mega menu, search, language, currency with 2-decimal prices, cart drawer, account button), mobile drawer, tab bar, footer (support strip, socials from the old site).
 - Search: suggest dropdown (recent, trending, brands, categories, products, spelling correction) and `/shop` results page with facets, chips, sort, pagination, mobile filter sheet.
 - Catalogue tree pages (232 sitemap URLs checked) and product page `/card/{slug}` (gallery, region/amount pickers, live stock, quantity, add to cart/buy now, tabs, related, SEO + JSON-LD).
+- Merged revamp (`feature/auth`, tip code commit `b69a395`): checkout signs guests in through the auth modal (`useAuthModal().open("login", {next})`, plus a prompt with `useAuthLink` links; `/login` stays as the deep-link fallback; an expired session calls `useAuth().refresh()`, which re-shows the prompt). The modal's `<dialog>` must stay exempt from the chrome-hiding rule in `globals.css`. Smoke test on the merged build (en/ar, 1440/390): header opens the modal, guest cart survives sign-in and merges, checkout shows 6 methods with reasons, nothing paid.
 - Cart sync + checkout (section 6b). API: 11 cart tests + 11 pay tests; verified in a browser with a temporary local user (guest redirect, merge with tampered prices, all six methods with reasons, KYC refusal, hostile BFF input, stubbed success redirect), screenshots en/ar at 1440/1280/768/390.
 - Auth: sign in / register / forgot password as a modal from every entry point, plus the standalone `/login`, `/register`, `/forgot-password` pages and BFF routes (section 6). Branch `feature/auth-modal` (from `feature/checkout`; worked in a separate git worktree `../website-auth-modal` because another session had uncommitted checkout work in the main tree). API: 19 auth tests + 17 catalogue tests pass.
 - Card image generator `npm run card`.
