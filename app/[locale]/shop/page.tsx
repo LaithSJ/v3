@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import Icon from "@/components/ui/Icon";
+import ShopSkeleton from "@/components/shop/ShopSkeleton";
 import ShopResults from "@/components/shop/ShopResults";
 import type { ProductLabels } from "@/components/ui/ProductCard";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
@@ -38,7 +39,7 @@ export default async function ShopPage({ searchParams }: { searchParams: SearchP
         <Icon name="chevron-right" className="i-xs flip" />
         <b>{dict.shop.crumb}</b>
       </nav>
-      <Suspense fallback={<ResultsSkeleton />}>
+      <Suspense fallback={<ShopSkeleton />}>
         <Results searchParams={searchParams} />
       </Suspense>
     </div>
@@ -55,16 +56,4 @@ async function Results({ searchParams }: { searchParams: SearchParams }) {
     regions: dict.regions,
   };
   return <ShopResults data={data} params={params} locale={locale} t={dict.shop} labels={labels} />;
-}
-
-function ResultsSkeleton() {
-  return (
-    <div className={s.skeleton} aria-hidden="true">
-      <div className={s.skHead} />
-      <div className={s.body}>
-        <div className={s.skAside} />
-        <div className={s.grid}>{Array.from({ length: 8 }, (_, i) => <div key={i} className={s.skCard} />)}</div>
-      </div>
-    </div>
-  );
 }

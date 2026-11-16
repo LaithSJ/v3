@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import Icon from "@/components/ui/Icon";
 import ShopResults from "@/components/shop/ShopResults";
+import ShopSkeleton from "@/components/shop/ShopSkeleton";
 import ChildChips from "@/components/shop/ChildChips";
 import type { ProductLabels } from "@/components/ui/ProductCard";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
@@ -54,7 +55,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default function ShopTreePage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   return (
     <div className={`container ${s.shop}`}>
-      <Suspense fallback={<div className={s.skeleton}><div className={s.skHead} /></div>}>
+      <Suspense fallback={<ShopSkeleton browse />}>
         <Tree params={params} searchParams={searchParams} />
       </Suspense>
     </div>
