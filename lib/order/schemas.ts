@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { sanitizeHtml } from "@/lib/sanitize";
 
 /** What the browser may send to /api/order/*. Anything else is refused. */
 const locale = z.enum(["en", "ar"]);
@@ -20,6 +21,9 @@ const artSchema = z
     categorySlug: z.string(),
     faceValue: z.object({ amount: z.number().finite(), unit: z.string() }).nullable(),
     seed: z.string(),
+    region: z.string().nullable().optional(),
+    /** The brand's how-to-redeem text, cleaned on the server (allowlisted tags only) before it reaches the browser. */
+    redeem: z.string().nullable().optional().transform((v) => (v ? sanitizeHtml(v) || null : null)),
   })
   .nullable()
   .optional();
@@ -56,6 +60,7 @@ export const orderInfoSchema = z.object({
     }),
   ),
   requestedQuantity: z.number().int(),
+  timeline: z.object({ placed: z.string().nullable(), paid: z.string().nullable(), codes: z.string().nullable(), ready: z.string().nullable() }),
 });
 export type OrderInfo = z.infer<typeof orderInfoSchema>;
 

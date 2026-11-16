@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useAuthLink } from "@/components/auth/AuthModalProvider";
 import { useAuth } from "@/components/providers/AuthProvider";
 import GiftCard from "@/components/ui/GiftCard";
 import Icon from "@/components/ui/Icon";
+import { regionLabel } from "@/components/ui/ProductCard";
 import { checkoutCall } from "@/lib/checkout/client";
 import { routes } from "@/lib/routes";
 import type { CardArt, CodesInfo, OrderCode, OrderInfo, Revealed } from "@/lib/order/schemas";
@@ -18,6 +19,7 @@ import s from "./Order.module.css";
 type T = Dictionary["order"];
 type StatusKey = "pending" | "processing" | "completed" | "failed" | "refunded";
 type Load = { state: "boot" } | { state: "ok"; info: OrderInfo } | { state: "missing" } | { state: "error" };
+type Extras = { redeemFallback: string[]; regions: Dictionary["regions"]; related: ReactNode };
 
 const BASE = "/api/order";
 const POLL_MS = 5000;
@@ -29,21 +31,31 @@ const statusOf = (o: OrderInfo["order"]): StatusKey =>
   o.orderCompleted ? "completed" : o.orderFailed ? "failed" : o.orderRefunded ? "refunded" : o.orderPrecessing ? "processing" : "pending";
 const isActive = (k: StatusKey) => k === "pending" || k === "processing";
 
+/** A string the browser must show left-to-right even on an Arabic page (codes, ids). */
+const ltr = { dir: "ltr" as const, translate: "no" as const };
+const MASK = (v: string) => v.replace(/[A-Za-z0-9]/g, "•");
+const PLACEHOLDER = "•••• •••• ••••";
+
+/** A time the API sent ('Y-m-d H:i:s', the server's clock) as hours:minutes(:seconds) in the visitor's language. */
+function clock(value: string | null | undefined, locale: Locale, seconds = true): string | null {
+  if (!value) return null;
+  const d = new Date(value.replace(" ", "T"));
+  if (Number.isNaN(d.getTime())) return null;
+  return new Intl.DateTimeFormat(intlLocale(locale), { hour: "2-digit", minute: "2-digit", ...(seconds ? { second: "2-digit" } : {}), hour12: false }).format(d);
+}
+
 function Art({ art }: { art?: CardArt | null }) {
   if (!art) return <span className={s.noArt}><Icon name="gift" /></span>;
   return <GiftCard brandSlug={art.brandSlug} brandName={art.brandName} categorySlug={art.categorySlug} faceValue={art.faceValue} seed={art.seed} />;
 }
 
-/** A string the browser must show left-to-right even on an Arabic page (codes, ids). */
-const ltr = { dir: "ltr" as const, translate: "no" as const };
-
 /**
  * The order page: where checkout lands, and where a payment gateway sends the customer back. It names the order
  * either by `?id=` or by what the gateway returns (`transactionId` + `paymentMethodId` / `resourcePath`), then
  * keeps the status fresh until the order is finished. Codes are never part of the status: the page asks the
- * API how many are ready, and only shows their values when the customer chooses to (one-time token, signed in).
+ * API how many are ready, and only fetches their values when the customer chooses to (one-time token, signed in).
  */
-export default function OrderPage({ locale, t, homeLabel }: { locale: Locale; t: T; homeLabel: string }) {
+export default function OrderPage({ locale, t, homeLabel, redeemFallback, regions, related }: { locale: Locale; t: T; homeLabel: string } & Extras) {
   const { user } = useAuth();
   const search = useSearchParams();
   const pathname = usePathname();
@@ -75,8 +87,7 @@ export default function OrderPage({ locale, t, homeLabel }: { locale: Locale; t:
     const tick = async () => {
       const info = await fetchOrder();
       if (stop) return;
-      if (info && !isActive(statusOf(info.order))) return;
-      if (!info) return; // a failed first load waits for the customer's "try again"
+      if (!info || !isActive(statusOf(info.order))) return; // a failed first load waits for the customer's "try again"
       timer = setTimeout(tick, POLL_MS);
     };
     void tick();
@@ -97,7 +108,7 @@ export default function OrderPage({ locale, t, homeLabel }: { locale: Locale; t:
   }, [load, t.metaTitle]);
 
   // ----------------------------------------------------------------------------- render
-  if (user === undefined) return <Shell><div className={s.skel} aria-hidden="true" /></Shell>;
+  if (user === undefined || (user && load.state === "boot")) return <Shell><div className={s.skel} aria-hidden="true" /></Shell>;
   if (user === null) {
     return (
       <Shell>
@@ -113,7 +124,6 @@ export default function OrderPage({ locale, t, homeLabel }: { locale: Locale; t:
       </Shell>
     );
   }
-  if (load.state === "boot") return <Shell><div className={s.skel} aria-hidden="true" /></Shell>;
   if (load.state === "missing" || load.state === "error") {
     const missing = load.state === "missing";
     return (
@@ -129,22 +139,23 @@ export default function OrderPage({ locale, t, homeLabel }: { locale: Locale; t:
       </Shell>
     );
   }
-  return <Order info={load.info} locale={locale} t={t} homeLabel={homeLabel} />;
+  if (load.state !== "ok") return null;
+  return <Order info={load.info} locale={locale} t={t} homeLabel={homeLabel} redeemFallback={redeemFallback} regions={regions} related={related} />;
 }
 
-function Shell({ children }: { children: React.ReactNode }) {
+function Shell({ children }: { children: ReactNode }) {
   return <div className={`container ${s.page}`}>{children}</div>;
 }
 
 // ================================================================================================= the order
-function Order({ info, locale, t, homeLabel }: { info: OrderInfo; locale: Locale; t: T; homeLabel: string }) {
+function Order({ info, locale, t, homeLabel, redeemFallback, regions, related }: { info: OrderInfo; locale: Locale; t: T; homeLabel: string } & Extras) {
   const status = statusOf(info.order);
   const active = isActive(status);
   const direct = info.type === "direct";
   const showCodes = status === "completed" && !direct;
   const date = useMemo(() => {
     const d = new Date(info.order.orderDate.replace(" ", "T"));
-    return Number.isNaN(d.getTime()) ? info.order.orderDate : new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "medium", timeStyle: "short" }).format(d);
+    return Number.isNaN(d.getTime()) ? info.order.orderDate : new Intl.DateTimeFormat(intlLocale(locale), { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(d);
   }, [info.order.orderDate, locale]);
   const [copied, setCopied] = useState(false);
   const total = info.payment.totals.find((r) => r.isTotal);
@@ -152,13 +163,19 @@ function Order({ info, locale, t, homeLabel }: { info: OrderInfo; locale: Locale
   const state = t.states[status];
   const lead = "lead" in state ? state.lead : direct ? state.leadDirect : state.leadCodes;
   const step = status === "pending" ? 1 : status === "processing" ? 2 : 4;
+  const tl = info.timeline;
+  const stepTimes = [clock(tl.placed, locale), clock(tl.paid, locale), clock(tl.codes, locale), clock(tl.ready, locale)];
 
   return (
     <div className={`container ${s.page}`}>
       <nav className={s.crumbs} aria-label="Breadcrumb">
         <Link href={routes.home(locale)}>{homeLabel}</Link>
         <Icon name="chevron-right" className="i-xs flip" />
-        <b>{t.crumbOrder} #{info.order.orderId}</b>
+        <span>{t.crumbCart}</span>
+        <Icon name="chevron-right" className="i-xs flip" />
+        <span>{t.crumbCheckout}</span>
+        <Icon name="chevron-right" className="i-xs flip" />
+        <b>{t.crumbDone}</b>
       </nav>
 
       <section className={`${s.hero} ${s[`hero_${status}`]}`} aria-live="polite">
@@ -169,7 +186,7 @@ function Order({ info, locale, t, homeLabel }: { info: OrderInfo; locale: Locale
           </span>
           <div>
             <span className={s.kicker}>
-              {active ? <i className={s.pulse} /> : null}{state.kicker}
+              {active ? <i className={s.pulse} /> : <Icon name="shield" className="i-sm" />}{state.kicker}
             </span>
             <h1>{state.title}</h1>
             <p>{lead}</p>
@@ -198,12 +215,12 @@ function Order({ info, locale, t, homeLabel }: { info: OrderInfo; locale: Locale
 
       {status === "pending" || status === "processing" || status === "completed" ? (
         <ol className={s.steps} aria-label={t.meta.status}>
-          {[t.steps.placed, t.steps.payment, t.steps.codes, t.steps.ready].map((label, i) => {
+          {([["check", t.steps.placed], ["lock", t.steps.payment], ["key", t.steps.codes], ["zap", t.steps.ready]] as const).map(([icon, label], i) => {
             const cls = i < step ? s.stepDone : i === step ? s.stepCur : "";
             return (
-              <li key={label} className={cls} aria-current={i === step ? "step" : undefined}>
-                <span className={s.stIc}>{i < step ? <Icon name="check" className="i-sm" /> : i + 1}</span>
-                <div><b>{label}</b>{i === 0 ? <small>{date}</small> : null}</div>
+              <li key={label} className={`${cls} ${i === 3 && step === 4 ? s.stepLast : ""}`} aria-current={i === step ? "step" : undefined}>
+                <span className={s.stIc}>{i < step ? <Icon name={icon} className="i-sm" /> : i + 1}</span>
+                <div><b>{label}</b>{i < step && stepTimes[i] ? <small>{stepTimes[i]}</small> : null}</div>
               </li>
             );
           })}
@@ -213,7 +230,7 @@ function Order({ info, locale, t, homeLabel }: { info: OrderInfo; locale: Locale
 
       <div className={`${s.grid} ${showCodes || direct ? "" : s.solo}`}>
         <section className={s.main}>
-          {showCodes ? <Codes info={info} locale={locale} t={t} /> : null}
+          {showCodes ? <Codes info={info} locale={locale} t={t} redeemFallback={redeemFallback} regions={regions} /> : null}
           {direct ? <Delivery info={info} t={t} /> : null}
         </section>
 
@@ -234,8 +251,11 @@ function Order({ info, locale, t, homeLabel }: { info: OrderInfo; locale: Locale
             </div>
             <div className={s.sumLines}>
               {info.payment.totals.map((r, i) => (
-                <div key={i} className={r.isTotal ? s.tot : undefined}><span>{r.label}</span><span className={s.tabular} {...ltr}>{r.value}</span></div>
+                <div key={i} className={r.isTotal ? s.tot : undefined}>
+                  <span>{r.label}</span><span className={s.tabular} {...ltr}>{r.value}</span>
+                </div>
               ))}
+              <div><span>{t.codes.delivery}</span><span>{t.codes.deliveryValue}</span></div>
             </div>
             <p className={s.payBy}><Icon name="lock" className="i-sm" />{info.payment.method}</p>
           </div>
@@ -252,6 +272,8 @@ function Order({ info, locale, t, homeLabel }: { info: OrderInfo; locale: Locale
           </div>
         </aside>
       </div>
+
+      {related}
     </div>
   );
 }
@@ -280,7 +302,10 @@ function Delivery({ info, t }: { info: OrderInfo; t: T }) {
 }
 
 // ================================================================================================= codes
-function Codes({ info, locale, t }: { info: OrderInfo; locale: Locale; t: T }) {
+/** One card on the page: a delivered code (`code` set once its value has been fetched) or its placeholder. */
+type Slot = { key: string; code?: OrderCode; art?: CardArt | null; name: string };
+
+function Codes({ info, locale, t, redeemFallback, regions }: { info: OrderInfo; locale: Locale; t: T; redeemFallback: string[]; regions: Dictionary["regions"] }) {
   const c = t.codes;
   const orderId = info.order.orderId;
   const total = info.requestedQuantity;
@@ -289,33 +314,25 @@ function Codes({ info, locale, t }: { info: OrderInfo; locale: Locale; t: T }) {
   const [token, setToken] = useState<string | null>(null);
   const [revealing, setRevealing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [fresh, setFresh] = useState<Set<number>>(new Set());
-  const [copiedAll, setCopiedAll] = useState(false);
-  const shown = useRef(0);
-  const known = useRef<Set<number>>(new Set());
+  const [shown, setShown] = useState<Set<number>>(new Set()); // positions whose value is unmasked
+  const [open, setOpen] = useState<Set<number>>(new Set()); // positions with "how to redeem" open
+  const [copied, setCopied] = useState<number | null>(null);
+  const count = useRef(0);
   const hits = useRef(0);
   const nf = useMemo(() => new Intl.NumberFormat(intlLocale(locale)), [locale]);
 
-  const reveal = useCallback(async (tk: string, onlyAlreadySeen: boolean): Promise<boolean> => {
+  const reveal = useCallback(async (tk: string, onlyAlreadySeen: boolean): Promise<OrderCode[] | null> => {
     const res = await checkoutCall<Revealed>("POST", "/codes/reveal", locale, { orderId, revealToken: tk, onlyAlreadySeen }, BASE);
     if (res.ok && res.data) {
       const list = res.data.orderCodes;
-      if (!onlyAlreadySeen) {
-        const added = list.filter((x) => !known.current.has(x.codeId)).map((x) => x.codeId);
-        if (added.length) {
-          setFresh(new Set(added));
-          setTimeout(() => setFresh(new Set()), 4000);
-        }
-      }
-      known.current = new Set(list.map((x) => x.codeId));
-      shown.current = list.length;
+      count.current = list.length;
       setCodes(list);
       setToken(res.data.revealToken);
       setCounts((p) => ({ ...p, newCodesReadyCount: res.data!.newCodesReadyCount ?? 0, orderPendingCodesQuantity: res.data!.orderPendingCodesQuantity, orderCancelledCodesQuantity: res.data!.orderCancelledCodesQuantity }));
-      return true;
+      return list;
     }
-    if (!onlyAlreadySeen) setError(res.status === 403 ? c.error : res.message || c.error);
-    return false;
+    if (!onlyAlreadySeen) setError(res.message || c.error);
+    return null;
   }, [locale, orderId, c.error]);
 
   const refresh = useCallback(async () => {
@@ -324,8 +341,8 @@ function Codes({ info, locale, t }: { info: OrderInfo; locale: Locale; t: T }) {
     const d = res.data;
     setCounts({ orderPurchasedCodesQuantity: d.orderPurchasedCodesQuantity, orderPendingCodesQuantity: d.orderPendingCodesQuantity, orderCancelledCodesQuantity: d.orderCancelledCodesQuantity, newCodesReadyCount: d.newCodesReadyCount, fetching: d.fetchOrderCodes, loaded: true });
     const seenBefore = (d.orderPurchasedCodesQuantity ?? 0) - (d.newCodesReadyCount ?? 0);
-    // codes this account was already shown (an earlier visit) come back without a click; new ones wait for the button
-    if (shown.current === 0 && seenBefore > 0) await reveal(d.revealToken, true);
+    // codes this account was already shown (an earlier visit) come back without a click, masked like the rest
+    if (count.current === 0 && seenBefore > 0) await reveal(d.revealToken, true);
     else setToken(d.revealToken);
     return d;
   }, [orderId, locale, reveal]);
@@ -347,26 +364,60 @@ function Codes({ info, locale, t }: { info: OrderInfo; locale: Locale; t: T }) {
     };
   }, [refresh]);
 
-  const show = async () => {
-    if (!token || revealing) return;
+  const ready = counts.orderPurchasedCodesQuantity ?? 0;
+
+  // the cards: every code that exists, with a placeholder for each one whose value has not been fetched yet
+  const lines = useMemo(() => info.items.flatMap((i) => Array.from({ length: Math.max(1, i.quantity) }, () => ({ art: i.art, name: i.name }))), [info.items]);
+  const slots: Slot[] = useMemo(() => {
+    const out: Slot[] = codes.map((x) => ({ key: `c${x.codeId}`, code: x, art: x.art, name: x.codeDenominationName }));
+    for (let i = codes.length; i < ready; i++) out.push({ key: `p${i}`, art: lines[i]?.art, name: lines[i]?.name ?? "" });
+    return out;
+  }, [codes, ready, lines]);
+
+  /** Fetch the values of every code not fetched yet (what the one-time token allows); resolves with the full list. */
+  const fetchAll = useCallback(async (): Promise<OrderCode[] | null> => {
+    if (count.current >= ready && count.current > 0) return codes;
+    if (!token || revealing) return null;
     setRevealing(true);
     setError(null);
-    const ok = await reveal(token, false);
-    if (!ok) void refresh(); // the one-time token may have expired: fetch a fresh one for the next click
+    const list = await reveal(token, false);
+    if (!list) void refresh(); // the one-time token may have expired: fetch a fresh one for the next click
     setRevealing(false);
-  };
+    return list;
+  }, [token, revealing, reveal, refresh, ready, codes]);
 
-  const ready = counts.orderPurchasedCodesQuantity ?? 0;
-  const waiting = (counts.newCodesReadyCount ?? 0) > 0;
-  const copyAll = async () => {
+  const toggle = async (i: number) => {
+    if (shown.has(i)) return setShown((p) => { const n = new Set(p); n.delete(i); return n; });
+    const list = await fetchAll();
+    if (list && list[i]) setShown((p) => new Set(p).add(i));
+  };
+  const allShown = slots.length > 0 && slots.every((_, i) => shown.has(i));
+  const toggleAll = async () => {
+    if (allShown) return setShown(new Set());
+    const list = await fetchAll();
+    if (list) setShown(new Set(list.map((_, i) => i)));
+  };
+  const copy = async (i: number, which: "code" | "serial") => {
+    const list = await fetchAll();
+    const x = list?.[i];
+    if (!x) return;
+    setShown((p) => new Set(p).add(i));
     try {
-      await navigator.clipboard.writeText(codes.map((x) => x.codeCardNumber).join("\n"));
-      setCopiedAll(true);
-      setTimeout(() => setCopiedAll(false), 2000);
+      await navigator.clipboard.writeText(which === "code" ? x.codeCardNumber : x.codeSerialNumber);
+      setCopied(i);
+      setTimeout(() => setCopied(null), 1500);
     } catch {
-      /* clipboard blocked: the codes stay selectable on screen */
+      /* clipboard blocked: the value stays selectable on screen */
     }
   };
+  const print = async () => {
+    const list = await fetchAll();
+    if (!list) return;
+    setShown(new Set(list.map((_, i) => i)));
+    setTimeout(() => window.print(), 80);
+  };
+
+  const delivered = clock(info.timeline.codes ?? info.timeline.ready, locale, false);
 
   return (
     <div className={s.block}>
@@ -374,82 +425,88 @@ function Codes({ info, locale, t }: { info: OrderInfo; locale: Locale; t: T }) {
         <div>
           <h2>{c.title}</h2>
           <p>
-            {!counts.loaded ? c.preparing : counts.fetching ? fmt(c.progress, { ready: nf.format(ready), total: nf.format(total) }) : c.allReady}
+            {!counts.loaded ? c.preparing
+              : counts.fetching ? fmt(c.progress, { ready: nf.format(ready), total: nf.format(total) })
+              : delivered ? fmt(c.deliveredAt, { n: ready === 1 ? c.countOne : fmt(c.count, { n: nf.format(ready) }), time: delivered })
+              : c.allReady}
           </p>
         </div>
-        {codes.length > 1 ? (
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => void copyAll()}>
-            <Icon name={copiedAll ? "check" : "copy"} className="i-sm" />{copiedAll ? c.copiedAll : c.copyAll}
-          </button>
+        {slots.length ? (
+          <div className={s.tools}>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => void toggleAll()} disabled={revealing}>
+              <Icon name={allShown ? "eye-off" : "eye"} className="i-sm" /><span>{revealing ? c.showing : allShown ? c.hideAll : c.revealAll}</span>
+            </button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => void print()} disabled={revealing}>
+              <Icon name="printer" className="i-sm" />{c.print}
+            </button>
+          </div>
         ) : null}
       </div>
       <div className={s.safe}><Icon name="lock" /><span>{c.safe}</span></div>
+      {error ? <p className={s.err} role="alert">{error}</p> : null}
 
       {!counts.loaded ? <div className={s.codeSkel} aria-hidden="true" /> : null}
 
-      {codes.length ? (
+      {slots.length ? (
         <div className={s.codes}>
-          {codes.map((x, i) => <CodeCard key={x.codeId} code={x} n={i + 1} total={codes.length} fresh={fresh.has(x.codeId)} t={t} />)}
+          {slots.map((slot, i) => {
+            const x = slot.code;
+            const visible = shown.has(i) && !!x;
+            const art = slot.art;
+            const region = regionLabel(art?.region ?? null, regions);
+            const steps = open.has(i);
+            return (
+              <article key={slot.key} className={`${s.codeCard} ${steps ? s.stepsOpen : ""}`} style={{ animationDelay: `${i * 60}ms` }}>
+                <div className={s.cardTop}>
+                  <div className={s.cardArt}><Art art={art} /></div>
+                  <div className={s.cardName}>
+                    <b>{slot.name}</b>
+                    <span className={s.cardSub}>
+                      {region ? <span className={s.region}><Icon name="globe" className="i-xs" />{region}</span> : null}
+                      {slots.length > 1 ? <span>{fmt(c.of, { n: i + 1, total: slots.length })}</span> : null}
+                      <span>{c.digital}</span>
+                    </span>
+                  </div>
+                  <span className={s.pillOk}><Icon name="check" className="i-xs" />{c.delivered}</span>
+                </div>
+                <div className={s.cardBody}>
+                  <div className={s.codeBox}>
+                    <span className={`${s.codeText} ${visible ? s.revealed : s.masked}`} {...ltr}>{visible ? x.codeCardNumber : x ? MASK(x.codeCardNumber) : PLACEHOLDER}</span>
+                    <button type="button" className="btn btn-ghost" onClick={() => void toggle(i)} disabled={revealing} aria-pressed={visible}>
+                      <Icon name={visible ? "eye-off" : "eye"} className="i-sm" />{visible ? c.hide : c.reveal}
+                    </button>
+                    <button type="button" className={`btn btn-dark ${copied === i ? s.copied : ""}`} onClick={() => void copy(i, "code")} disabled={revealing}>
+                      <Icon name={copied === i ? "check" : "copy"} className="i-sm" />{copied === i ? c.copied : c.copy}
+                    </button>
+                  </div>
+                  <div className={s.pin}>
+                    {x?.codeSerialNumber ? <span>{c.serial} <b {...ltr}>{visible ? x.codeSerialNumber : MASK(x.codeSerialNumber)}</b></span> : null}
+                    <span>{c.order} <b {...ltr}>#{orderId}</b></span>
+                    {x?.codeExpiryDate ? <span>{c.expires} <b {...ltr}>{x.codeExpiryDate}</b></span> : null}
+                  </div>
+                </div>
+                <div className={s.cardFoot}>
+                  <button type="button" aria-expanded={steps} onClick={() => setOpen((p) => { const n = new Set(p); if (n.has(i)) n.delete(i); else n.add(i); return n; })}>
+                    <Icon name="info" className="i-sm" />{c.howTo}<Icon name="chevron-down" className={`i-sm ${s.chev}`} />
+                  </button>
+                </div>
+                <div className={s.stepsWrap}>
+                  <div>
+                    {art?.redeem ? (
+                      <div className={s.redeemText} dangerouslySetInnerHTML={{ __html: art.redeem }} />
+                    ) : (
+                      <ol className={s.redeemSteps}>{redeemFallback.map((step) => <li key={step}>{step}</li>)}</ol>
+                    )}
+                  </div>
+                </div>
+              </article>
+            );
+          })}
         </div>
       ) : null}
 
       {counts.loaded && (counts.orderCancelledCodesQuantity ?? 0) > 0 ? <p className={s.note}>{fmt(c.cancelled, { n: nf.format(counts.orderCancelledCodesQuantity ?? 0) })}</p> : null}
       {counts.loaded && (counts.orderPendingCodesQuantity ?? 0) > 0 ? <p className={s.note}>{fmt(c.pendingMore, { n: nf.format(counts.orderPendingCodesQuantity ?? 0) })}</p> : null}
-
-      {waiting ? (
-        <div className={`${s.reveal} ${codes.length ? s.revealMore : ""}`}>
-          <p>{codes.length ? fmt(c.summary, { shown: nf.format(codes.length), n: nf.format(counts.newCodesReadyCount ?? 0) }) : c.hidden}</p>
-          <small>{c.hiddenMore}</small>
-          {error ? <p className={s.err} role="alert">{error}</p> : null}
-          <button type="button" className="btn btn-dark" onClick={() => void show()} disabled={revealing || !token}>
-            <Icon name="eye" className="i-sm" />
-            {revealing ? c.showing : codes.length ? fmt(c.showNew, { n: nf.format(counts.newCodesReadyCount ?? 0) }) : c.show}
-          </button>
-        </div>
-      ) : null}
     </div>
-  );
-}
-
-function CodeCard({ code, n, total, fresh, t }: { code: OrderCode; n: number; total: number; fresh: boolean; t: T }) {
-  const c = t.codes;
-  const [copied, setCopied] = useState<"code" | "serial" | null>(null);
-  const copy = async (what: "code" | "serial", text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(what);
-      setTimeout(() => setCopied(null), 1600);
-    } catch {
-      /* clipboard blocked */
-    }
-  };
-  return (
-    <article className={`${s.codeCard} ${fresh ? s.fresh : ""}`}>
-      <div className={s.cardTop}>
-        <div className={s.cardArt}><Art art={code.art} /></div>
-        <div className={s.cardName}>
-          <b>{code.codeDenominationName}</b>
-          <span>{total > 1 ? <>{fmt(c.of, { n, total })} · </> : null}{c.digital}</span>
-        </div>
-        <span className={s.pillOk}>
-          {fresh ? <em className={s.newBadge}>{c.new}</em> : <Icon name="check" className="i-xs" />}{fresh ? null : c.delivered}
-        </span>
-      </div>
-      <div className={s.codeRow}>
-        <div><small>{c.code}</small><span className={s.code} {...ltr}>{code.codeCardNumber}</span></div>
-        <button type="button" className={`btn btn-dark btn-sm ${copied === "code" ? s.copied : ""}`} onClick={() => void copy("code", code.codeCardNumber)}>
-          <Icon name={copied === "code" ? "check" : "copy"} className="i-sm" />{copied === "code" ? c.copied : c.copy}
-        </button>
-      </div>
-      {code.codeSerialNumber ? (
-        <div className={s.codeRow}>
-          <div><small>{c.serial}</small><span className={s.code} {...ltr}>{code.codeSerialNumber}</span></div>
-          <button type="button" className={`btn btn-ghost btn-sm ${copied === "serial" ? s.copied : ""}`} onClick={() => void copy("serial", code.codeSerialNumber)}>
-            <Icon name={copied === "serial" ? "check" : "copy"} className="i-sm" />{copied === "serial" ? c.copied : c.copy}
-          </button>
-        </div>
-      ) : null}
-      {code.codeExpiryDate ? <p className={s.expiry}>{c.expires}: <span {...ltr}>{code.codeExpiryDate}</span></p> : null}
-    </article>
   );
 }

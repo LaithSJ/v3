@@ -1011,7 +1011,7 @@
       "error": "We couldn't show your codes. Please try again.",
       "newToast": "{n} new codes are ready",
       "code": "Code",
-      "serial": "PIN / serial",
+      "serial": "Serial",
       "expires": "Expires",
       "of": "Code {n} of {total}",
       "copy": "Copy",
@@ -1022,7 +1022,19 @@
       "cancelled": "{n} could not be delivered and will be refunded.",
       "pendingMore": "{n} still being delivered by the supplier.",
       "digital": "Digital code",
-      "delivered": "Delivered"
+      "delivered": "Delivered",
+      "revealAll": "Reveal all",
+      "hideAll": "Hide all",
+      "reveal": "Reveal",
+      "hide": "Hide",
+      "print": "Print",
+      "deliveredAt": "{n} · delivered at {time}",
+      "howTo": "How to redeem",
+      "order": "Order",
+      "delivery": "Delivery",
+      "deliveryValue": "Instant · Free",
+      "count": "{n} codes",
+      "countOne": "1 code"
     },
     "direct": {
       "title": "Delivery",
@@ -1056,6 +1068,14 @@
       "retry": "Try again",
       "missingTitle": "Order not found",
       "missingBody": "We can't find that order on your account. Make sure you're signed in with the account that placed it."
+    },
+    "crumbCart": "Cart",
+    "crumbCheckout": "Checkout",
+    "crumbDone": "Order confirmed",
+    "related": {
+      "eyebrow": "Keep playing",
+      "title": "You might also like",
+      "viewAll": "Browse all"
     }
   }
 }

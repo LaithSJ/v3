@@ -167,3 +167,57 @@ html[lang="ar"] .blockHead h2 { letter-spacing: 0; }
   .cardTop { grid-template-columns: 64px minmax(0, 1fr); gap: 12px; }
   .cardTop .pillOk { grid-column: 1 / -1; justify-self: start; }
 }
+
+/* ---- prototype success.css: code cards (.cc-*), tools, steps panel ---- */
+.crumbs span { color: var(--muted); }
+.tools { display: flex; gap: 6px; }
+.tools :global(.btn) { height: 36px; }
+.stepLast .stIc { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 0 0 4px var(--accent-50); }
+.codeCard { padding: 0; gap: 0; animation: ordIn .4s var(--ease) both; }
+@keyframes ordIn { from { opacity: 0; transform: translateY(8px); } }
+.cardTop { padding: 16px 18px; }
+.cardSub { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; font-size: 12.5px; color: var(--muted); }
+.region { display: inline-flex; align-items: center; gap: 4px; }
+.cardBody { padding: 0 18px 16px; }
+.codeBox { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 16px; border-radius: var(--r); background: var(--soft); border: 1px dashed #CDD3DE; }
+[dir="rtl"] .codeBox { padding: 6px 16px 6px 6px; }
+.codeText { flex: 1; min-width: 0; font: 700 18px/1 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .12em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: ltr; text-align: start; }
+.masked { color: var(--muted-2, #98A2B3); letter-spacing: .2em; }
+.revealed { animation: ordReveal .35s var(--ease); }
+@keyframes ordReveal { from { filter: blur(6px); opacity: .3; } }
+.codeBox :global(.btn) { height: 38px; font-size: 13px; padding-inline: 12px; }
+.pin { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 8px; font-size: 12px; color: var(--muted); padding-inline: 4px; }
+.pin b { color: var(--ink-2); font-weight: 600; font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+.cardFoot { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 12px 18px; border-top: 1px solid var(--line-2); font-size: 13px; }
+.cardFoot button { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--ink-2); }
+.cardFoot button:hover { color: var(--accent-ink); }
+.chev { transition: transform .25s; }
+.stepsOpen .chev { transform: rotate(180deg); }
+.stepsWrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s var(--ease); }
+.stepsOpen .stepsWrap { grid-template-rows: 1fr; }
+.stepsWrap > div { overflow: hidden; }
+.redeemSteps { margin: 0; padding: 4px 18px 18px; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; counter-reset: st; }
+.redeemSteps li { counter-increment: st; background: var(--soft); border-radius: var(--r); padding: 12px 14px; font-size: 13px; color: var(--ink-2); line-height: 1.45; }
+.redeemSteps li::before { content: counter(st); display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 11.5px; font-weight: 700; margin-bottom: 8px; }
+.redeemText { padding: 4px 18px 18px; font-size: 13.5px; line-height: 1.6; color: var(--ink-2); overflow-wrap: anywhere; }
+.redeemText :global(a) { color: var(--accent-ink); text-decoration: underline; }
+@media (max-width: 767px) {
+  .tools { display: grid; grid-template-columns: 1.4fr 1fr; }
+  .cardTop { padding: 14px; }
+  .cardBody { padding: 0 14px 14px; }
+  .codeBox { flex-wrap: wrap; padding: 12px; }
+  .codeText { flex-basis: 100%; font-size: 16px; margin-bottom: 8px; }
+  .codeBox :global(.btn) { flex: 1; height: 42px; }
+  .cardFoot { padding: 12px 14px; }
+  .redeemSteps { grid-template-columns: 1fr; padding: 4px 14px 14px; }
+  .redeemText { padding: 4px 14px 14px; }
+}
+@media print {
+  :global(.announce), :global(header), :global(footer), :global(nav), .aside, .tools, .cardFoot, .stepsWrap, .live, .steps { display: none !important; }
+  .grid { grid-template-columns: 1fr; margin-top: 16px; }
+  .codeCard { break-inside: avoid; box-shadow: none; }
+}
+
+.cardName .cardSub { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; font-size: 12.5px; color: var(--muted); }
+.cardName .cardSub > span { display: inline-flex; align-items: center; margin: 0; }
+.cardName .cardSub .region { gap: 4px; }
