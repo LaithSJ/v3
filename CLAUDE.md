@@ -4,26 +4,25 @@ This file is the single source of truth for the rebuild. **Read it fully before 
 you finish a task, update "Status" and "Task list" below (and the API repo's `CLAUDE.md` if the API
 side changed) in the same commit.** Keep entries short and factual; put dates in `YYYY-MM-DD` form.
 
-Last updated: 2026-11-16 (checkout and order pages now sit inside the normal store layout (no focused-header mode); order page `/order/pending` built; work now goes straight to website `main` and api `feature/v3-auth`, no new feature branches: Laith's decision).
+Last updated: 2026-11-16 (end of day: auth modal, cart + checkout, order page, shop skeletons and the verify-step recovery are all on website `main` / api `feature/v3-auth`; next task is the account area, see section 8).
 
 ---
 
 ## 1. What this is
 
 A new eGiftly storefront (digital gift cards, game credit, subscriptions) replacing the current
-site. Two repos, both local only (nothing is pushed or merged to master):
+site. Two repos, both local only (nothing from the rebuild is pushed or merged to master):
 
 | | Path | Stack | Current branch |
 |---|---|---|---|
-| **Website** (this repo) | `/Users/laithelhaj/Sites/laith/EGIFTLY_PROJECT/website` | Next.js 16.4.6, React 19, TypeScript, CSS Modules (no Tailwind), zod 4 | `feature/auth` (revamp branch: `feature/checkout` and `feature/auth-modal` merged in, 2026-11-16; both source branches kept) |
-| **API** | `/Users/laithelhaj/Sites/laith/egiftly/api` | Laravel (PHP 8.3) | `feature/v3-auth` (`feature/checkout` merged in, 2026-11-16) |
+| **Website** (this repo) | `/Users/laithelhaj/Sites/laith/EGIFTLY_PROJECT/website` | Next.js 16.4.6, React 19, TypeScript, CSS Modules (no Tailwind), zod 4 | **`main`** (the whole revamp lives here since 2026-11-16; the old `feature/*` branches are merged and can be ignored; the worktree `../website-auth-modal` can be removed) |
+| **API** | `/Users/laithelhaj/Sites/laith/egiftly/api` | Laravel (PHP 8.3) | **`feature/v3-auth`** (the revamp backend branch: catalogue, auth, cart, pay, order; master merged in 2026-11-16 after the auth hotfix shipped). The api's default branch is `master`: never commit to it, and never check out the old local `main` (it tracks `.env`) |
 
 Reference only — **never modify**:
 - Old/live website: `/Users/laithelhaj/Sites/laith/egiftly/claude_projects/website` (source of truth for URLs, SEO, behaviour).
 - Design prototype ("Ledger" design): `/Users/laithelhaj/nuqta-prototype` (use `*.html/css/js`; **ignore** `index-real.html` and `styles-real.css`). Prototype data and claims are illustrative; do not copy invented numbers.
 
-The owner is Laith (laith.elhaj@e-giftly.com). Work in small commits on feature branches; never commit
-to `master`; never push without being asked. Commit messages end with the co-author line the harness gives you.
+The owner is Laith (laith.elhaj@e-giftly.com). **Work directly on website `main` and api `feature/v3-auth` in small commits: Laith does not want a new branch per task** (2026-11-16). Never commit to the api's `master`; never push or deploy without being asked. Commit messages end with the co-author line the harness gives you.
 
 ## 2. Hard rules (from the owner — do not break)
 
@@ -36,6 +35,9 @@ to `master`; never push without being asked. Commit messages end with the co-aut
 7. **Next.js 16 is not the Next you know.** Before writing Next code, read the matching guide in `node_modules/next/dist/docs/` (route handlers, caching, metadata, etc.) and heed deprecations.
 8. Checkout decision (2026-11-15): show **all** payment methods; active ones selectable, inactive ones greyed out **with the reason** (the API already returns `disabled` + `msg`, KYC state, etc.). Before building the checkout layout, read the prototype's `checkout.html/css/js`, build it, and show Laith.
 9. Laith rejected the homepage FAQ section: do not re-add it without asking.
+10. **Checkout and the order page use the normal store layout** (header, category nav, footer, mobile tab bar). Laith asked for this on 2026-11-16: do not bring back a stripped-down "focused" checkout header.
+11. **Match the prototype** (`nuqta-prototype/*.html/css/js`) for every page you build: read its html, css and js first, and keep its structure and details. Where the prototype shows something with no real data behind it (points, ratings, gift boxes, "guarantee" claims, PDF/invoice, live chat), leave it out and list it in section 9; do not fake it. Laith notices missing details (e.g. the gift card artwork on the order page), so compare side by side at the end.
+12. Test data: create temporary rows with a `zz-` prefix and delete them afterwards (see section 3 for the safe way to run PHP against the local DB).
 
 ## 3. Run, verify, test
 
@@ -51,7 +53,8 @@ node tests/visual/shoot.mjs <url> <outPrefix> [widths] [--full] [--mega]   # Pla
 
 # API
 cd /Users/laithelhaj/Sites/laith/egiftly/api
-vendor/bin/phpunit tests/Feature/V3/WebsiteApiTest.php tests/Feature/V3/AuthApiTest.php tests/Feature/V3/CartApiTest.php tests/Feature/V3/PayApiTest.php   # 17 + 19 + 11 + 11 tests, all pass
+vendor/bin/phpunit tests/Feature/V3/WebsiteApiTest.php tests/Feature/V3/AuthApiTest.php tests/Feature/V3/CartApiTest.php tests/Feature/V3/PayApiTest.php tests/Feature/V3/OrderApiTest.php   # 17 + 19 + 11 + 11 + 6 tests, all pass
+php artisan wallet:add-credit <email> <amount> [--dry-run] [--note=]   # local/staging test credit to a wallet (refuses in production); Laith's account has $1000 from it
 ```
 
 Gotchas:
@@ -61,7 +64,9 @@ Gotchas:
 - Local API: `http://api.loc.e-giftly.com` (Apache vhost). The website calls `API_BASE_URL=http://api.loc.e-giftly.com/v3`.
 - **Local login needs Turnstile** because the local `.env` is a prod copy with `LOGIN_REQUIRE_TURNSTILE=true` and `OTP_RESEND_REQUIRE_TURNSTILE=true`. Turnstile only passes in a real browser on an allowed hostname. For manual testing log in with an account verified within the last 10 minutes (the API skips Turnstile then), or flip those flags locally and restore them. Real registration needs a valid reCAPTCHA token and sends email: do not run it against made-up addresses.
 - 35 older tests in `tests/Feature/Auth`, `Fraud`, `Dashboard/AdminGateTest` failed in this environment **before and after** this work (they expect Turnstile flags off). Laith set `LOGIN_REQUIRE_TURNSTILE=false` in the local `.env` on 2026-11-16, so some may pass now: re-run single files to get a fresh baseline. Not caused by the rebuild; do not "fix" them as part of unrelated tasks.
-- Test fixtures use the `zz-` prefix and run inside rolled-back transactions. If you create temporary rows in the local DB by hand, delete them afterwards.
+- Test fixtures use the `zz-` prefix and run inside rolled-back transactions. If you create temporary rows in the local DB by hand, delete them afterwards. Run ad-hoc PHP with `php artisan tinker --execute='…'` (a file argument to `tinker` hangs waiting for input); delete child rows first (codes, order_items, order_details, payments, order_events, orders, carts/cart_items, wallets, users). Browser checks of signed-in pages: log in once with `fetch('/api/auth/login', …)` inside the Playwright page (cookie is set), then navigate; the local login Turnstile flag is off.
+- **Next keeps the previous page's DOM** (hidden) after a client-side navigation when `cacheComponents` is on. Never use a marker element or `body:has(...)` rule to change another page's layout: it stays true after you leave. This caused the "top nav missing until refresh" bug when checkout hid the store chrome.
+- A Playwright run that logs in several contexts in one script can run for minutes: set `context.setDefaultTimeout(15000)` and keep the script short.
 - `.env.local` (gitignored) holds `API_BASE_URL`, `WEBSITE_SERVICE_SECRET`, `SITE_URL`, `NEXT_PUBLIC_RECAPTCHA_SITE_KEY`. `.env.example` lists every variable with comments; keep it current.
 
 ## 4. Architecture (website)
@@ -124,51 +129,54 @@ Rules: prices only via `Denomination::getDenominationsByIds` + `Controller::getD
 - **Page** `/checkout` (`components/checkout/*`): inside the normal store layout (header, nav, footer, mobile tab bar stay; Laith asked for this on 2026-11-16, so the old focused-header mode and its `data-focus-page` rule are gone) with a small Cart > Checkout > Codes progress strip; on mobile the pay bar sits above the tab bar, items with quantity/remove (edits go to the server and the answer re-prices everything), region confirmation, ALL payment methods (off ones greyed with the API's reason, KYC state), the selected method's server-driven widgets inline (`MethodPanel`: the API's summary rows and button are dropped, the page has its own summary and one pay button), sticky summary, mobile summary toggle + bottom bar. Prices show in the display currency; the real charge is USD and the page says so.
 - **Pay**: sends only `{methodId, fields}`; the API uses the user's own latest pending cart. Success returns `{orderId}` (→ `/{locale}/order/pending?id=`, the order page, section 6c) or `{gatewayUrl}` (https only, full navigation); either clears the browser cart. A failed attempt can leave the legacy cart marked failed, so the page puts the same lines back (`replace`) so the customer can retry.
 - **Not built (no real data behind them)**: express checkout buttons, promo codes, points, VAT/billing country, phone/SMS, saved cards, "working-code guarantee" claim, gift sending. No payment-method logos (brand names are text).
-- Gateway return URLs (PayPal, Binance, card hosted pages) are configured per gateway in the API and still point at the CURRENT site's `/order/pending`; point them at the new site before launch.
+- Gateway return URLs (PayPal, PayerMax, Nomupay, Binance, card hosted pages) are built from the API's `EGIFTLY_FRONT_URL` and still point at the CURRENT site's `/order/pending`; point them at the new site before launch (the new page understands their `transactionId` parameters).
 
 ## 6c. Order page design (done 2026-11-16)
 
-- **Page** `/order/pending` (`app/[locale]/order/pending/page.tsx` + `components/order/OrderPage.tsx`, noindex, `referrer: no-referrer`). Checkout lands there with `?id=`; payment gateways return with `?transactionId=…&paymentMethodId=…` (PayPal, PayerMax) or `?transactionId=…&resourcePath=…` (Nomupay): the page finds the order either way, then rewrites the address bar to `?id=`. Signed-out visitors get a sign-in prompt (modal, `next` keeps the full address). Real data only: hero by status (pending / processing / completed / failed(canceled) / refunded), a 4-step line (only the order date is shown, no invented timestamps), order summary with the API's own fee rows (strings in USD, as charged), payment method, help card (mailto info@e-giftly.com, as the old site). Direct top-up orders show the item delivery status instead of codes.
-- **Polling**: order status every 5 s while pending/processing; codes info every 3 s (max 100 hits) while the API says more codes are coming.
-- **Codes**: never part of the status. `GET /order/codes/info` gives counts + a one-time `revealToken`; codes the account already saw on an earlier visit come back silently (`onlyAlreadySeen`), unseen ones wait for the "Show my codes" click (marks them seen and records the delivery event, as on the old site). Copy per code/serial and "Copy all". Reveal goes through `app/api/order/codes/reveal` (same-origin JSON POST, signed in, token single-use).
-- **BFF** `app/api/order/{info,codes/info,codes/reveal}` (zod in `lib/order/schemas.ts`, `callSignedIn`, `checkoutCall(..., base)` on the client).
-- **Matches the prototype's `success.html`** (laid out the same: hero, 4-step line with real times from `order_events`, code cards with gift-card art, region, per-card Reveal/Hide/Copy, "Reveal all", Print, expandable how-to-redeem from `brands.description` (English only, sanitised in the BFF schema; generic steps when empty), summary with card art, help card, "You might also like" = current best sellers). Codes are fetched on the first Reveal (one call fetches all unseen, shown masked until each is revealed).
-- **Not built** (no real data behind it): points card, rating stars, gift box, "working-code guarantee", "Redeem on <brand>" link, PDF and invoice download, live chat button, "Delivered to email" step (no email events are recorded; the 4th step is "Ready to use"), GA4 purchase event (no analytics in the new site yet).
-- API: `V3\OrderController`, 6 tests in `tests/Feature/V3/OrderApiTest.php` (real legacy controller against rows made in the test, rolled back).
-- Verified on a production build with a temporary local user and five orders (completed with 3 codes incl. one already seen, pending, processing, canceled, refunded): guest prompt, reveal flow and reload, gateway-style URL, unknown order, en/ar at 1440/390. Rows deleted afterwards.
+Route `/order/pending` (the legacy URL; it is the one page for every order state). Files: `app/[locale]/order/pending/page.tsx` (noindex, `referrer: no-referrer`; passes the dictionary, `pdp.redeemFallback`, region labels and the `Related` best-sellers block), `components/order/OrderPage.tsx` (all client logic), `Order.module.css`, `Related.tsx`, `lib/order/schemas.ts`, BFF `app/api/order/{info,codes/info,codes/reveal}` (`callSignedIn`; the browser calls them with `checkoutCall(..., base)`).
+
+- **Finding the order**: checkout lands with `?id=`; gateways return with `?transactionId=…&paymentMethodId=…` (PayPal, PayerMax) or `?transactionId=…&resourcePath=…` (Nomupay); the page finds the order either way and rewrites the address bar to `?id=`. Signed-out visitors get a sign-in prompt (modal; `next` keeps the full address). Unknown/other people's orders answer 404 ("Order not found").
+- **Layout = the prototype's `success.html`, for every status**: breadcrumb, hero (tone by status), 4-step line (Order placed / Payment confirmed / Preparing codes / Ready to use, with real times from `order_events` via the API's `timeline`), then the grid: codes area on the left, order summary (gift-card art per line, the API's own fee rows in USD, "Delivery Instant · Free", payment method) and help card on the right, then "You might also like" (current best sellers). Pending and processing show the SAME grid with the codes area as greyed cards (one per code ordered, "Waiting for payment"/"Preparing"); they fill in by themselves. Failed/refunded use the shorter solo layout (summary + help only). While the order loads a skeleton with the same blocks is shown.
+- **Code cards** (completed card orders): gift-card art, product name, region chip, "Code i of n", "Digital code", Delivered pill, masked code box with per-card Reveal/Hide and Copy, serial (masked with the code), order number, expiry, expandable "How to redeem" (the brand's `brands.description`, English only, sanitised in the BFF schema with `lib/sanitize.ts`; generic steps when empty). Top: "Reveal all / Hide all" and Print (print CSS hides the rest).
+- **Codes never travel with the status.** `GET /order/codes/info` gives counts + a one-time `revealToken`. Codes this account already saw on an earlier visit come back silently (`onlyAlreadySeen`) but stay masked; the first Reveal/Copy/Reveal-all/Print click fetches every unseen code (the server cannot reveal one at a time; this marks them seen, writes the audit log and the delivery order event), then each card unmasks on its own click. Reveal is a same-origin JSON POST, signed in, single-use token.
+- **Polling**: status every 5 s while pending/processing (stops when finished); codes info every 3 s (max 100 hits) while the API says more codes are coming. Direct top-up orders show per-item delivery status instead of codes.
+- **API** `V3\OrderController` + `tests/Feature/V3/OrderApiTest.php` (6 tests against the real legacy controller with rows made in the test). It returns, besides the legacy fields: per item/code `art` (brandSlug, brandName, categorySlug, faceValue, seed, region, redeem text) so the site can draw the card, and `timeline`. `Order::ORDER_FAILED` is the string `canceled`.
+- **Not built** (no real data behind it, see section 9): points card, rating stars, gift box, "working-code guarantee", "Redeem on <brand>" link, PDF/invoice download, live-chat button, a "Delivered to email" step (the 4th step is "Ready to use"), GA4 purchase event (no analytics in the new site yet). Related products are not filtered to exclude the brands just bought.
+- Verified on a production build with a temporary local user and five orders (completed with 3 codes incl. one already seen, pending, processing, canceled, refunded): guest prompt, masked/reveal/copy flow, gateway-style URL, unknown order, header visible after client navigation from checkout, en/ar at 1440/390. Rows deleted afterwards.
 
 ## 7. Status (what is done)
 
-Website `feature/auth` (auth work is commit `9829aba`) on top of `feature/homepage-phase1`; API `feature/v3-auth` (auth work is commit `f5078a47`) on top of `feature/v3-website-api`. Nothing from the rebuild is merged to master or pushed. 2026-11-16: the two legacy auth fixes (registration no longer reports success on a failed insert; login timing equal for unknown emails) shipped to production as a separate hotfix and master was merged into `feature/v3-auth`. Use `git log --oneline -8` for the current tip.
+Everything is on website `main` and api `feature/v3-auth`; nothing is pushed or merged to master. Use `git log --oneline -12` for the current tip. Production: only the two legacy auth fixes (registration no longer reports success on a failed insert; login timing equal for unknown emails) were shipped, as a separate hotfix on 2026-11-16 (master merged back into `feature/v3-auth`).
 
-Done (verified with build, screenshots in en/ar at 1440/768/390, and tests):
+Done (verified with build, screenshots in en/ar, and tests):
 - Homepage: hero, categories, GTA VI/PSN campaign banner (config `website.campaign`), featured brands, best sellers, top brands by value, category brand rows, new arrivals, platforms, global cards, region/budget shortcuts, direct top-up, how it works, why eGiftly, offers (hidden when no discounts), wallet/API blocks, newsletter, trust strip at the bottom. Lighthouse mobile was 90+ before the later sections were added: **re-measure**.
 - Header (mega menu, search, language, currency with 2-decimal prices, cart drawer, account button), mobile drawer, tab bar, footer (support strip, socials from the old site).
-- Search: suggest dropdown (recent, trending, brands, categories, products, spelling correction) and `/shop` results page with facets, chips, sort, pagination, mobile filter sheet.
-- Catalogue tree pages (232 sitemap URLs checked) and product page `/card/{slug}` (gallery, region/amount pickers, live stock, quantity, add to cart/buy now, tabs, related, SEO + JSON-LD).
-- Merged revamp (`feature/auth`, tip code commit `b69a395`): checkout signs guests in through the auth modal (`useAuthModal().open("login", {next})`, plus a prompt with `useAuthLink` links; `/login` stays as the deep-link fallback; an expired session calls `useAuth().refresh()`, which re-shows the prompt). The modal's `<dialog>` must stay exempt from the chrome-hiding rule in `globals.css`. Smoke test on the merged build (en/ar, 1440/390): header opens the modal, guest cart survives sign-in and merges, checkout shows 6 methods with reasons, nothing paid.
-- Cart sync + checkout (section 6b). API: 11 cart tests + 11 pay tests; verified in a browser with a temporary local user (guest redirect, merge with tampered prices, all six methods with reasons, KYC refusal, hostile BFF input, stubbed success redirect), screenshots en/ar at 1440/1280/768/390.
-- `feature/auth-modal` (worktree `../website-auth-modal`) has `feature/auth` merged in (2026-11-16, merge commit on top of tip `98829f3`; no conflicts), so it carries checkout, cart sync and the modal-at-checkout changes. Re-verified on a production build (`next start`, port 3419): guest cart -> cart drawer/`/checkout` opens the modal -> real sign-in with a temporary local user -> modal closes, stays on `/checkout`, the guest cart line is in the server cart (`/api/checkout/cart`). User and cart rows deleted afterwards; nothing paid. Known nit from the checkout branch: `/checkout` renders a `<main>` inside the layout's `<main id="main">` (nested landmarks).
-- Auth: sign in / register / forgot password as a modal from every entry point, plus the standalone `/login`, `/register`, `/forgot-password` pages and BFF routes (section 6). Branch `feature/auth-modal` (from `feature/checkout`; worked in a separate git worktree `../website-auth-modal` because another session had uncommitted checkout work in the main tree). API: 19 auth tests + 17 catalogue tests pass.
-- Card image generator `npm run card`.
-- Sitemap (1.7k URLs) and robots identical to the old site's rules.
+- Search: suggest dropdown and `/shop` results page with facets, chips, sort, pagination, mobile filter sheet. Loading skeleton on `/shop` and the catalogue tree pages has the same structure as the loaded page (`components/shop/ShopSkeleton.tsx`).
+- Catalogue tree pages (232 sitemap URLs checked) and product page `/card/{slug}`.
+- Auth (section 6): sign in / register / forgot password as a modal from every entry point plus the standalone pages; Google and passkey sign-in. The verify-email step offers "Sign in instead" after a refused code (the address may already be verified: the API sends no code to a verified account and answers "invalid" to any code), keeps the boxes neutral on a rate limit and counts down the API's wait (`VerifyStep.tsx`). Resend on a verified account silently sends nothing (anti-enumeration).
+- Cart sync + checkout (section 6b), now inside the normal store layout. Wallet payment is covered by tests only (never run a real purchase locally).
+- Order page (section 6c), all statuses, prototype layout, card art, masked codes, related products.
+- API: `/v3` catalogue, auth (incl. Google/passkey), cart, pay, order; 17 + 19 + 11 + 11 + 6 tests. Artisan `wallet:add-credit` for local test credit (refuses in production).
+- Card image generator `npm run card`; sitemap (1.7k URLs) and robots identical to the old site's rules.
 
 ## 8. Task list (what is left, suggested order)
 
 1. ~~Cart sync + checkout~~ **done 2026-11-16** (section 6b). Left over: Laith to review the look; a real wallet payment was NOT run locally (it dispatches `CardOrderHandler` to the Redis queue, which can buy from a real supplier), so the success path is covered by API tests with the legacy controller replaced, plus a browser test with the pay answer stubbed. Do one supervised wallet purchase in a safe environment before launch. Stock is not checked in the cart (v2 asks suppliers on every read); pay refuses an out-of-stock line with the API's message. KYC rows have no "verify now" link until the account area (task 3) exists.
-2. ~~Order pages~~ **done 2026-11-16** (section 6c; original notes:  `/order/pending?id=` (poll `/v2/order/info` every 5 s; statuses pending/processing/completed/failed/refunded) and codes. Codes are never in a normal API answer: `GET /v2/order/codes/info` gives counts + a one-time `revealToken`; real codes come only from `POST /v2/order/codes/reveal`, which requires the service key, so it must be called from a server route handler (see the old site's `app/api/order/codes/reveal/route.ts`)). Left: redeem steps per brand, gateway return URLs in the API still point at the old site.
-3. **Account area**: orders, wallet (fund via Binance/voucher/Vodafone Cash/InstaPay…), profile/security, support tickets, KYC verification, passkeys. Header/drawer already link to `routes.orders/wallet` (404 until built).
+2. ~~Order pages~~ **done 2026-11-16** (section 6c). Left: gateway return URLs in the API still point at the old site; Arabic redeem text; invoice (needs company/tax details from Laith).
+3. **Account area (NEXT)**: orders (list + the same order page per order; the header, drawer and the pay flow already link to `routes.orders/wallet`), wallet (fund via Binance/voucher/Vodafone Cash/InstaPay…), profile/security, support tickets, KYC verification, passkeys. Header/drawer already link to `routes.orders/wallet` (404 until built).
 4. **Static pages** `/site/{faq,terms,privacy,refund,about-us,bulk,documentation}` and `/contact-us` (content from `GET /v2/content/{page}`, English and Arabic HTML; sanitize with `lib/sanitize.ts`). Footer and Why-section link to them.
 5. **Google sign-in and passkeys**: sign-in done 2026-11-16 (see section 6). Left: passkey enrollment prompt after login and passkey management in the account area; check both in a real browser on the production domain (Google origin, RP ID).
 6. **Wishlist** (API `FavoriteController`; header/product buttons currently say "sign in").
 7. **Direct top-up and range pages** (`/direct/{name}`, `/range/{name}` on the old site; homepage tiles link to them).
 8. **Quality pass**: Lighthouse ≥90 mobile (Performance, SEO, Accessibility) in en and ar; side-by-side screenshot comparison with the prototype at 1440/1280/768/390; CSP headers (nonce-based CSP forces dynamic rendering: decide hash/strict-dynamic vs static shell); remove the 2 SiteProvider lint warnings.
-9. **Production readiness**: section 10.
+9. **Analytics**: the old site loads GA4 only when `NEXT_PUBLIC_GA_ID` is set and sends page views, a `purchase` event when an order completes (deduplicated by order id) and add-to-cart style events (`app/lib/gtag.ts` there). The new site has none: add it, with consent handling like the old site, and fire `purchase` once from the order page when the status turns completed. Without it GA sales stop being recorded after launch.
+10. **Production readiness**: section 10.
 
 ## 9. Known data gaps and open decisions
 
 - Prototype shows first/last name, phone, country, referral code, welcome points, cashback, ratings, reviews, "sold this week", gift sending, promo codes, points at checkout, VAT by billing country, "working-code guarantee", express-pay buttons, saved cards, SMS order link: **the API has none of this**; deliberately not built.
-- Brand descriptions (`brands.title`) and redeem steps (`brands.description`) exist in English only; Arabic pages show English text there. Needs two new columns + translations.
+- Brand descriptions (`brands.title`) and redeem steps (`brands.description`) exist in English only; Arabic pages show English text there (the order page's "How to redeem" too). Needs two new columns + translations.
+- Order page: no data for points, ratings, gift sending, a working-code guarantee, a brand redeem URL, invoices/PDF (no customer invoice exists in the API; only the admin dashboard has invoices; needs company name/address/tax number), live chat, or an "emailed" event (customer emails are not recorded in `order_events`). Order amounts are USD strings as charged.
 - Registration answers "account already exists" for a verified email (enumeration signal, limited by rate limits/Turnstile/risk engine). A uniform answer needs a new "you already have an account" email. Decide with Laith.
 - v2 endpoints (live site) have no password policy, JWT TTL is 30 days (website cookie capped at 14), bcrypt rounds 10. Changing them affects the live site: ask first.
 - Device fingerprint and reCAPTCHA are required to keep the registration risk rules effective; production reCAPTCHA keys are domain-bound.
