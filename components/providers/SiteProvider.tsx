@@ -33,6 +33,10 @@ type Ctx = {
   addToCart: (p: CartProduct, qty?: number, max?: number) => void;
   setQty: (id: number, qty: number) => void;
   removeFromCart: (id: number) => void;
+  /** Replaces the whole cart (the server's answer after sign-in or checkout, or empty after paying). */
+  replaceCart: (lines: CartLine[]) => void;
+  /** False until the saved cart was read from this browser (the first render is always empty). */
+  cartReady: boolean;
   drawer: "menu" | "cart" | null;
   openDrawer: (d: "menu" | "cart") => void;
   closeDrawer: () => void;
@@ -66,6 +70,7 @@ export function SiteProvider({ locale, currencies, children }: { locale: Locale;
   const list = currencies.length ? currencies : [USD];
   const [currency, setCurrencyState] = useState<DisplayCurrency>(list[0]);
   const [cart, setCart] = useState<CartLine[]>([]);
+  const [cartReady, setCartReady] = useState(false);
   const [drawer, setDrawer] = useState<Ctx["drawer"]>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const loaded = useRef(false);
@@ -79,6 +84,7 @@ export function SiteProvider({ locale, currencies, children }: { locale: Locale;
     if (saved) setCurrencyState(saved);
     setCart(read<CartLine[]>(CART_KEY, []).filter((l) => l && typeof l.id === "number" && l.qty > 0));
     loaded.current = true;
+    setCartReady(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -131,6 +137,7 @@ export function SiteProvider({ locale, currencies, children }: { locale: Locale;
     setCart((lines) => (qty < 1 ? lines.filter((l) => l.id !== id) : lines.map((l) => (l.id === id ? { ...l, qty: Math.min(99, qty) } : l))));
   }, []);
   const removeFromCart = useCallback((id: number) => setCart((lines) => lines.filter((l) => l.id !== id)), []);
+  const replaceCart = useCallback((lines: CartLine[]) => setCart(lines), []);
 
   const value = useMemo<Ctx>(
     () => ({
@@ -145,6 +152,8 @@ export function SiteProvider({ locale, currencies, children }: { locale: Locale;
       addToCart,
       setQty,
       removeFromCart,
+      replaceCart,
+      cartReady,
       drawer,
       openDrawer: setDrawer,
       closeDrawer: () => setDrawer(null),
@@ -152,7 +161,7 @@ export function SiteProvider({ locale, currencies, children }: { locale: Locale;
       toast,
       dismissToast,
     }),
-    [locale, list, currency, setCurrency, cart, addToCart, setQty, removeFromCart, drawer, toasts, toast, dismissToast],
+    [locale, list, currency, setCurrency, cart, addToCart, setQty, removeFromCart, replaceCart, cartReady, drawer, toasts, toast, dismissToast],
   );
 
   return <SiteContext.Provider value={value}>{children}</SiteContext.Provider>;

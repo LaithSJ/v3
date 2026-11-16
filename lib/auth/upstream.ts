@@ -40,10 +40,15 @@ function config() {
   return { base: base.replace(/\/$/, ""), key };
 }
 
-type CallOptions = { locale: Locale; method?: "GET" | "POST"; body?: unknown; token?: string; visitor?: Visitor; timeoutMs?: number };
+type CallOptions = { locale: Locale; method?: "GET" | "POST" | "PUT" | "DELETE"; body?: unknown; token?: string; visitor?: Visitor; timeoutMs?: number };
 
-/** Never throws: a network failure, timeout or non-JSON answer becomes a 502 the caller can show. */
-export async function authCall(path: string, opts: CallOptions): Promise<Upstream> {
+/** `/v3/auth/*`. */
+export function authCall(path: string, opts: CallOptions): Promise<Upstream> {
+  return apiCall(`/auth${path}`, opts);
+}
+
+/** Any `/v3` path (`/cart`, `/pay/methods`, ...). Never throws: a network failure, timeout or non-JSON answer becomes a 502 the caller can show. */
+export async function apiCall(path: string, opts: CallOptions): Promise<Upstream> {
   const { base, key } = config();
   const headers: Record<string, string> = {
     Accept: "application/json",
@@ -56,7 +61,7 @@ export async function authCall(path: string, opts: CallOptions): Promise<Upstrea
   if (opts.visitor?.ua) headers["X-Website-Client-Ua"] = opts.visitor.ua;
 
   try {
-    const res = await fetch(`${base}/auth${path}`, {
+    const res = await fetch(`${base}${path}`, {
       method: opts.method ?? "POST",
       headers,
       body: opts.body === undefined ? undefined : JSON.stringify(opts.body),

@@ -840,5 +840,92 @@
       "signingOut": "Signing out…",
       "signedOut": "You've been signed out."
     }
+  },
+  "checkout": {
+    "metaTitle": "Checkout",
+    "title": "Checkout",
+    "signedInAs": "Signed in as {email}",
+    "stepsLabel": "Checkout progress",
+    "steps": {
+      "cart": "Cart",
+      "checkout": "Checkout",
+      "codes": "Your codes"
+    },
+    "secure": "Secure checkout",
+    "loading": "Preparing your checkout…",
+    "toLogin": "Taking you to sign in…",
+    "empty": {
+      "title": "Your cart is empty",
+      "body": "Add a gift card or top-up to check out.",
+      "cta": "Browse best sellers"
+    },
+    "loadError": "We couldn't load your checkout. Please try again.",
+    "retry": "Try again",
+    "items": {
+      "title": "Review your items",
+      "sub": "one={n} digital code|other={n} digital codes",
+      "addMore": "Add more",
+      "digital": "Digital code",
+      "each": "{price} each",
+      "remove": "Remove",
+      "unavailable": "No longer available",
+      "unavailableHelp": "Remove it to continue with the rest of your order.",
+      "limit": "Up to {n} per order",
+      "changed": "Some items changed or were removed because they are no longer available."
+    },
+    "region": {
+      "lead": "I've checked the region.",
+      "body": "Each code only works in the region shown above.",
+      "required": "Please confirm the region before paying."
+    },
+    "pay": {
+      "title": "Payment",
+      "sub": "Choose how you'd like to pay. Methods that can't be used show why.",
+      "groupLabel": "Payment method",
+      "loadingMethods": "Loading payment methods…",
+      "noMethods": "No payment methods are available right now.",
+      "methodsError": "We couldn't load the payment methods.",
+      "off": "Not available right now.",
+      "balance": "Balance {amount}",
+      "settingsLoading": "Loading…",
+      "settingsError": "We couldn't load this payment method. Please try again.",
+      "required": "Please fill in {field}.",
+      "pickOne": "Choose a payment method to continue."
+    },
+    "summary": {
+      "title": "Order summary",
+      "items": "one={n} item|other={n} items",
+      "subtotal": "Subtotal",
+      "delivery": "Delivery",
+      "deliveryValue": "Instant · Free",
+      "total": "Total",
+      "chargedUsd": "You will be charged {amount} (USD).",
+      "show": "Show order summary",
+      "hide": "Hide order summary",
+      "payNow": "Pay now"
+    },
+    "button": {
+      "pay": "Pay {amount}",
+      "busy": "Processing…"
+    },
+    "terms": "By placing your order you agree to the {terms} and the {refund}.",
+    "termsLink": "Terms",
+    "refundLink": "Refund policy",
+    "processing": {
+      "title": "Processing your payment",
+      "body": "Please don't close or refresh this page."
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "network": "We couldn't reach the server. Check your connection and try again.",
+      "declined": "Your payment could not be completed. No money was taken.",
+      "tooMany": "Too many attempts. Please wait a moment and try again.",
+      "emptied": "Your cart is empty."
+    },
+    "pending": {
+      "title": "Order received",
+      "body": "We're confirming your payment. Order #{id}.",
+      "home": "Back to home"
+    }
   }
 }
