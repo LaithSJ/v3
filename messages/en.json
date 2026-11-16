@@ -1020,7 +1020,9 @@
       "copiedAll": "Copied",
       "new": "New",
       "cancelled": "{n} could not be delivered and will be refunded.",
-      "pendingMore": "{n} still being delivered by the supplier."
+      "pendingMore": "{n} still being delivered by the supplier.",
+      "digital": "Digital code",
+      "delivered": "Delivered"
     },
     "direct": {
       "title": "Delivery",

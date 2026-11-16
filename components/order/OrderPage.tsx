@@ -5,10 +5,11 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuthLink } from "@/components/auth/AuthModalProvider";
 import { useAuth } from "@/components/providers/AuthProvider";
+import GiftCard from "@/components/ui/GiftCard";
 import Icon from "@/components/ui/Icon";
 import { checkoutCall } from "@/lib/checkout/client";
 import { routes } from "@/lib/routes";
-import type { CodesInfo, OrderCode, OrderInfo, Revealed } from "@/lib/order/schemas";
+import type { CardArt, CodesInfo, OrderCode, OrderInfo, Revealed } from "@/lib/order/schemas";
 import { fmt } from "@/i18n/fmt";
 import { intlLocale, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -27,6 +28,11 @@ const SUPPORT = "info@e-giftly.com";
 const statusOf = (o: OrderInfo["order"]): StatusKey =>
   o.orderCompleted ? "completed" : o.orderFailed ? "failed" : o.orderRefunded ? "refunded" : o.orderPrecessing ? "processing" : "pending";
 const isActive = (k: StatusKey) => k === "pending" || k === "processing";
+
+function Art({ art }: { art?: CardArt | null }) {
+  if (!art) return <span className={s.noArt}><Icon name="gift" /></span>;
+  return <GiftCard brandSlug={art.brandSlug} brandName={art.brandName} categorySlug={art.categorySlug} faceValue={art.faceValue} seed={art.seed} />;
+}
 
 /** A string the browser must show left-to-right even on an Arabic page (codes, ids). */
 const ltr = { dir: "ltr" as const, translate: "no" as const };
@@ -217,6 +223,7 @@ function Order({ info, locale, t, homeLabel }: { info: OrderInfo; locale: Locale
             <div className={s.sumItems}>
               {info.items.map((i, idx) => (
                 <div key={idx} className={s.sumItem}>
+                  <div className={s.sumArt}><Art art={i.art} /></div>
                   <div>
                     <b>{i.name}</b>
                     <small>{fmt(t.summary.qty, { n: i.quantity })} · <span {...ltr}>{i.price}</span></small>
@@ -418,13 +425,16 @@ function CodeCard({ code, n, total, fresh, t }: { code: OrderCode; n: number; to
   };
   return (
     <article className={`${s.codeCard} ${fresh ? s.fresh : ""}`}>
-      <header>
-        <b>{code.codeDenominationName}</b>
-        <span>
-          {fresh ? <em className={s.newBadge}>{c.new}</em> : null}
-          {total > 1 ? fmt(c.of, { n, total }) : null}
+      <div className={s.cardTop}>
+        <div className={s.cardArt}><Art art={code.art} /></div>
+        <div className={s.cardName}>
+          <b>{code.codeDenominationName}</b>
+          <span>{total > 1 ? <>{fmt(c.of, { n, total })} · </> : null}{c.digital}</span>
+        </div>
+        <span className={s.pillOk}>
+          {fresh ? <em className={s.newBadge}>{c.new}</em> : <Icon name="check" className="i-xs" />}{fresh ? null : c.delivered}
         </span>
-      </header>
+      </div>
       <div className={s.codeRow}>
         <div><small>{c.code}</small><span className={s.code} {...ltr}>{code.codeCardNumber}</span></div>
         <button type="button" className={`btn btn-dark btn-sm ${copied === "code" ? s.copied : ""}`} onClick={() => void copy("code", code.codeCardNumber)}>

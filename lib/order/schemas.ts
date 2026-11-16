@@ -12,6 +12,19 @@ export const revealBodySchema = z
   .strict();
 
 /** What the API answers, as the browser may see it. Parsing drops every key not listed here. */
+/** What the page needs to draw a gift card (the same props the product and cart pages give `GiftCard`). */
+const artSchema = z
+  .object({
+    brandSlug: z.string(),
+    brandName: z.string(),
+    categorySlug: z.string(),
+    faceValue: z.object({ amount: z.number().finite(), unit: z.string() }).nullable(),
+    seed: z.string(),
+  })
+  .nullable()
+  .optional();
+export type CardArt = NonNullable<z.infer<typeof artSchema>>;
+
 export const orderInfoSchema = z.object({
   order: z.object({
     orderId: z.number().int(),
@@ -32,6 +45,7 @@ export const orderInfoSchema = z.object({
   type: z.string(),
   items: z.array(
     z.object({
+      art: artSchema,
       name: z.string(),
       brandName: z.string().nullable(),
       playerId: z.string().nullable(),
@@ -60,6 +74,7 @@ export const revealedSchema = z.object({
   revealToken: z.string(),
   orderCodes: z.array(
     z.object({
+      art: artSchema,
       codeId: z.number().int(),
       codeDenominationName: z.string(),
       codeCardNumber: z.string(),

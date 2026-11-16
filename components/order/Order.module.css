@@ -152,3 +152,18 @@ html[lang="ar"] .blockHead h2 { letter-spacing: 0; }
   .codeRow :global(.btn) { flex: 1; height: 42px; }
   .aside { grid-template-columns: 1fr; }
 }
+
+/* card artwork (prototype: .cc-top 92px art, .sum-item 56px art) */
+.noArt { display: grid; place-items: center; aspect-ratio: 1.586; width: 100%; border-radius: 8px; background: var(--soft-2); color: var(--muted); }
+.cardTop { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 16px; align-items: center; }
+.cardArt { min-width: 0; }
+.cardName b { display: block; font-weight: 600; font-size: 15.5px; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.cardName span { display: block; margin-top: 4px; font-size: 12.5px; color: var(--muted); }
+.pillOk { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding-inline: 10px; border-radius: 999px; background: var(--ok-50); color: var(--ok); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.pillOk .newBadge { background: none; padding: 0; color: inherit; }
+.sumItem { grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; }
+.sumArt { min-width: 0; }
+@media (max-width: 767px) {
+  .cardTop { grid-template-columns: 64px minmax(0, 1fr); gap: 12px; }
+  .cardTop .pillOk { grid-column: 1 / -1; justify-self: start; }
+}
