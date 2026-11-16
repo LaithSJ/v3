@@ -98,13 +98,13 @@ export default function LoginForm({ locale, t, email, onEmail, next, go, onDone,
       <SocialButtons mode="login" social={social} t={t} disabled={busy} />
       <form onSubmit={submit} noValidate>
         <Field label={t.email} htmlFor="login-email" error={fieldError.email}>
-          <TextInput id="login-email" name="email" type="email" inputMode="email" autoComplete="username" placeholder={t.emailPlaceholder} value={email} onChange={(e) => onEmail(e.target.value)} invalid={!!fieldError.email} maxLength={254} autoFocus />
+          <TextInput id="login-email" name="email" type="email" inputMode="email" autoComplete="username" placeholder={t.emailPlaceholder} value={email} onChange={(e) => { onEmail(e.target.value); setFieldError((f) => ({ ...f, email: undefined })); }} invalid={!!fieldError.email} maxLength={254} autoFocus />
         </Field>
         <PasswordField
           id="login-password"
           label={t.password}
           value={password}
-          onChange={setPassword}
+          onChange={(v) => { setPassword(v); setFieldError((f) => ({ ...f, password: undefined })); }}
           t={t}
           error={fieldError.password}
           autoComplete="current-password"

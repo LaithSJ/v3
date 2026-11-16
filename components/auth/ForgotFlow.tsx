@@ -110,7 +110,7 @@ export default function ForgotFlow({ locale, t, extraSecret, email, onEmail, go 
         <p className={s.sub}>{t.reset.newSub}</p>
         {error ? <Alert>{error}</Alert> : null}
         <form onSubmit={save} noValidate>
-          <PasswordField id="reset-password" label={t.passwordNew} value={password} onChange={setPassword} t={t} error={fieldError.password} autoComplete="new-password" placeholder={t.passwordCreatePlaceholder} meter rejected={rejected} />
+          <PasswordField id="reset-password" label={t.passwordNew} value={password} onChange={(v) => { setPassword(v); setFieldError((f) => ({ ...f, password: undefined })); }} t={t} error={fieldError.password} autoComplete="new-password" placeholder={t.passwordCreatePlaceholder} meter rejected={rejected} />
           <button type="submit" className={`btn btn-primary ${s.submit}`} disabled={busy}>{busy ? t.reset.saving : t.reset.save}</button>
         </form>
       </div>
@@ -146,7 +146,7 @@ export default function ForgotFlow({ locale, t, extraSecret, email, onEmail, go 
       {error ? <Alert>{error}</Alert> : null}
       <form onSubmit={sendCode} noValidate>
         <Field label={t.email} htmlFor="forgot-email" error={fieldError.email}>
-          <TextInput id="forgot-email" name="email" type="email" inputMode="email" autoComplete="email" placeholder={t.emailPlaceholder} value={email} onChange={(e) => onEmail(e.target.value)} invalid={!!fieldError.email} maxLength={254} autoFocus />
+          <TextInput id="forgot-email" name="email" type="email" inputMode="email" autoComplete="email" placeholder={t.emailPlaceholder} value={email} onChange={(e) => { onEmail(e.target.value); setFieldError((f) => ({ ...f, email: undefined })); }} invalid={!!fieldError.email} maxLength={254} autoFocus />
         </Field>
         {gate.siteKey ? <Turnstile siteKey={gate.siteKey} locale={locale} onToken={gate.setToken} resetSignal={gate.resetSignal} /> : null}
         <button type="submit" className={`btn btn-primary ${s.submit}`} disabled={busy}>{busy ? t.reset.sending : t.reset.send}</button>

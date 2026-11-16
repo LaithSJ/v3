@@ -136,12 +136,12 @@ export default function RegisterFlow({ locale, t, email, onEmail, next, go, onDo
       <SocialButtons mode="register" social={social} t={t} disabled={busy} />
       <form onSubmit={submit} noValidate>
         <Field label={t.email} htmlFor="reg-email" hint={t.emailHint} error={exists ? <>{t.errors.exists} <ViewLink view="login" locale={locale} next={next} go={go} className={s.link}>{t.errors.existsLink}</ViewLink></> : fieldError.email}>
-          <TextInput id="reg-email" name="email" type="email" inputMode="email" autoComplete="email" placeholder={t.emailPlaceholder} value={email} onChange={(e) => onEmail(e.target.value)} invalid={!!fieldError.email || exists} maxLength={254} autoFocus />
+          <TextInput id="reg-email" name="email" type="email" inputMode="email" autoComplete="email" placeholder={t.emailPlaceholder} value={email} onChange={(e) => { onEmail(e.target.value); setExists(false); setFieldError((f) => ({ ...f, email: undefined })); }} invalid={!!fieldError.email || exists} maxLength={254} autoFocus />
         </Field>
-        <PasswordField id="reg-password" label={t.passwordCreate} value={password} onChange={setPassword} t={t} error={fieldError.password} autoComplete="new-password" placeholder={t.passwordCreatePlaceholder} meter rejected={rejected} />
+        <PasswordField id="reg-password" label={t.passwordCreate} value={password} onChange={(v) => { setPassword(v); setFieldError((f) => ({ ...f, password: undefined })); }} t={t} error={fieldError.password} autoComplete="new-password" placeholder={t.passwordCreatePlaceholder} meter rejected={rejected} />
         <input className={s.hp} type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" value={website} onChange={(e) => setWebsite(e.target.value)} />
         <label className={`${s.check} ${fieldError.terms ? s.checkBad : ""}`}>
-          <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} aria-invalid={fieldError.terms ? true : undefined} />
+          <input type="checkbox" checked={terms} onChange={(e) => { setTerms(e.target.checked); setFieldError((f) => ({ ...f, terms: undefined })); }} aria-invalid={fieldError.terms ? true : undefined} />
           <span className={s.box}><Icon name="check" /></span>
           <span>{t.termsBefore}<Link href={routes.site(locale, "terms")} target="_blank">{t.termsLink}</Link>{t.termsAnd}<Link href={routes.site(locale, "privacy")} target="_blank">{t.privacyLink}</Link>{t.termsAfter}</span>
         </label>
