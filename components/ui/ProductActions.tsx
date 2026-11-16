@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Icon from "./Icon";
 import { useSite, type CartProduct } from "@/components/providers/SiteProvider";
+import { useSignInPrompt } from "@/components/auth/AuthModalProvider";
 
 type AddProps = {
   product: CartProduct;
@@ -33,9 +34,9 @@ export function AddToCartButton({ product, labels, className = "add-btn", compac
 
 /** Wishlists belong to an account, which arrives with the login phase; until then explain that. */
 export function WishButton({ label, signInMessage, className = "wish" }: { label: string; signInMessage: string; className?: string }) {
-  const { toast } = useSite();
+  const signInPrompt = useSignInPrompt();
   return (
-    <button type="button" className={className} aria-label={label} onClick={() => toast({ title: signInMessage })}>
+    <button type="button" className={className} aria-label={label} onClick={() => signInPrompt(signInMessage)}>
       <Icon name="heart" />
     </button>
   );

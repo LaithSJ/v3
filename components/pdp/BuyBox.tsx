@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Icon from "@/components/ui/Icon";
 import { useSite } from "@/components/providers/SiteProvider";
+import { useSignInPrompt } from "@/components/auth/AuthModalProvider";
 import { toCartProduct } from "@/components/ui/ProductCard";
 import { fmt } from "@/i18n/fmt";
 import type { Product, Stock } from "@/lib/api/schemas";
@@ -91,6 +92,7 @@ export default function BuyBox({ product, qtyLimit, t, labels }: { product: Prod
 /** Share (native sheet, else copy the link) and wishlist (needs an account, like elsewhere). */
 export function Tools({ t, signIn, name }: { t: T; signIn: string; name: string }) {
   const { toast } = useSite();
+  const signInPrompt = useSignInPrompt();
   const share = async () => {
     const url = window.location.href.split("?")[0];
     try {
@@ -106,7 +108,7 @@ export function Tools({ t, signIn, name }: { t: T; signIn: string; name: string 
   return (
     <div className={s.tools}>
       <button type="button" className={s.tool} aria-label={t.share} onClick={share}><Icon name="share" /></button>
-      <button type="button" className={s.tool} aria-label={t.wishlist} onClick={() => toast({ title: signIn })}><Icon name="heart" /></button>
+      <button type="button" className={s.tool} aria-label={t.wishlist} onClick={() => signInPrompt(signIn)}><Icon name="heart" /></button>
     </div>
   );
 }

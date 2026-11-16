@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Icon from "@/components/ui/Icon";
 import { useSite } from "@/components/providers/SiteProvider";
+import { useSignInPrompt } from "@/components/auth/AuthModalProvider";
 import { routes } from "@/lib/routes";
 import { LOCALES } from "@/i18n/config";
 import s from "./Header.module.css";
@@ -76,7 +77,8 @@ function Dropdown({ label, children, ariaLabel }: { label: ReactNode; children: 
 }
 
 export default function HeaderShell({ t, logo, search, accountSlot, categories, panels }: Props) {
-  const { locale, currency, currencies, setCurrency, cartCount, cartTotal, price, openDrawer, toast } = useSite();
+  const { locale, currency, currencies, setCurrency, cartCount, cartTotal, price, openDrawer } = useSite();
+  const signInPrompt = useSignInPrompt();
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [mega, setMega] = useState<MegaKey | null>(null);
@@ -182,7 +184,7 @@ export default function HeaderShell({ t, logo, search, accountSlot, categories, 
             ) : null}
             <span className={s.vsep} />
             {accountSlot}
-            <button type="button" className={`${s.iconBtn} ${s.wishBtn}`} aria-label={t.wishlist} onClick={() => toast({ title: t.wishlistSignIn })}>
+            <button type="button" className={`${s.iconBtn} ${s.wishBtn}`} aria-label={t.wishlist} onClick={() => signInPrompt(t.wishlistSignIn)}>
               <Icon name="heart" className="i-lg" />
             </button>
             <button type="button" className={s.cartBtn} aria-label={`${t.cart} (${cartCount})`} onClick={() => openDrawer("cart")}>
