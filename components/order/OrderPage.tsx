@@ -175,7 +175,7 @@ function Order({ info, locale, t, homeLabel, redeemFallback, regions, related }:
         <Icon name="chevron-right" className="i-xs flip" />
         <span>{t.crumbCheckout}</span>
         <Icon name="chevron-right" className="i-xs flip" />
-        <b>{t.crumbDone}</b>
+        <b>{status === "completed" ? t.crumbDone : `${t.crumbOrder} #${info.order.orderId}`}</b>
       </nav>
 
       <section className={`${s.hero} ${s[`hero_${status}`]}`} aria-live="polite">
@@ -228,10 +228,11 @@ function Order({ info, locale, t, homeLabel, redeemFallback, regions, related }:
       ) : null}
       {active ? <p className={s.live}><i className={s.pulse} />{t.live}</p> : null}
 
-      <div className={`${s.grid} ${showCodes || direct ? "" : s.solo}`}>
+      <div className={`${s.grid} ${showCodes || direct || active ? "" : s.solo}`}>
         <section className={s.main}>
           {showCodes ? <Codes info={info} locale={locale} t={t} redeemFallback={redeemFallback} regions={regions} /> : null}
           {direct ? <Delivery info={info} t={t} /> : null}
+          {active && !direct ? <Waiting info={info} t={t} status={status === "processing" ? "processing" : "pending"} /> : null}
         </section>
 
         <aside className={s.aside}>
@@ -296,6 +297,48 @@ function Delivery({ info, t }: { info: OrderInfo; t: T }) {
             </div>
           );
         })}
+      </div>
+    </div>
+  );
+}
+
+// ================================================================================================= waiting (pending / processing)
+/** The codes area before the order is ready: the same cards as the finished page, greyed out, one per code ordered. */
+function Waiting({ info, t, status }: { info: OrderInfo; t: T; status: "pending" | "processing" }) {
+  const c = t.codes;
+  const lines = info.items.flatMap((i) => Array.from({ length: Math.max(1, i.quantity) }, () => ({ art: i.art, name: i.name })));
+  return (
+    <div className={s.block}>
+      <div className={s.blockHead}>
+        <div>
+          <h2>{c.title}</h2>
+          <p>{t.waiting.sub}</p>
+        </div>
+      </div>
+      <div className={s.safe}><Icon name="lock" /><span>{c.safe}</span></div>
+      <div className={s.codes}>
+        {lines.map((l, i) => (
+          <article key={i} className={`${s.codeCard} ${s.waiting}`} style={{ animationDelay: `${i * 60}ms` }} aria-hidden="true">
+            <div className={s.cardTop}>
+              <div className={s.cardArt}><Art art={l.art} /></div>
+              <div className={s.cardName}>
+                <b>{l.name}</b>
+                <span className={s.cardSub}>
+                  {lines.length > 1 ? <span>{fmt(c.of, { n: i + 1, total: lines.length })}</span> : null}
+                  <span>{c.digital}</span>
+                </span>
+              </div>
+              <span className={`${s.pillOk} ${s.pillWait}`}><i className={s.pulse} />{t.waiting[status]}</span>
+            </div>
+            <div className={s.cardBody}>
+              <div className={s.codeBox}>
+                <span className={`${s.codeText} ${s.masked}`} dir="ltr">{PLACEHOLDER}</span>
+                <span className="btn btn-ghost" aria-disabled="true"><Icon name="eye" className="i-sm" />{c.reveal}</span>
+                <span className="btn btn-dark" aria-disabled="true"><Icon name="copy" className="i-sm" />{c.copy}</span>
+              </div>
+            </div>
+          </article>
+        ))}
       </div>
     </div>
   );

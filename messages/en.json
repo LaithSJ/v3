@@ -1076,6 +1076,11 @@
       "eyebrow": "Keep playing",
       "title": "You might also like",
       "viewAll": "Browse all"
+    },
+    "waiting": {
+      "sub": "Your codes appear here as soon as the order is ready.",
+      "pending": "Waiting for payment",
+      "processing": "Preparing"
     }
   }
 }
