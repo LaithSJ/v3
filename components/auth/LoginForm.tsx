@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { authPost, EMAIL_RE } from "@/lib/auth/client";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { Alert, Field, PasswordField, TextInput, ViewLink } from "./Fields";
+import SocialButtons, { useSocialSignIn } from "./Social";
 import Turnstile from "./Turnstile";
 import VerifyStep from "./VerifyStep";
 import { commonFailure, useTurnstileGate } from "./gate";
@@ -24,6 +25,7 @@ export default function LoginForm({ locale, t, email, onEmail, next, go, onDone,
   const [busy, setBusy] = useState(false);
   const [unverified, setUnverified] = useState(false);
   const [verifying, setVerifying] = useState(false);
+  const social = useSocialSignIn({ locale, t, gate, onError: setError, onDone });
   useEffect(() => {
     onGuard?.(verifying);
     return () => onGuard?.(false);
@@ -93,6 +95,7 @@ export default function LoginForm({ locale, t, email, onEmail, next, go, onDone,
           <button type="button" className={s.link} onClick={() => void sendCode()} disabled={busy}>{t.errors.sendCode}</button>
         </Alert>
       ) : null}
+      <SocialButtons mode="login" social={social} t={t} disabled={busy} />
       <form onSubmit={submit} noValidate>
         <Field label={t.email} htmlFor="login-email" error={fieldError.email}>
           <TextInput id="login-email" name="email" type="email" inputMode="email" autoComplete="username" placeholder={t.emailPlaceholder} value={email} onChange={(e) => onEmail(e.target.value)} invalid={!!fieldError.email} maxLength={254} autoFocus />

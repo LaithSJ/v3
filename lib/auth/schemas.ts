@@ -24,6 +24,39 @@ export const registerSchema = z
   })
   .strict();
 
+
+// Google: the one-time authorisation code from the popup, exchanged for the user's identity by the backend
+export const googleSchema = z
+  .object({
+    locale,
+    code: z.string().min(1).max(2048),
+    turnstile_token: token.optional(),
+    device_id: z.string().max(64).optional(),
+    device_fingerprint: z.string().max(128).optional(),
+    device_timezone: z.string().max(64).optional(),
+  })
+  .strict();
+
+// Passkeys: step 1 asks for a challenge, step 2 returns the authenticator's signed answer (WebAuthn JSON, all base64url strings)
+const b64 = z.string().min(1).max(4096).regex(/^[A-Za-z0-9_-]+={0,2}$/);
+export const passkeyOptionsSchema = z.object({ locale, turnstile_token: token.optional() }).strict();
+export const passkeyLoginSchema = z
+  .object({
+    locale,
+    challenge_id: z.string().min(1).max(200),
+    credential: z
+      .object({
+        id: b64,
+        rawId: b64,
+        type: z.literal("public-key"),
+        authenticatorAttachment: z.string().max(30).nullish(),
+        clientExtensionResults: z.record(z.string(), z.unknown()).optional(),
+        response: z.object({ clientDataJSON: b64, authenticatorData: b64, signature: b64, userHandle: b64.nullish() }).strict(),
+      })
+      .strict(),
+  })
+  .strict();
+
 export const otpVerifySchema = z.object({ locale, email, otp: code }).strict();
 export const otpResendSchema = z.object({ locale, email, turnstile_token: token.optional() }).strict();
 export const forgotSchema = z.object({ locale, email, turnstile_token: token.optional() }).strict();

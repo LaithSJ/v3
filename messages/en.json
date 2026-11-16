@@ -846,6 +846,19 @@
       "leaveBody": "Your account is created but your email isn't verified yet. You can sign in later and we'll send a new code.",
       "leaveStay": "Keep going",
       "leaveClose": "Leave"
+    },
+    "social": {
+      "or": "or continue with email",
+      "orSignUp": "or sign up with email",
+      "google": "Continue with Google",
+      "googleBusy": "Waiting for Google…",
+      "passkey": "Continue with a passkey",
+      "passkeyBusy": "Waiting for your device…",
+      "passkeyHint": "Use Face ID, Touch ID, Windows Hello or a security key.",
+      "checkThenRetry": "Complete the check below, then choose this option again.",
+      "googleFailed": "Google sign-in didn't work. Please try again or use your email.",
+      "passkeyFailed": "Passkey sign-in didn't work. Please try again or use your password.",
+      "passkeyExpired": "That sign-in request expired. Please try again."
     }
   },
   "checkout": {
