@@ -944,16 +944,116 @@
       "tooMany": "Too many attempts. Please wait a moment and try again.",
       "emptied": "Your cart is empty."
     },
-    "pending": {
-      "title": "Order received",
-      "body": "We're confirming your payment. Order #{id}.",
-      "home": "Back to home"
-    },
     "guest": {
       "title": "Sign in to check out",
       "body": "Your cart is saved. Sign in or create an account to pay for it.",
       "signIn": "Sign in",
       "register": "Create account"
+    }
+  },
+  "order": {
+    "metaTitle": "Your order",
+    "crumbOrder": "Order",
+    "states": {
+      "pending": {
+        "kicker": "Waiting for payment",
+        "title": "We're confirming your payment",
+        "lead": "This page updates by itself, so you can leave it open. Don't pay again."
+      },
+      "processing": {
+        "kicker": "Payment received",
+        "title": "We're preparing your order",
+        "lead": "Your payment went through. Your order will be ready here in a moment."
+      },
+      "completed": {
+        "kicker": "Payment successful",
+        "title": "Thank you! Your order is ready.",
+        "leadCodes": "Your codes are below. Show them when you're ready to use them.",
+        "leadDirect": "Your top-up has been processed."
+      },
+      "failed": {
+        "kicker": "Not completed",
+        "title": "This order wasn't completed",
+        "lead": "The payment didn't go through, or the order was canceled. If you were charged, contact us with your order number."
+      },
+      "refunded": {
+        "kicker": "Refunded",
+        "title": "This order was refunded",
+        "lead": "The amount for this order has been refunded."
+      }
+    },
+    "meta": {
+      "number": "Order number",
+      "date": "Date",
+      "paidWith": "Paid with",
+      "status": "Status"
+    },
+    "copyNumber": "Copy order number",
+    "steps": {
+      "placed": "Order placed",
+      "payment": "Payment confirmed",
+      "codes": "Preparing codes",
+      "ready": "Ready to use"
+    },
+    "live": "Updating automatically",
+    "codes": {
+      "title": "Your digital codes",
+      "progress": "{ready} of {total} codes ready",
+      "preparing": "Preparing your codes…",
+      "allReady": "All codes are ready",
+      "safe": "Keep your codes private. eGiftly will never ask you for a code by phone, chat or email.",
+      "hidden": "Your codes are hidden until you choose to show them.",
+      "hiddenMore": "Showing codes marks them as seen on your account.",
+      "show": "Show my codes",
+      "showNew": "Show {n} new codes",
+      "showing": "Showing…",
+      "summary": "{shown} codes shown, {n} more ready.",
+      "error": "We couldn't show your codes. Please try again.",
+      "newToast": "{n} new codes are ready",
+      "code": "Code",
+      "serial": "PIN / serial",
+      "expires": "Expires",
+      "of": "Code {n} of {total}",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyAll": "Copy all codes",
+      "copiedAll": "Copied",
+      "new": "New",
+      "cancelled": "{n} could not be delivered and will be refunded.",
+      "pendingMore": "{n} still being delivered by the supplier."
+    },
+    "direct": {
+      "title": "Delivery",
+      "player": "Player ID",
+      "status": {
+        "pending": "Processing",
+        "success": "Delivered",
+        "failed": "Failed"
+      }
+    },
+    "summary": {
+      "title": "Order summary",
+      "qty": "Qty {n}"
+    },
+    "help": {
+      "title": "Need help with an order?",
+      "body": "Keep your order number handy and we'll sort it out.",
+      "contact": "Contact support",
+      "shop": "Keep shopping",
+      "home": "Back to home"
+    },
+    "guest": {
+      "title": "Sign in to see your order",
+      "body": "Orders are private to the account that placed them.",
+      "signIn": "Sign in",
+      "register": "Create account"
+    },
+    "error": {
+      "title": "We couldn't load your order",
+      "body": "Check your connection and try again.",
+      "retry": "Try again",
+      "missingTitle": "Order not found",
+      "missingBody": "We can't find that order on your account. Make sure you're signed in with the account that placed it."
     }
   }
 }

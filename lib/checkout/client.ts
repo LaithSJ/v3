@@ -8,9 +8,9 @@ import type { ServerCart } from "./schemas";
 export type CheckoutResult<T> = { status: number; ok: boolean; code: number; message: string | null; data: T | null; retryAfter: number | null };
 
 /** Calls /api/checkout/* (same origin; the session cookie is httpOnly and never visible here). Never throws. */
-export async function checkoutCall<T>(method: "GET" | "POST" | "PUT" | "DELETE", path: string, locale: Locale, body?: Record<string, unknown>): Promise<CheckoutResult<T>> {
+export async function checkoutCall<T>(method: "GET" | "POST" | "PUT" | "DELETE", path: string, locale: Locale, body?: Record<string, unknown>, base = "/api/checkout"): Promise<CheckoutResult<T>> {
   try {
-    const url = method === "GET" || method === "DELETE" ? `/api/checkout${path}${path.includes("?") ? "&" : "?"}locale=${locale}` : `/api/checkout${path}`;
+    const url = method === "GET" || method === "DELETE" ? `${base}${path}${path.includes("?") ? "&" : "?"}locale=${locale}` : `${base}${path}`;
     const res = await fetch(url, {
       method,
       headers: method === "POST" || method === "PUT" ? { "Content-Type": "application/json" } : undefined,
