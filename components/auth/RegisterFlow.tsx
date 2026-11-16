@@ -105,6 +105,7 @@ export default function RegisterFlow({ locale, t, email, onEmail, next, go, onDo
           locale={locale}
           t={t}
           onBack={() => setStep("details")}
+          onSignInInstead={() => go("login")}
           onSignedIn={(user) => {
             if (!user) return go("login"); // verified, but the automatic sign-in failed: the sign-in screen takes it from here
             setStep("done");

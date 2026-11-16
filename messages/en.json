@@ -699,7 +699,10 @@
       "resendIn": "Resend in {s}s",
       "resent": "A new code is on its way.",
       "note": "The code expires in 10 minutes. Check your spam folder too.",
-      "wrongEmail": "Wrong email? Start again"
+      "wrongEmail": "Wrong email? Start again",
+      "alreadyVerified": "Already verified this email?",
+      "signInInstead": "Sign in instead",
+      "tryAgainIn": "Try again in {s}s"
     },
     "done": {
       "title": "You're all set",
