@@ -645,5 +645,200 @@
     "descDeep": "Buy {name} digital gift cards instantly. Secure checkout and instant email delivery.",
     "more": "+{n} more",
     "less": "Show less"
+  },
+  "auth": {
+    "login": {
+      "kicker": "Welcome back",
+      "title": "Welcome back",
+      "sub": "Sign in to see your orders, codes and wallet."
+    },
+    "register": {
+      "title": "Create your account",
+      "sub": "Free, and it takes under a minute."
+    },
+    "forgot": {
+      "title": "Reset your password",
+      "sub": "Enter your email and we'll send you a code."
+    },
+    "email": "Email address",
+    "emailPlaceholder": "name@example.com",
+    "emailHint": "Your codes and receipts are sent here.",
+    "password": "Password",
+    "passwordPlaceholder": "Your password",
+    "passwordCreate": "Create a password",
+    "passwordCreatePlaceholder": "At least 8 characters",
+    "passwordNew": "New password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "capsOn": "Caps Lock is on",
+    "forgotLink": "Forgot password?",
+    "signIn": "Sign in",
+    "signingIn": "Signing in…",
+    "createAccount": "Create account",
+    "creating": "Creating account…",
+    "noAccount": "New to eGiftly?",
+    "haveAccount": "Already have an account?",
+    "backToLogin": "Back to sign in",
+    "termsBefore": "I agree to the ",
+    "termsLink": "Terms & Conditions",
+    "termsAnd": " and ",
+    "privacyLink": "Privacy Policy",
+    "termsAfter": ".",
+    "steps": [
+      "Your details",
+      "Verify email",
+      "Done"
+    ],
+    "verify": {
+      "title": "Check your email",
+      "sub": "We sent a 6-digit code to {email}.",
+      "action": "Verify email",
+      "busy": "Verifying…",
+      "digit": "Digit {n} of 6",
+      "resend": "Resend code",
+      "resendIn": "Resend in {s}s",
+      "resent": "A new code is on its way.",
+      "note": "The code expires in 10 minutes. Check your spam folder too.",
+      "wrongEmail": "Wrong email? Start again"
+    },
+    "done": {
+      "title": "You're all set",
+      "sub": "Your email is verified and you're signed in.",
+      "continue": "Continue"
+    },
+    "strength": [
+      "",
+      "Weak",
+      "Fair",
+      "Good",
+      "Strong"
+    ],
+    "rules": {
+      "len": "8+ characters",
+      "case": "Upper and lower case",
+      "num": "A number",
+      "sym": "A symbol"
+    },
+    "reset": {
+      "send": "Send code",
+      "sending": "Sending…",
+      "sentTitle": "Check your email",
+      "sentSub": "If {email} has an account, a 6-digit code is on its way.",
+      "code": "Code from the email",
+      "secret": "Second code",
+      "secretHint": "The same email contains a second code. Enter it too.",
+      "next": "Continue",
+      "newTitle": "Choose a new password",
+      "newSub": "Pick one you don't use anywhere else.",
+      "save": "Save new password",
+      "saving": "Saving…",
+      "doneTitle": "Password updated",
+      "doneSub": "Sign in with your new password.",
+      "note": "Codes expire after 15 minutes."
+    },
+    "errors": {
+      "email": "Enter a valid email address.",
+      "password": "Enter your password.",
+      "terms": "Please accept the terms to continue.",
+      "code": "Enter all 6 digits.",
+      "credentials": "Email or password is incorrect.",
+      "unverified": "Your email isn't verified yet. We can send you a code.",
+      "sendCode": "Send me a code",
+      "turnstile": "Please complete the check below to continue.",
+      "tooMany": "Too many attempts. Please try again in about {m} minutes.",
+      "tooManyNow": "Too many attempts. Please wait a moment and try again.",
+      "generic": "Something went wrong. Please try again.",
+      "unavailable": "We couldn't reach the server. Check your connection and try again.",
+      "invalidCode": "That code isn't right, or it has expired.",
+      "exists": "An account with this email already exists.",
+      "existsLink": "Sign in instead",
+      "blocked": "We couldn't complete your registration. Please try again later or contact support.",
+      "verification": "Verification failed. Please try again.",
+      "afterVerify": "Your email is verified. Please sign in.",
+      "weak": {
+        "min_length": "Use at least 8 characters.",
+        "max_length": "That password is too long (72 characters at most).",
+        "too_simple": "Add upper and lower case letters and a number or symbol, or use a longer passphrase (16+ characters).",
+        "too_common": "That password is too common. Choose one that's harder to guess.",
+        "contains_email": "Your password can't contain your email address."
+      }
+    },
+    "art": {
+      "login": {
+        "kicker": "Welcome back",
+        "title": "Your codes and orders, in one place.",
+        "lead": "Sign in to find past orders and reveal your codes again.",
+        "points": [
+          [
+            "zap",
+            "Instant delivery",
+            "Codes arrive by email in seconds"
+          ],
+          [
+            "key",
+            "Codes saved in your account",
+            "Reveal them again any time"
+          ],
+          [
+            "shield",
+            "Secure checkout",
+            "Encrypted payments with trusted methods"
+          ]
+        ]
+      },
+      "register": {
+        "kicker": "Join eGiftly",
+        "title": "Gift smarter. Play sooner.",
+        "lead": "Create a free account to check out in seconds and keep every code in one place.",
+        "points": [
+          [
+            "zap",
+            "Instant delivery",
+            "Codes arrive by email in seconds"
+          ],
+          [
+            "key",
+            "Codes saved in your account",
+            "Reveal them again any time"
+          ],
+          [
+            "card",
+            "Pay from your wallet",
+            "Top up once, check out in a tap"
+          ]
+        ]
+      },
+      "forgot": {
+        "kicker": "Account help",
+        "title": "Back in your account in a minute.",
+        "lead": "We'll email you a code to set a new password.",
+        "points": [
+          [
+            "mail",
+            "A code by email",
+            "Valid for 15 minutes"
+          ],
+          [
+            "lock",
+            "Only you can use it",
+            "The code works once"
+          ],
+          [
+            "headset",
+            "Still stuck?",
+            "Our support team replies in English and Arabic"
+          ]
+        ]
+      },
+      "foot": "Your connection is encrypted."
+    },
+    "account": {
+      "menu": "Account menu",
+      "hello": "Hello, {name}",
+      "balance": "Wallet balance",
+      "signOut": "Sign out",
+      "signingOut": "Signing out…",
+      "signedOut": "You've been signed out."
+    }
   }
 }

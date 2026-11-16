@@ -60,11 +60,11 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 export default function CardPage({ params }: { params: Params }) {
   return (
-    <main className={`container ${s.page}`}>
+    <div className={`container ${s.page}`}>
       <Suspense fallback={<Skeleton />}>
         <Product params={params} />
       </Suspense>
-    </main>
+    </div>
   );
 }
 

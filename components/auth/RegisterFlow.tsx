@@ -1,0 +1,151 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import Icon from "@/components/ui/Icon";
+import { authPost, deviceSignals, EMAIL_RE, recaptchaToken } from "@/lib/auth/client";
+import { safeNext } from "@/lib/auth/next";
+import { routes } from "@/lib/routes";
+import { Alert, Field, PasswordField, TextInput } from "./Fields";
+import Turnstile from "./Turnstile";
+import VerifyStep from "./VerifyStep";
+import { commonFailure, useTurnstileGate } from "./gate";
+import type { Locale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries";
+import s from "./Auth.module.css";
+
+type T = Dictionary["auth"];
+type Step = "details" | "verify" | "done";
+
+function Steps({ current, labels }: { current: number; labels: string[] }) {
+  return (
+    <ol className={s.steps} aria-label="Progress">
+      {labels.map((label, i) => (
+        <li key={label} className={i + 1 < current ? s.stepDone : i + 1 === current ? s.stepCur : ""} aria-current={i + 1 === current ? "step" : undefined}>
+          <span>{i + 1 < current ? <Icon name="check" /> : i + 1}</span>{label}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export default function RegisterFlow({ locale, t }: { locale: Locale; t: T }) {
+  const router = useRouter();
+  const next = safeNext(useSearchParams().get("next"), locale);
+  const gate = useTurnstileGate();
+  const [step, setStep] = useState<Step>("details");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [terms, setTerms] = useState(false);
+  const [rejected, setRejected] = useState<string | undefined>();
+  const [website, setWebsite] = useState(""); // decoy field
+  const [error, setError] = useState<string | null>(null);
+  const [exists, setExists] = useState(false);
+  const [fieldError, setFieldError] = useState<{ email?: string; password?: string; terms?: string }>({});
+  const [busy, setBusy] = useState(false);
+  const redirect = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (redirect.current) clearTimeout(redirect.current); }, []);
+
+  const submit = async (e?: FormEvent) => {
+    e?.preventDefault();
+    if (busy) return;
+    const mail = email.trim();
+    const problems = {
+      email: !EMAIL_RE.test(mail) ? t.errors.email : undefined,
+      password: !password ? t.errors.password : undefined,
+      terms: !terms ? t.errors.terms : undefined,
+    };
+    setFieldError(problems);
+    if (problems.email || problems.password || problems.terms) return;
+    setError(null);
+    setExists(false);
+    setBusy(true);
+
+    const tk = gate.spend();
+    // both are context for the server's fraud checks; neither may ever stop a registration by failing
+    const [recaptcha, device] = await Promise.all([recaptchaToken("register"), deviceSignals()]);
+    const res = await authPost("/register", locale, {
+      email: mail,
+      password,
+      ...(recaptcha ? { recaptcha_token: recaptcha } : {}),
+      ...(tk ? { turnstile_token: tk } : {}),
+      ...device,
+      website,
+    });
+    setBusy(false);
+
+    if (res.ok) return setStep("verify");
+    if (res.status === 428 && res.data.site_key) {
+      gate.require(res.data.site_key, () => void submit());
+      return setError(t.errors.turnstile);
+    }
+    if (res.code === 20010 && res.data.rules?.length) {
+      const weak = t.errors.weak as Record<string, string>;
+      setRejected(password);
+      return setFieldError({ password: res.data.rules.map((r) => weak[r]).filter(Boolean).join(" ") || t.errors.generic });
+    }
+    if (res.code === 20003) return setExists(true);
+    if ([20001, 20002, 20004].includes(res.code)) return setFieldError({ email: t.errors.email });
+    if (res.code === 20005) return setError(t.errors.blocked);
+    if (res.code === 20000 && res.status === 422) return setError(t.errors.verification);
+    setError(commonFailure(res, t));
+  };
+
+  if (step === "verify") {
+    return (
+      <div>
+        <Steps current={2} labels={t.steps} />
+        <VerifyStep
+          email={email.trim()}
+          password={password}
+          locale={locale}
+          t={t}
+          onBack={() => setStep("details")}
+          onSignedIn={(user) => {
+            if (!user) return router.replace(routes.login(locale, next === `/${locale}` ? undefined : next));
+            setStep("done");
+            redirect.current = setTimeout(() => router.replace(next), 1800);
+          }}
+        />
+      </div>
+    );
+  }
+
+  if (step === "done") {
+    return (
+      <div className={s.welcome}>
+        <Steps current={4} labels={t.steps} />
+        <span className={`${s.ic} ${s.icOk}`}><Icon name="check" /></span>
+        <h1>{t.done.title}</h1>
+        <p className={s.sub}>{t.done.sub}</p>
+        <button type="button" className={`btn btn-primary ${s.submit}`} onClick={() => router.replace(next)}>{t.done.continue}</button>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <Steps current={1} labels={t.steps} />
+      <h1>{t.register.title}</h1>
+      <p className={s.sub}>{t.register.sub}</p>
+      {error ? <Alert>{error}</Alert> : null}
+      <form onSubmit={submit} noValidate>
+        <Field label={t.email} htmlFor="reg-email" hint={t.emailHint} error={exists ? <>{t.errors.exists} <Link className={s.link} href={routes.login(locale, next === `/${locale}` ? undefined : next)}>{t.errors.existsLink}</Link></> : fieldError.email}>
+          <TextInput id="reg-email" name="email" type="email" inputMode="email" autoComplete="email" placeholder={t.emailPlaceholder} value={email} onChange={(e) => setEmail(e.target.value)} invalid={!!fieldError.email || exists} maxLength={254} autoFocus />
+        </Field>
+        <PasswordField id="reg-password" label={t.passwordCreate} value={password} onChange={setPassword} t={t} error={fieldError.password} autoComplete="new-password" placeholder={t.passwordCreatePlaceholder} meter rejected={rejected} />
+        <input className={s.hp} type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" value={website} onChange={(e) => setWebsite(e.target.value)} />
+        <label className={`${s.check} ${fieldError.terms ? s.checkBad : ""}`}>
+          <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} aria-invalid={fieldError.terms ? true : undefined} />
+          <span className={s.box}><Icon name="check" /></span>
+          <span>{t.termsBefore}<Link href={routes.site(locale, "terms")} target="_blank">{t.termsLink}</Link>{t.termsAnd}<Link href={routes.site(locale, "privacy")} target="_blank">{t.privacyLink}</Link>{t.termsAfter}</span>
+        </label>
+        {fieldError.terms ? <small className={s.err}><Icon name="alert" className="i-sm" />{fieldError.terms}</small> : null}
+        {gate.siteKey ? <Turnstile siteKey={gate.siteKey} locale={locale} onToken={gate.setToken} resetSignal={gate.resetSignal} /> : null}
+        <button type="submit" className={`btn btn-primary ${s.submit}`} disabled={busy}>{busy ? t.creating : t.createAccount}</button>
+      </form>
+      <p className={s.alt}>{t.haveAccount} <Link href={routes.login(locale, next === `/${locale}` ? undefined : next)}>{t.signIn}</Link></p>
+    </div>
+  );
+}

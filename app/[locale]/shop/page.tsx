@@ -32,7 +32,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
 export default async function ShopPage({ searchParams }: { searchParams: SearchParams }) {
   const [locale, dict] = await Promise.all([getLocale(), getDictionary()]);
   return (
-    <main className={`container ${s.shop}`}>
+    <div className={`container ${s.shop}`}>
       <nav className={s.crumbs} aria-label="Breadcrumb">
         <Link href={routes.home(locale)}>{dict.meta.homeCrumb}</Link>
         <Icon name="chevron-right" className="i-xs flip" />
@@ -41,7 +41,7 @@ export default async function ShopPage({ searchParams }: { searchParams: SearchP
       <Suspense fallback={<ResultsSkeleton />}>
         <Results searchParams={searchParams} />
       </Suspense>
-    </main>
+    </div>
   );
 }
 

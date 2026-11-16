@@ -1,0 +1,118 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useState, type FormEvent } from "react";
+import { authPost, EMAIL_RE } from "@/lib/auth/client";
+import { safeNext } from "@/lib/auth/next";
+import { routes } from "@/lib/routes";
+import { useAuth } from "@/components/providers/AuthProvider";
+import { Alert, Field, PasswordField, TextInput } from "./Fields";
+import Turnstile from "./Turnstile";
+import VerifyStep from "./VerifyStep";
+import { commonFailure, useTurnstileGate } from "./gate";
+import type { Locale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries";
+import s from "./Auth.module.css";
+
+type T = Dictionary["auth"];
+
+export default function LoginForm({ locale, t }: { locale: Locale; t: T }) {
+  const router = useRouter();
+  const next = safeNext(useSearchParams().get("next"), locale);
+  const { setUser } = useAuth();
+  const gate = useTurnstileGate();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [fieldError, setFieldError] = useState<{ email?: string; password?: string }>({});
+  const [busy, setBusy] = useState(false);
+  const [unverified, setUnverified] = useState(false);
+  const [verifying, setVerifying] = useState(false);
+
+  const submit = async (e?: FormEvent) => {
+    e?.preventDefault();
+    if (busy) return;
+    const mail = email.trim();
+    const problems = { email: !EMAIL_RE.test(mail) ? t.errors.email : undefined, password: !password ? t.errors.password : undefined };
+    setFieldError(problems);
+    if (problems.email || problems.password) return;
+    setError(null);
+    setUnverified(false);
+    setBusy(true);
+    const tk = gate.spend();
+    const res = await authPost("/login", locale, { email: mail, password, ...(tk ? { turnstile_token: tk } : {}) });
+    if (res.ok && res.data.user) {
+      setUser(res.data.user);
+      router.replace(next);
+      return;
+    }
+    setBusy(false);
+    if (res.status === 428 && res.data.site_key) {
+      gate.require(res.data.site_key, () => void submit());
+      setError(t.errors.turnstile);
+    } else if (res.status === 401) setError(t.errors.credentials);
+    else if (res.status === 430) setUnverified(true);
+    else setError(commonFailure(res, t));
+  };
+
+  const sendCode = async () => {
+    setBusy(true);
+    setError(null);
+    const tk = gate.spend();
+    const res = await authPost("/otp/resend", locale, { email: email.trim(), ...(tk ? { turnstile_token: tk } : {}) });
+    setBusy(false);
+    if (res.ok) setVerifying(true);
+    else if (res.status === 428 && res.data.site_key) {
+      gate.require(res.data.site_key, () => void sendCode());
+      setError(t.errors.turnstile);
+    } else setError(commonFailure(res, t));
+  };
+
+  if (verifying) {
+    return (
+      <VerifyStep
+        email={email.trim()}
+        password={password}
+        locale={locale}
+        t={t}
+        startCooldown
+        onBack={() => setVerifying(false)}
+        onSignedIn={(user) => (user ? router.replace(next) : (setVerifying(false), setUnverified(false), setError(t.errors.afterVerify)))}
+      />
+    );
+  }
+
+  return (
+    <div>
+      <h1>{t.login.title}</h1>
+      <p className={s.sub}>{t.login.sub}</p>
+      {error ? <Alert>{error}</Alert> : null}
+      {unverified ? (
+        <Alert kind="info">
+          {t.errors.unverified}{" "}
+          <button type="button" className={s.link} onClick={() => void sendCode()} disabled={busy}>{t.errors.sendCode}</button>
+        </Alert>
+      ) : null}
+      <form onSubmit={submit} noValidate>
+        <Field label={t.email} htmlFor="login-email" error={fieldError.email}>
+          <TextInput id="login-email" name="email" type="email" inputMode="email" autoComplete="username" placeholder={t.emailPlaceholder} value={email} onChange={(e) => setEmail(e.target.value)} invalid={!!fieldError.email} maxLength={254} autoFocus />
+        </Field>
+        <PasswordField
+          id="login-password"
+          label={t.password}
+          value={password}
+          onChange={setPassword}
+          t={t}
+          error={fieldError.password}
+          autoComplete="current-password"
+          placeholder={t.passwordPlaceholder}
+          aside={<Link href={routes.forgotPassword(locale)} className={`${s.link} ${s.linkSm}`}>{t.forgotLink}</Link>}
+        />
+        {gate.siteKey ? <Turnstile siteKey={gate.siteKey} locale={locale} onToken={gate.setToken} resetSignal={gate.resetSignal} /> : null}
+        <button type="submit" className={`btn btn-primary ${s.submit}`} disabled={busy}>{busy ? t.signingIn : t.signIn}</button>
+      </form>
+      <p className={s.alt}>{t.noAccount} <Link href={routes.register(locale, next === `/${locale}` ? undefined : next)}>{t.createAccount}</Link></p>
+    </div>
+  );
+}

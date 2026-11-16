@@ -53,11 +53,11 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 export default function ShopTreePage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   return (
-    <main className={`container ${s.shop}`}>
+    <div className={`container ${s.shop}`}>
       <Suspense fallback={<div className={s.skeleton}><div className={s.skHead} /></div>}>
         <Tree params={params} searchParams={searchParams} />
       </Suspense>
-    </main>
+    </div>
   );
 }
 

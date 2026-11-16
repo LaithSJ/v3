@@ -38,7 +38,8 @@ type Props = {
   t: Labels;
   logo: ReactNode;
   search: ReactNode;
-  accountHref: string;
+  /** The account entry (sign-in link or signed-in menu), built on the server with its labels. */
+  accountSlot: ReactNode;
   categories: { slug: string; name: string }[];
   panels: Record<MegaKey, ReactNode>;
 };
@@ -74,7 +75,7 @@ function Dropdown({ label, children, ariaLabel }: { label: ReactNode; children: 
   );
 }
 
-export default function HeaderShell({ t, logo, search, accountHref, categories, panels }: Props) {
+export default function HeaderShell({ t, logo, search, accountSlot, categories, panels }: Props) {
   const { locale, currency, currencies, setCurrency, cartCount, cartTotal, price, openDrawer, toast } = useSite();
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
@@ -180,10 +181,7 @@ export default function HeaderShell({ t, logo, search, accountHref, categories, 
               </Dropdown>
             ) : null}
             <span className={s.vsep} />
-            <Link href={accountHref} className={s.account} aria-label={t.account}>
-              <Icon name="user" className="i-lg" />
-              <span><small>{t.hello}</small><b>{t.account}</b></span>
-            </Link>
+            {accountSlot}
             <button type="button" className={`${s.iconBtn} ${s.wishBtn}`} aria-label={t.wishlist} onClick={() => toast({ title: t.wishlistSignIn })}>
               <Icon name="heart" className="i-lg" />
             </button>

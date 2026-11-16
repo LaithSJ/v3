@@ -7,6 +7,8 @@ import { usePathname } from "next/navigation";
 import Icon from "@/components/ui/Icon";
 import GiftCard from "@/components/ui/GiftCard";
 import { useSite } from "@/components/providers/SiteProvider";
+import { useAuth } from "@/components/providers/AuthProvider";
+import { safeNext } from "@/lib/auth/next";
 import { cardStyle } from "@/lib/card-art/style";
 import { categoryIcon } from "@/lib/category-icon";
 import { routes } from "@/lib/routes";
@@ -21,6 +23,7 @@ export type OverlayLabels = {
   cart: Dictionary["cart"];
   tabbar: Dictionary["tabbar"];
   language: Dictionary["language"];
+  account: Dictionary["auth"]["account"];
   header: Pick<Dictionary["header"], "topup" | "bestSellers">;
   regions: Dictionary["regions"];
 };
@@ -28,8 +31,11 @@ export type OverlayLabels = {
 type Category = { slug: string; name: string; brands: { slug: string; name: string }[] };
 
 function MenuDrawer({ t, categories }: { t: OverlayLabels; categories: Category[] }) {
-  const { locale, drawer, closeDrawer, currencies, currency, setCurrency } = useSite();
+  const { locale, drawer, closeDrawer, currencies, currency, setCurrency, toast } = useSite();
+  const { user, logout } = useAuth();
   const pathname = usePathname();
+  const back = safeNext(pathname, locale);
+  const authBack = back === `/${locale}` ? undefined : back;
   const [openCat, setOpenCat] = useState<string | null>(null);
   const open = drawer === "menu";
   return (
@@ -42,12 +48,34 @@ function MenuDrawer({ t, categories }: { t: OverlayLabels; categories: Category[
       </div>
       <div className={s.body}>
         <div className={s.user}>
-          <b>{t.drawer.welcome}</b>
-          <span>{t.drawer.prompt}</span>
-          <div className={s.row}>
-            <Link className="btn btn-dark btn-sm" href={routes.orders(locale)} onClick={closeDrawer}>{t.drawer.signIn}</Link>
-            <Link className="btn btn-ghost btn-sm" href={routes.orders(locale)} onClick={closeDrawer}>{t.drawer.register}</Link>
-          </div>
+          {user ? (
+            <>
+              <b>{fmt(t.account.hello, { name: user.name.split(/\s+/)[0] || user.email })}</b>
+              <span dir="ltr">{user.email}</span>
+              <div className={s.row}>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  onClick={async () => {
+                    await logout();
+                    closeDrawer();
+                    toast({ title: t.account.signedOut });
+                  }}
+                >
+                  {t.account.signOut}
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <b>{t.drawer.welcome}</b>
+              <span>{t.drawer.prompt}</span>
+              <div className={s.row}>
+                <Link className="btn btn-dark btn-sm" href={routes.login(locale, authBack)} onClick={closeDrawer}>{t.drawer.signIn}</Link>
+                <Link className="btn btn-ghost btn-sm" href={routes.register(locale, authBack)} onClick={closeDrawer}>{t.drawer.register}</Link>
+              </div>
+            </>
+          )}
         </div>
         <div className={s.sec}>
           <div className={s.secT}>{t.drawer.shopByCategory}</div>

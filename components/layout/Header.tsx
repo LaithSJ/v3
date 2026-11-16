@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import HeaderShell from "./HeaderShell";
 import Search from "./Search";
+import AccountButton from "./AccountButton";
 import GiftCard from "@/components/ui/GiftCard";
 import Icon from "@/components/ui/Icon";
 import Price from "@/components/ui/Price";
@@ -164,7 +165,20 @@ export default function Header({ locale, dict, nav }: { locale: Locale; dict: Di
           }}
         />
       }
-      accountHref={routes.orders(locale)}
+      accountSlot={
+        <AccountButton
+          locale={locale}
+          t={{
+            hello: dict.header.hello,
+            account: dict.header.account,
+            menu: dict.auth.account.menu,
+            greeting: dict.auth.account.hello,
+            balance: dict.auth.account.balance,
+            signOut: dict.auth.account.signOut,
+            signedOut: dict.auth.account.signedOut,
+          }}
+        />
+      }
       categories={nav.categories.map((c) => ({ slug: c.slug, name: c.name }))}
       panels={panels}
     />

@@ -5,6 +5,7 @@ import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { getNavigation } from "@/lib/api/catalog";
 import { SITE_URL, SITE_NAME } from "@/lib/seo";
 import { SiteProvider } from "@/components/providers/SiteProvider";
+import { AuthProvider } from "@/components/providers/AuthProvider";
 import SiteChrome from "@/components/layout/SiteChrome";
 import "../globals.css";
 
@@ -51,9 +52,11 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
       <body>
         <a className="skip-link" href="#main">{dict.a11y.skip}</a>
         <SiteProvider locale={locale} currencies={nav.currencies}>
-          <SiteChrome locale={locale} dict={dict} nav={nav}>
-            {children}
-          </SiteChrome>
+          <AuthProvider locale={locale}>
+            <SiteChrome locale={locale} dict={dict} nav={nav}>
+              {children}
+            </SiteChrome>
+          </AuthProvider>
         </SiteProvider>
       </body>
     </html>
