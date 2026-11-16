@@ -4,7 +4,7 @@ This file is the single source of truth for the rebuild. **Read it fully before 
 you finish a task, update "Status" and "Task list" below (and the API repo's `CLAUDE.md` if the API
 side changed) in the same commit.** Keep entries short and factual; put dates in `YYYY-MM-DD` form.
 
-Last updated: 2026-11-16 (auth modal and cart sync + checkout merged into `feature/auth`).
+Last updated: 2026-11-16 (auth modal and cart sync + checkout merged into `feature/auth`; `feature/auth` merged back into `feature/auth-modal`).
 
 ---
 
@@ -136,6 +136,7 @@ Done (verified with build, screenshots in en/ar at 1440/768/390, and tests):
 - Catalogue tree pages (232 sitemap URLs checked) and product page `/card/{slug}` (gallery, region/amount pickers, live stock, quantity, add to cart/buy now, tabs, related, SEO + JSON-LD).
 - Merged revamp (`feature/auth`, tip code commit `b69a395`): checkout signs guests in through the auth modal (`useAuthModal().open("login", {next})`, plus a prompt with `useAuthLink` links; `/login` stays as the deep-link fallback; an expired session calls `useAuth().refresh()`, which re-shows the prompt). The modal's `<dialog>` must stay exempt from the chrome-hiding rule in `globals.css`. Smoke test on the merged build (en/ar, 1440/390): header opens the modal, guest cart survives sign-in and merges, checkout shows 6 methods with reasons, nothing paid.
 - Cart sync + checkout (section 6b). API: 11 cart tests + 11 pay tests; verified in a browser with a temporary local user (guest redirect, merge with tampered prices, all six methods with reasons, KYC refusal, hostile BFF input, stubbed success redirect), screenshots en/ar at 1440/1280/768/390.
+- `feature/auth-modal` (worktree `../website-auth-modal`) has `feature/auth` merged in (2026-11-16, merge commit on top of tip `98829f3`; no conflicts), so it carries checkout, cart sync and the modal-at-checkout changes. Re-verified on a production build (`next start`, port 3419): guest cart -> cart drawer/`/checkout` opens the modal -> real sign-in with a temporary local user -> modal closes, stays on `/checkout`, the guest cart line is in the server cart (`/api/checkout/cart`). User and cart rows deleted afterwards; nothing paid. Known nit from the checkout branch: `/checkout` renders a `<main>` inside the layout's `<main id="main">` (nested landmarks).
 - Auth: sign in / register / forgot password as a modal from every entry point, plus the standalone `/login`, `/register`, `/forgot-password` pages and BFF routes (section 6). Branch `feature/auth-modal` (from `feature/checkout`; worked in a separate git worktree `../website-auth-modal` because another session had uncommitted checkout work in the main tree). API: 19 auth tests + 17 catalogue tests pass.
 - Card image generator `npm run card`.
 - Sitemap (1.7k URLs) and robots identical to the old site's rules.
