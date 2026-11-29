@@ -79,13 +79,18 @@ async function route(request: NextRequest) {
     if (check.kind === "missing" || (check.kind === "api" && (await isGone(check.path, current)))) return notFoundResponse(current, request.nextUrl.port || process.env.PORT || "3000");
   }
 
-  // The account area (/en/account/...) is for signed-in customers: with no session cookie, go to the home page instead of showing a page that can only ask to sign in.
+  // The account area (/en/account/...) is for signed-in customers: with no session cookie, go to the sign-in page and come back here afterwards
+  // (`next` is checked by safeNext on the way back). Never cached, never indexed.
   // (A cookie that exists but is no longer valid is still caught by each page, which asks to sign in again.)
   if ((pathname === `/${current}/account` || pathname.startsWith(`/${current}/account/`)) && !request.cookies.get(SESSION_COOKIE)?.value) {
     const url = request.nextUrl.clone();
-    url.pathname = `/${current}`;
-    url.search = "";
-    return NextResponse.redirect(url);
+    const back = safeNext(`${pathname}${request.nextUrl.search}`, current);
+    url.pathname = `/${current}/login`;
+    url.search = back === `/${current}` ? "" : `?next=${encodeURIComponent(back)}`;
+    const redirect = NextResponse.redirect(url);
+    redirect.headers.set("Cache-Control", "private, no-store");
+    redirect.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return redirect;
   }
 
   // Password reset is a dialog, not a page: the address that emails and bookmarks use opens it over the home page.

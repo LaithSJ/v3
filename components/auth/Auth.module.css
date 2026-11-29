@@ -202,3 +202,29 @@ html[dir="rtl"] .flipX { transform: none; }
   .steps { font-size: 11.5px; gap: 6px; }
   .steps li:not(:last-child)::after { width: 12px; }
 }
+
+/* two-step verification */
+.tfQr { display: grid; place-items: center; margin: 16px 0 6px; }
+.tfQr img { width: 200px; height: 200px; background: #fff; border: 1px solid var(--line); border-radius: var(--r-sm); padding: 8px; }
+.tfKey { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; padding: 10px 12px; border: 1px dashed var(--line); border-radius: var(--r-sm); background: var(--soft); }
+.tfKey code { direction: ltr; unicode-bidi: isolate; font-size: 14px; letter-spacing: .06em; overflow-wrap: anywhere; flex: 1; min-width: 0; }
+.tfStep { margin: 18px 0 0; font-size: 14px; font-weight: 650; color: var(--ink); }
+.tfCodes { list-style: none; margin: 16px 0 0; padding: 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--soft); direction: ltr; }
+.tfCodes li { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; letter-spacing: .04em; }
+.tfActions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.tfCheck { display: flex; align-items: flex-start; gap: 10px; margin-top: 18px; font-size: 14px; cursor: pointer; }
+.tfCheck input { margin-top: 3px; width: 18px; height: 18px; }
+.tfRecovery { margin-top: 22px; }
+.tfRecovery input { width: 100%; height: 52px; border: 1.5px solid var(--line); border-radius: var(--r-sm); padding: 0 14px; font-size: 18px; letter-spacing: .08em; direction: ltr; text-align: center; outline: none; }
+.tfRecovery input:focus { border-color: var(--ink); box-shadow: 0 0 0 3px rgba(11,21,48,.06); }
+.tfLinks { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; margin-top: 18px; font-size: 13.5px; }
+
+/* Sign-in / create-account page: the store's own header and footer, one centred card in between. */
+/* The footer keeps a gap above it on every page; here the grey background runs right down to it instead of leaving a white band. */
+.focus { min-height: calc(100dvh - 160px); display: grid; place-items: start center; padding: 56px 16px 72px; margin-bottom: calc(-1 * var(--section)); background: var(--soft); }
+.focusCard { width: 100%; max-width: 460px; background: #fff; border: 1px solid var(--line); border-radius: var(--r-lg); padding: 36px 32px 32px; box-shadow: 0 1px 2px rgba(16,24,40,.04), 0 16px 40px -20px rgba(16,24,40,.14); }
+.focusCard .box { max-width: none; }
+@media (max-width: 640px) {
+  .focus { padding: 20px 14px 40px; }
+  .focusCard { padding: 26px 18px 24px; border-radius: var(--r); box-shadow: none; }
+}

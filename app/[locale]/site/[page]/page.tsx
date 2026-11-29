@@ -35,6 +35,9 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   };
 }
 
+/** Blocking on purpose: an unknown page or one with no text must answer a real 404 before the first byte (see the product page). The text itself is cached. */
+export const instant = false;
+
 export default async function SitePage({ params }: { params: Params }) {
   const { page } = await params;
   const def = sitePage(page);

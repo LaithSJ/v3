@@ -9,6 +9,7 @@ import { checkoutCall } from "@/lib/checkout/client";
 import { formatPrice, USD } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { useCodeReveal } from "@/lib/order/useCodeReveal";
+import StepUpPrompt from "@/components/order/StepUpPrompt";
 import type { AccountOrder, DisplayStatus } from "@/lib/account/orders";
 import type { OrderInfo } from "@/lib/order/schemas";
 import type { TopupOrder } from "@/lib/topup/schemas";
@@ -213,7 +214,7 @@ export function detailLine(o: AccountOrder, t: T): string {
 function Codes({ orderId, title, locale, t, status }: { orderId: number; title: string; locale: Locale; t: T; status: DisplayStatus }) {
   const c = t.detail.codes;
   const ready = status === "ready";
-  const { codes, counts, ready: count, revealing, error, shown, copied, toggle, toggleAll, copy } = useCodeReveal({ orderId, locale, enabled: ready, errorText: c.error });
+  const { codes, counts, ready: count, revealing, error, shown, copied, toggle, toggleAll, copy, proof } = useCodeReveal({ orderId, locale, enabled: ready, errorText: c.error });
   if (!ready) return null;
   if (!counts.loaded) return <div className={s.block}><h3>{c.title}</h3><p className={s.dNote}>{c.preparing}</p></div>;
   if (count === 0) return <div className={s.block}><h3>{c.title}</h3><p className={s.dNote}>{c.waiting}</p></div>;
@@ -229,6 +230,7 @@ function Codes({ orderId, title, locale, t, status }: { orderId: number; title: 
         ) : null}
       </div>
       {error ? <p className={s.noteBad} role="alert">{error}</p> : null}
+      <StepUpPrompt proof={proof} t={c.stepUp} />
       <ul className={s.codes}>
         {Array.from({ length: count }, (_, i) => {
           const x = codes[i];
@@ -245,7 +247,7 @@ function Codes({ orderId, title, locale, t, status }: { orderId: number; title: 
                 <button type="button" className="btn btn-ghost btn-sm" onClick={() => void toggle(i)} disabled={revealing} aria-pressed={visible}>
                   <Icon name={visible ? "eye-off" : "eye"} className="i-sm" />{visible ? c.hide : c.reveal}
                 </button>
-                <button type="button" className="btn btn-dark btn-sm" onClick={() => void copy(i, "code")} disabled={revealing}>
+                <button type="button" className="btn btn-dark btn-sm" onClick={() => void copy(i, "code")} disabled={revealing || !visible}>
                   <Icon name={copied === i ? "check" : "copy"} className="i-sm" />{copied === i ? c.copied : c.copy}
                 </button>
               </div>

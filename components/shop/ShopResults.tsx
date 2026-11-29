@@ -232,6 +232,18 @@ function Filters({ data, params, t, regions, regionLinks, brandLinks, navigate, 
   const shownBrands = allBrands || brandQ ? brands : brands.slice(0, BRANDS_SHOWN);
   const types = f.types;
 
+  /** Toggle a brand; when one is ADDED, picked categories that none of the picked brands belong to are unticked. */
+  const brandChange = (slug: string): ShopParams => {
+    const brand = toggleList(params.brand, slug);
+    const changes: ShopParams = { brand, sub_brand: "", brand_country: "" };
+    if (!a.brand.includes(slug) && a.category.length) {
+      const brandCat = (b: string) => f.brands.find((x) => x.slug === b)?.categorySlug;
+      const cats = brand.split(",").filter(Boolean).map(brandCat);
+      if (cats.every(Boolean)) changes.category = a.category.filter((c) => cats.includes(c)).join(",");
+    }
+    return changes;
+  };
+
   /** Toggle a category; picked brands that don't belong to the new category set are dropped. */
   const categoryChange = (slug: string): ShopParams => {
     const category = toggleList(params.category, slug);
@@ -269,7 +281,7 @@ function Filters({ data, params, t, regions, regionLinks, brandLinks, navigate, 
                 label={<><BrandMark slug={b.slug} name={b.name} category={b.categorySlug} image={b.image} box={30} swatchClass={s.swatch} />{b.name}</>}
                 count={n(b.count)}
                 dim={!b.count && !a.brand.includes(b.slug)}
-                onChange={() => (brandLinks?.[b.slug] ? navigate(brandLinks[b.slug]) : onChange({ brand: toggleList(params.brand, b.slug), sub_brand: "", brand_country: "" }))}
+                onChange={() => (brandLinks?.[b.slug] ? navigate(brandLinks[b.slug]) : onChange(brandChange(b.slug)))}
               />
             ))}
           </div>

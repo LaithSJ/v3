@@ -1,5 +1,5 @@
 /* Header, mega menu, search and dropdowns — ported from the prototype (section B). */
-.hdr { position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,.92); backdrop-filter: saturate(180%) blur(14px); -webkit-backdrop-filter: saturate(180%) blur(14px); border-bottom: 1px solid var(--line-2); transition: box-shadow .25s; }
+.hdr { position: sticky; top: 0; z-index: 50; background: #fff; /* opaque: page content must never show through while scrolling */ border-bottom: 1px solid var(--line-2); transition: box-shadow .25s; }
 .scrolled { box-shadow: 0 6px 24px -14px rgba(11,21,48,.25); }
 .main {
   display: grid; align-items: center; gap: 20px; height: 76px;
@@ -136,6 +136,13 @@ a.acctRow:hover { background: var(--soft); }
 @media (min-width: 1100px) and (max-width: 1279px) {
   .link { padding-inline: 8px; font-size: 13.5px; }
   .link::after { inset-inline: 8px; }
+}
+/* Between 1100 and 1199px the nine items still do not fit at that size (the last one was cut off): tighten further. */
+@media (min-width: 1100px) and (max-width: 1199px) {
+  .links { gap: 0; }
+  .link { padding-inline: 6px; font-size: 13px; gap: 3px; }
+  .link::after { inset-inline: 6px; }
+  .link .chev { width: 11px; height: 11px; }
 }
 
 /* Mega menu */

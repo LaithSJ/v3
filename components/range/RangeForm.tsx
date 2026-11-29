@@ -235,7 +235,7 @@ export default function RangeForm({ product, pay, locale, t }: { product: RangeP
   const valueLabel = valid ? `${product.currency} ${nf.format(value!)}` : "";
 
   return (
-    <form onSubmit={onReview} noValidate>
+    <form onSubmit={onReview} noValidate data-clarity-mask="True">
       <div className={s.layout}>
         <div className={s.steps}>
           {/* 1. amount */}

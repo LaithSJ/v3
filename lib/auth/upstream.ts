@@ -46,6 +46,8 @@ type CallOptions = {
   token?: string;
   visitor?: Visitor;
   timeoutMs?: number;
+  /** Extra request headers (an `Idempotency-Key`). */
+  headers?: Record<string, string>;
 };
 
 /** `/v3/auth/*`. */
@@ -64,6 +66,7 @@ export async function apiCall(path: string, opts: CallOptions): Promise<Upstream
   if (opts.body !== undefined && !opts.form) headers["Content-Type"] = "application/json";
   // Always present: the visitor's JWT when signed in, empty when not.
   headers.Authorization = opts.token ? `Bearer ${opts.token}` : "";
+  if (opts.headers) Object.assign(headers, opts.headers);
   if (opts.visitor?.country !== undefined) headers["X-Website-Client-Country"] = opts.visitor.country || "ZZ";
   if (opts.visitor?.ip) headers["X-Website-Client-Ip"] = opts.visitor.ip;
   if (opts.visitor?.ua) headers["X-Website-Client-Ua"] = opts.visitor.ua;
@@ -92,5 +95,25 @@ export async function apiCall(path: string, opts: CallOptions): Promise<Upstream
     };
   } catch {
     return { status: 502, ok: false, message: null, code: 0, data: {}, retryAfter: null };
+  }
+}
+
+/**
+ * A binary answer (a ticket attachment) from a signed-in /v3 GET. Returns the bytes only for a 200 whose content type is the one the
+ * caller expects; anything else is a plain status. The service key and the token stay on this server.
+ */
+export async function apiDownload(path: string, opts: { locale: Locale; token: string; visitor?: Visitor; accept: string; maxBytes: number }): Promise<{ status: number; bytes?: ArrayBuffer }> {
+  const { base, key } = config();
+  const headers: Record<string, string> = { Accept: "*/*", "Accept-Language": opts.locale, "X-Website-Service-Key": key, Authorization: `Bearer ${opts.token}` };
+  if (opts.visitor?.ip) headers["X-Website-Client-Ip"] = opts.visitor.ip;
+  if (opts.visitor?.ua) headers["X-Website-Client-Ua"] = opts.visitor.ua;
+  try {
+    const res = await fetch(`${base}${path}`, { method: "GET", headers, signal: AbortSignal.timeout(30_000), cache: "no-store", redirect: "error" });
+    if (res.status !== 200) return { status: res.status };
+    if ((res.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase() !== opts.accept) return { status: 502 };
+    const bytes = await res.arrayBuffer();
+    return bytes.byteLength > 0 && bytes.byteLength <= opts.maxBytes ? { status: 200, bytes } : { status: 502 };
+  } catch {
+    return { status: 502 };
   }
 }

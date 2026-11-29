@@ -21,6 +21,8 @@ const artSchema = z
     categorySlug: z.string(),
     faceValue: z.object({ amount: z.number().finite(), unit: z.string() }).nullable(),
     seed: z.string(),
+    /** The denomination's own picture, when it has one (https only; anything else is dropped and the "no image" card is drawn). */
+    image: z.string().url().max(500).refine((u) => u.startsWith("https://"), "https only").nullable().optional().catch(null),
     region: z.string().nullable().optional(),
     /** The brand's how-to-redeem text, cleaned on the server (allowlisted tags only) before it reaches the browser. */
     redeem: z.string().nullable().optional().transform((v) => (v ? sanitizeHtml(v) || null : null)),
@@ -28,6 +30,18 @@ const artSchema = z
   .nullable()
   .optional();
 export type CardArt = NonNullable<z.infer<typeof artSchema>>;
+
+/** What the `purchase` analytics event needs: numbers in USD from the order's own rows. No customer data, no code. */
+const analyticsSchema = z
+  .object({
+    currency: z.literal("USD"),
+    kind: z.enum(["card", "range", "direct"]),
+    value: z.number().finite(),
+    items: z.array(z.object({ id: z.number().int(), name: z.string(), brand: z.string(), category: z.string(), price: z.number().finite(), quantity: z.number().int().min(1) })).max(100),
+  })
+  .nullable()
+  .optional()
+  .catch(null);
 
 export const orderInfoSchema = z.object({
   order: z.object({
@@ -61,6 +75,7 @@ export const orderInfoSchema = z.object({
   ),
   requestedQuantity: z.number().int(),
   timeline: z.object({ placed: z.string().nullable(), paid: z.string().nullable(), codes: z.string().nullable(), ready: z.string().nullable() }),
+  analytics: analyticsSchema,
 });
 export type OrderInfo = z.infer<typeof orderInfoSchema>;
 
@@ -71,7 +86,19 @@ const counts = {
   orderCancelledCodesQuantity: z.number().int().optional(),
   newCodesReadyCount: z.number().int().optional(),
 };
-export const codesInfoSchema = z.object({ ...counts, fetchOrderCodes: z.boolean(), revealToken: z.string() });
+/** Whether the customer must prove it is them (authenticator code or passkey) before codes are shown, and with what. */
+export const stepUpSchema = z.object({ required: z.boolean(), fresh: z.boolean(), methods: z.array(z.enum(["totp", "passkey"])).max(2) });
+export const stepUpFreshSchema = z.object({ fresh: z.boolean() });
+export const stepUpOptionsSchema = z.object({ options: z.record(z.string(), z.unknown()), challengeId: z.string().min(1).max(200) });
+export const stepUpTotpBody = z
+  .object({ locale, code: z.string().regex(/^\d{6}$/).optional(), recoveryCode: z.string().trim().min(8).max(20).regex(/^[A-Za-z0-9 -]+$/).optional() })
+  .strict()
+  .refine((b) => (b.code === undefined) !== (b.recoveryCode === undefined));
+export const stepUpPasskeyBody = z.object({ locale, challengeId: z.string().min(1).max(200), credential: z.record(z.string(), z.unknown()) }).strict();
+/** A code that could not be delivered: what it was, what came back to the wallet, and whether the refund is already stamped. */
+export const cancelledCodeSchema = z.object({ name: z.string().max(200), amount: z.number().finite().min(0), refunded: z.boolean(), art: artSchema });
+export type CancelledCode = z.infer<typeof cancelledCodeSchema>;
+export const codesInfoSchema = z.object({ ...counts, fetchOrderCodes: z.boolean(), revealToken: z.string(), stepUp: stepUpSchema.optional(), cancelledCodes: z.array(cancelledCodeSchema).max(50).optional().catch([]) });
 export type CodesInfo = z.infer<typeof codesInfoSchema>;
 
 export const revealedSchema = z.object({

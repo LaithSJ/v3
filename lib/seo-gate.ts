@@ -14,7 +14,7 @@ import { SITE_PAGES } from "@/lib/site-pages";
 /** First path segments (after /en or /ar) that have a page. Anything else is a 404. */
 const TOP = new Set(["shop", "card", "direct", "range", "site", "contact-us", "login", "register", "checkout", "order", "account", "favorites", "forgot-password"]);
 /** Pages under /account (the proxy sends signed-out visitors to the home page before this matters). */
-const ACCOUNT = new Set(["", "orders", "top-ups", "security", "wallet", "wallet/fund", "wallet/history", "direct-topup-orders"]);
+const ACCOUNT = new Set(["", "orders", "top-ups", "security", "wallet", "wallet/fund", "wallet/history", "direct-topup-orders", "support", "support/new"]);
 const SITE_SLUGS = new Set<string>([...SITE_PAGES.map((p) => p.slug), "bulk", "documentation"]);
 
 export type Check = { kind: "none" } | { kind: "missing" } | { kind: "api"; path: string };
@@ -43,6 +43,8 @@ export function classify(rest: string): Check {
     case "order":
       return tail.length === 1 && tail[0] === "pending" ? { kind: "none" } : { kind: "missing" };
     case "account":
+      // /account/support/{TCK-…}: one ticket (a reference that is not the customer's own is a 404 from the page itself)
+      if (tail.length === 2 && tail[0] === "support" && /^TCK-[0-9A-Z]{10,30}$/.test(tail[1])) return { kind: "none" };
       return ACCOUNT.has(tail.join("/")) ? { kind: "none" } : { kind: "missing" };
     case "checkout": // the page, and the "checking your items" step before it
       return tail.length === 0 || (tail.length === 1 && tail[0] === "review") ? { kind: "none" } : { kind: "missing" };

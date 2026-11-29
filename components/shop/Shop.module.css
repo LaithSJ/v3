@@ -105,7 +105,7 @@ html[dir="rtl"] .closed .groupChev { transform: rotate(90deg); }
 .sortChev { position: absolute; inset-inline-end: 11px; pointer-events: none; color: var(--muted); }
 
 /* ---------- grid & paging ---------- */
-.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .paging { margin-top: 36px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .paging > p { font-size: 13.5px; color: var(--muted); }
 .bar { width: 220px; height: 3px; border-radius: 3px; background: var(--line-2); overflow: hidden; }
@@ -170,12 +170,12 @@ html[dir="rtl"] .prevIc { transform: none; }
   .iconBtn { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--soft); }
   .scrim { position: fixed; inset: 0; z-index: 69; background: rgba(11,21,48,.45); }
   .filtersBtn { display: inline-flex; }
-  .grid { grid-template-columns: repeat(3, 1fr); }
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .spot { grid-template-columns: 120px 1fr; }
   .spotArt { width: 120px; }
   .spotAct { grid-column: 1 / -1; justify-content: flex-start; }
 }
-@media (max-width: 860px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 860px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 767px) {
   .skBrowse { flex-wrap: nowrap; overflow: hidden; }
   .skChip, .skLabel { flex: none; }

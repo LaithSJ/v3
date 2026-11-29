@@ -1,10 +1,10 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { useAuth } from "@/components/providers/AuthProvider";
 import { safeNext } from "@/lib/auth/next";
 import { routes } from "@/lib/routes";
-import AuthArt from "./AuthArt";
 import AuthFlow from "./AuthFlow";
 import { useAuthUi, type AuthView } from "./context";
 import s from "./Auth.module.css";
@@ -21,6 +21,12 @@ export default function AuthPage({ initialView }: { initialView: AuthView }) {
   const link = next === `/${locale}` ? undefined : next;
   const [view, setView] = useState<AuthView>(initialView);
 
+  // Already signed in (opened from an old link, or the back button): there is nothing to do here, so carry on to where they were going.
+  const { user } = useAuth();
+  useEffect(() => {
+    if (user) router.replace(next);
+  }, [user, next, router]);
+
   const go = useCallback(
     (v: AuthView) => {
       setView(v);
@@ -31,13 +37,12 @@ export default function AuthPage({ initialView }: { initialView: AuthView }) {
   );
 
   return (
-    <div className={s.page}>
-      <AuthArt view={view} t={t} />
-      <section className={s.main}>
+    <div className={s.focus} data-clarity-mask="True">
+      <div className={s.focusCard}>
         <div className={s.box}>
           <AuthFlow view={view} go={go} next={link} onDone={() => router.replace(next)} />
         </div>
-      </section>
+      </div>
     </div>
   );
 }

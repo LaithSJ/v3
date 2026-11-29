@@ -24,6 +24,7 @@ export default function AccountNav({ locale, t }: { locale: Locale; t: Dictionar
     { key: "topups", icon: "zap", label: t.topups, href: routes.topups(locale), match: "/account/top-ups" },
     { key: "favorites", icon: "heart", label: t.favorites, href: routes.favorites(locale), match: "/favorites" },
     "sep",
+    { key: "support", icon: "headset", label: t.support, href: routes.support(locale), match: "/account/support" },
     { key: "security", icon: "shield", label: t.security, href: routes.security(locale), match: "/account/security" },
     { key: "profile", icon: "user", label: t.profile },
   ];

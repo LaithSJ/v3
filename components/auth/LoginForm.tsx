@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { authPost, EMAIL_RE } from "@/lib/auth/client";
+import { authPost, EMAIL_RE, type TwoFactorStep } from "@/lib/auth/client";
 import { useAuth } from "@/components/providers/AuthProvider";
+import { login } from "@/lib/analytics/gtag";
 import { Alert, Field, PasswordField, TextInput, ViewLink } from "./Fields";
 import SocialButtons, { useSocialSignIn } from "./Social";
 import Turnstile from "./Turnstile";
+import TwoFactorFlow from "./TwoFactor";
 import VerifyStep from "./VerifyStep";
 import { commonFailure, useTurnstileGate } from "./gate";
 import type { AuthView } from "./context";
@@ -25,7 +27,8 @@ export default function LoginForm({ locale, t, email, onEmail, next, go, onDone,
   const [busy, setBusy] = useState(false);
   const [unverified, setUnverified] = useState(false);
   const [verifying, setVerifying] = useState(false);
-  const social = useSocialSignIn({ locale, t, gate, onError: setError, onDone });
+  const [twoFactor, setTwoFactor] = useState<TwoFactorStep | null>(null);
+  const social = useSocialSignIn({ locale, t, gate, onError: setError, onDone, onTwoFactor: setTwoFactor });
   useEffect(() => {
     onGuard?.(verifying);
     return () => onGuard?.(false);
@@ -45,11 +48,13 @@ export default function LoginForm({ locale, t, email, onEmail, next, go, onDone,
     const res = await authPost("/login", locale, { email: mail, password, ...(tk ? { turnstile_token: tk } : {}) });
     if (res.ok && res.data.user) {
       setUser(res.data.user);
+      login("password");
       onDone();
       return;
     }
     setBusy(false);
-    if (res.status === 428 && res.data.site_key) {
+    if (res.status === 428 && res.data.twoFactor) setTwoFactor(res.data.twoFactor);
+    else if (res.status === 428 && res.data.site_key) {
       gate.require(res.data.site_key, () => void submit());
       setError(t.errors.turnstile);
     } else if (res.status === 401) setError(t.errors.credentials);
@@ -70,6 +75,19 @@ export default function LoginForm({ locale, t, email, onEmail, next, go, onDone,
     } else setError(commonFailure(res, t));
   };
 
+  if (twoFactor) {
+    return (
+      <TwoFactorFlow
+        kind={twoFactor}
+        locale={locale}
+        t={t}
+        onDone={() => { login("2fa"); onDone(); }}
+        onBack={() => { setTwoFactor(null); setPassword(""); }}
+        onExpired={() => { setTwoFactor(null); setPassword(""); setError(t.twoFactor.expired); }}
+      />
+    );
+  }
+
   if (verifying) {
     return (
       <VerifyStep
@@ -79,7 +97,8 @@ export default function LoginForm({ locale, t, email, onEmail, next, go, onDone,
         t={t}
         startCooldown
         onBack={() => setVerifying(false)}
-        onSignedIn={(user) => (user ? onDone() : (setVerifying(false), setUnverified(false), setError(t.errors.afterVerify)))}
+        onTwoFactor={(step) => { setVerifying(false); setTwoFactor(step); }}
+        onSignedIn={(user) => (user ? (login("password"), onDone()) : (setVerifying(false), setUnverified(false), setError(t.errors.afterVerify)))}
       />
     );
   }

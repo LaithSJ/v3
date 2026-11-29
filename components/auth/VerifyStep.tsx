@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Icon from "@/components/ui/Icon";
-import { authPost, type AuthUser } from "@/lib/auth/client";
+import { authPost, type AuthUser, type TwoFactorStep } from "@/lib/auth/client";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { Alert, OtpInput } from "./Fields";
 import Turnstile from "./Turnstile";
@@ -19,7 +19,7 @@ const RESEND_SECONDS = 120; // the API's own cooldown between codes to one addre
  * sign-in with the password just typed (kept only in this component's memory, never stored). If that
  * sign-in can't happen, the visitor is sent to the sign-in page with the email verified.
  */
-export default function VerifyStep({ email, password, locale, t, onSignedIn, onBack, onSignInInstead, startCooldown = true }: { email: string; password: string; locale: Locale; t: T; onSignedIn: (user: AuthUser | null) => void; onBack: () => void; /** offered once a code is refused: the address may already be verified */ onSignInInstead?: () => void; startCooldown?: boolean }) {
+export default function VerifyStep({ email, password, locale, t, onSignedIn, onBack, onSignInInstead, onTwoFactor, startCooldown = true }: { email: string; password: string; locale: Locale; t: T; onSignedIn: (user: AuthUser | null) => void; onBack: () => void; /** offered once a code is refused: the address may already be verified */ onSignInInstead?: () => void; /** the account needs its second step before a session exists */ onTwoFactor?: (step: TwoFactorStep) => void; startCooldown?: boolean }) {
   const { setUser } = useAuth();
   const gate = useTurnstileGate();
   const [code, setCode] = useState("");
@@ -52,6 +52,8 @@ export default function VerifyStep({ email, password, locale, t, onSignedIn, onB
     if (res.ok && res.data.user) {
       setUser(res.data.user);
       onSignedIn(res.data.user);
+    } else if (res.status === 428 && res.data.twoFactor && onTwoFactor) {
+      onTwoFactor(res.data.twoFactor); // verified; the second step comes before any session
     } else if (res.status === 428 && res.data.site_key) {
       gate.require(res.data.site_key, () => void signIn());
       setError(t.errors.turnstile);

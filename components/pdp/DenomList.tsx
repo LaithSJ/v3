@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { KeepScrollLink } from "./KeepScroll";
 import { useState } from "react";
 import Icon from "@/components/ui/Icon";
 import Price from "@/components/ui/Price";
@@ -35,12 +35,12 @@ export default function DenomList({ items, label }: { items: DenomItem[]; label:
       ) : null}
       <div className={s.dRows} role="radiogroup" aria-label={label}>
         {rows.map((a) => (
-          <Link key={a.id} href={a.href} role="radio" aria-checked={a.on} scroll={false} title={a.name} className={`${s.dRow} ${a.on ? s.dRowOn : ""}`}>
-            <span className={`${s.dRowVal} tabular`}>{a.value}</span>
+          <KeepScrollLink key={a.id} href={a.href} role="radio" aria-checked={a.on} className={`${s.dRow} ${a.on ? s.dRowOn : ""}`}>
+            <span className={s.dRowName}>{a.name}</span>
             {a.off ? <span className={s.dRowOff}>−{a.off}%</span> : null}
             <Price usd={a.usd} className={s.dRowPrice} />
             <span className={s.dRowTick}><Icon name="check" /></span>
-          </Link>
+          </KeepScrollLink>
         ))}
       </div>
     </>

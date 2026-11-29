@@ -9,7 +9,7 @@ import s from "@/components/account/Account.module.css";
 export default async function AccountLayout({ children }: LayoutProps<"/[locale]/account">) {
   const [locale, dict] = await Promise.all([getLocale(), getDictionary()]);
   return (
-    <div className={s.shell}>
+    <div className={s.shell} data-clarity-mask="True">
       <div className="container">
         <div className={s.grid}>
           <AccountNav locale={locale} t={dict.account.nav} />

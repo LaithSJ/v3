@@ -104,7 +104,7 @@ export function PasswordField({ id, label, value, onChange, t, error, autoComple
 }
 
 /** Six single-digit boxes: typing moves on, backspace goes back, a pasted code fills them all. */
-export function OtpInput({ value, onChange, onComplete, invalid, t, disabled }: { value: string; onChange: (v: string) => void; onComplete?: (v: string) => void; invalid?: boolean; t: T; disabled?: boolean }) {
+export function OtpInput({ value, onChange, onComplete, invalid, t, disabled }: { value: string; onChange: (v: string) => void; onComplete?: (v: string) => void; invalid?: boolean; t: { verify: { title: string; digit: string } }; disabled?: boolean }) {
   const refs = useRef<(HTMLInputElement | null)[]>([]);
   const group = useId();
   const digits = Array.from({ length: 6 }, (_, i) => value[i] ?? "");

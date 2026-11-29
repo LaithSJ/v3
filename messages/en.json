@@ -865,7 +865,8 @@
       "favorites": "Favorites",
       "security": "Security",
       "profile": "Profile",
-      "soon": "Soon"
+      "soon": "Soon",
+      "support": "Support"
     },
     "orders": {
       "metaTitle": "My orders",
@@ -968,7 +969,26 @@
           "serial": "Serial",
           "expires": "Expires",
           "error": "We couldn't show the code. Please try again.",
-          "safe": "Codes stay hidden until you reveal them."
+          "safe": "Codes stay hidden until you reveal them.",
+          "stepUp": {
+            "title": "Confirm it's you",
+            "body": "To protect your codes, confirm it's you before they are shown.",
+            "codeLabel": "Authenticator code",
+            "digit": "Digit {n} of 6",
+            "usePasskey": "Use my passkey",
+            "passkeyBusy": "Waiting for your device…",
+            "or": "or",
+            "useRecovery": "Use a recovery code",
+            "useApp": "Use the authenticator code",
+            "recoveryLabel": "Recovery code",
+            "confirm": "Confirm",
+            "busy": "Please wait…",
+            "cancel": "Cancel",
+            "invalid": "That code didn't work. Check your authenticator app and try again.",
+            "passkeyFailed": "We couldn't confirm that passkey. Please try again.",
+            "tooMany": "Too many attempts. Please try again in a few minutes.",
+            "generic": "Something went wrong. Please try again."
+          }
         },
         "topup": {
           "title": "Delivery"
@@ -1191,6 +1211,25 @@
         "Use a different password for every site. A password manager makes that easy.",
         "Add a passkey on every device you use often."
       ]
+    },
+    "twoFactor": {
+      "title": "Two-step verification",
+      "lead": "Signing in needs a 6-digit code from an authenticator app on your phone, as well as your password. It stops anyone who learns your password from getting into your account.",
+      "on": "On",
+      "off": "Off",
+      "setUp": "Set up two-step verification",
+      "requiredNote": "Two-step verification is required for your account. Set it up now; you will be asked for it the next time you sign in.",
+      "since": "On since {when}",
+      "left": "{n} recovery codes left",
+      "lowCodes": "You are running low on recovery codes. Create new ones.",
+      "pending": "A lost-device reset is scheduled for {when}. Signing in with your app or a recovery code cancels it.",
+      "renew": "Create new recovery codes",
+      "renewAsk": "Enter a current code from your authenticator app. The old recovery codes will stop working.",
+      "cancel": "Cancel",
+      "done": "Done",
+      "doneEnabled": "Two-step verification is on. You'll need a code the next time you sign in.",
+      "doneRecovery": "New recovery codes created. The old ones no longer work.",
+      "noOff": "Two-step verification can't be turned off here. If you lose your phone, use a recovery code, or choose \"I lost my device\" on the sign-in screen."
     }
   },
   "footer": {
@@ -1220,7 +1259,8 @@
     "phoneUae": "UAE phone",
     "follow": "Follow eGiftly",
     "help": "Help",
-    "allCategories": "All categories"
+    "allCategories": "All categories",
+    "tickets": "My tickets"
   },
   "payments": {
     "card": "Visa / Mastercard",
@@ -1743,6 +1783,48 @@
       "googleFailed": "Google sign-in didn't work. Please try again or use your email.",
       "passkeyFailed": "Passkey sign-in didn't work. Please try again or use your password.",
       "passkeyExpired": "That sign-in request expired. Please try again."
+    },
+    "twoFactor": {
+      "title": "Two-step verification",
+      "sub": "Enter the 6-digit code from your authenticator app.",
+      "recoverySignInSub": "Enter one of the recovery codes you saved when you set up two-step verification. Each one works once.",
+      "action": "Verify",
+      "busy": "Please wait…",
+      "codeLabel": "Authenticator code",
+      "recoveryLabel": "Recovery code",
+      "invalid": "That code didn't work. Check your authenticator app and try again.",
+      "expired": "This sign-in has expired. Please sign in again.",
+      "tooMany": "Too many attempts. Please try again in a few minutes.",
+      "useRecovery": "Use a recovery code instead",
+      "useApp": "Use the authenticator app instead",
+      "lostLink": "I lost my device",
+      "back": "Back to sign in",
+      "lostTitle": "Lost your device?",
+      "lostBody": "We'll email a 6-digit code to the address on your account. Once you enter it, two-step verification is removed from your account after {h} hours and we email you when it happens. Signing in with your app or a recovery code before then cancels the request.",
+      "lostSend": "Email me a code",
+      "lostSent": "If this account can receive email, a code is on its way. Enter it below.",
+      "lostPinLabel": "Emailed code",
+      "lostConfirm": "Confirm",
+      "lostDone": "Request received. Two-step verification will be removed from your account on {when}. We emailed you the details.",
+      "enrolTitle": "Set up two-step verification",
+      "enrolSub": "To keep your account and wallet safe, signing in needs a code from an authenticator app (Google Authenticator, Microsoft Authenticator, Authy and others).",
+      "loading": "Preparing your setup key…",
+      "step1": "1. Scan this QR code with your authenticator app",
+      "qrAlt": "QR code to add eGiftly to your authenticator app",
+      "step1b": "Can't scan it? Choose \"enter a key\" in your app and type this setup key:",
+      "copy": "Copy",
+      "copied": "Copied",
+      "step2": "2. Enter the 6-digit code the app shows",
+      "enable": "Turn on and continue",
+      "recoveryTitle": "Save your recovery codes",
+      "recoverySub": "If you lose your phone, each of these codes lets you sign in once. They won't be shown again. Keep them somewhere safe, not only on your phone.",
+      "copyAll": "Copy all",
+      "download": "Download as a text file",
+      "saved": "I saved my recovery codes",
+      "continue": "Continue",
+      "fileTitle": "eGiftly recovery codes",
+      "fileNote": "Each code works once. Keep this file somewhere safe.",
+      "errorGeneric": "Something went wrong. Please try again."
     }
   },
   "checkout": {
@@ -1773,6 +1855,11 @@
       "remove": "Remove",
       "unavailable": "No longer available",
       "unavailableHelp": "Remove it to continue with the rest of your order.",
+      "outOfStock": "Out of stock right now",
+      "outOfStockHelp": "The supplier has none left. Remove it to continue with the rest of your order.",
+      "checkingStock": "Checking stock…",
+      "qtyLabel": "Quantity: {n}",
+      "change": "Change on product page",
       "limit": "Up to {n} per order",
       "changed": "Some items changed or were removed because they are no longer available."
     },
@@ -1787,6 +1874,7 @@
       "groupLabel": "Payment method",
       "loadingMethods": "Loading payment methods…",
       "noMethods": "No payment methods are available right now.",
+      "blockedByStock": "Remove the out-of-stock item to choose a payment method.",
       "methodsError": "We couldn't load the payment methods.",
       "off": "Not available right now.",
       "balance": "Balance {amount}",
@@ -1823,6 +1911,7 @@
     "errors": {
       "generic": "Something went wrong. Please try again.",
       "network": "We couldn't reach the server. Check your connection and try again.",
+      "outOfStock": "One or more items just ran out of stock. Nothing was charged. Remove the marked item to continue.",
       "declined": "Your payment could not be completed. No money was taken.",
       "tooMany": "Too many attempts. Please wait a moment and try again.",
       "emptied": "Your cart is empty."
@@ -1835,6 +1924,12 @@
     }
   },
   "checkoutReview": {
+    "stepsLabel": "Checkout progress",
+    "steps": { "cart": "Cart", "checkout": "Checkout", "codes": "Your codes" },
+    "checking": "Checking",
+    "total": "Total",
+    "noCharge": "Nothing is charged at this step.",
+    "items": "one={n} item|other={n} items",
     "metaTitle": "Checking your items",
     "title": "Checking your items…",
     "body": "We're making sure everything in your cart is still available at the price you saw. This only takes a moment.",
@@ -1904,7 +1999,10 @@
       "showing": "Showing…",
       "summary": "{shown} codes shown, {n} more ready.",
       "error": "We couldn't show your codes. Please try again.",
-      "newToast": "{n} new codes are ready",
+      "newToast": "one={n} new code is ready|other={n} new codes are ready",
+      "view": "View",
+      "liveNote": "This page updates by itself, so you can leave it open. Some codes take a little longer than others.",
+      "copiedAllN": "Copied {n} codes",
       "code": "Code",
       "serial": "Serial",
       "expires": "Expires",
@@ -1914,7 +2012,11 @@
       "copyAll": "Copy all codes",
       "copiedAll": "Copied",
       "new": "New",
-      "cancelled": "{n} could not be delivered and will be refunded.",
+      "cancelled": "one={n} code could not be delivered. {amount} was returned to your eGiftly wallet.|other={n} codes could not be delivered. {amount} was returned to your eGiftly wallet.",
+      "refundedPill": "Refunded",
+      "refundedLine": "{amount} returned to your wallet",
+      "refundingLine": "Refund in progress",
+      "deliveredCount": "{ready} delivered · {n} refunded",
       "pendingMore": "{n} still being delivered by the supplier.",
       "digital": "Digital code",
       "delivered": "Delivered",
@@ -1929,7 +2031,26 @@
       "delivery": "Delivery",
       "deliveryValue": "Instant · Free",
       "count": "{n} codes",
-      "countOne": "1 code"
+      "countOne": "1 code",
+      "stepUp": {
+        "title": "Confirm it's you",
+        "body": "To protect your codes, confirm it's you before they are shown.",
+        "codeLabel": "Authenticator code",
+        "digit": "Digit {n} of 6",
+        "usePasskey": "Use my passkey",
+        "passkeyBusy": "Waiting for your device…",
+        "or": "or",
+        "useRecovery": "Use a recovery code",
+        "useApp": "Use the authenticator code",
+        "recoveryLabel": "Recovery code",
+        "confirm": "Confirm",
+        "busy": "Please wait…",
+        "cancel": "Cancel",
+        "invalid": "That code didn't work. Check your authenticator app and try again.",
+        "passkeyFailed": "We couldn't confirm that passkey. Please try again.",
+        "tooMany": "Too many attempts. Please try again in a few minutes.",
+        "generic": "Something went wrong. Please try again."
+      }
     },
     "direct": {
       "title": "Delivery",
@@ -2145,6 +2266,135 @@
       "subjectPlaceholder": "API access request",
       "messageLabel": "About your integration",
       "messagePlaceholder": "Example: We resell game top-ups and want to place and track orders through the API."
+    }
+  },
+  "support": {
+    "title": "Support",
+    "sub": "Open a ticket and follow the answers from our team.",
+    "crumb": "Support",
+    "new": "New ticket",
+    "myTickets": "My tickets",
+    "signedOut": {
+      "title": "Sign in to see your tickets",
+      "body": "Your support tickets are private to your account.",
+      "signIn": "Sign in"
+    },
+    "loadError": "We couldn't load your tickets.",
+    "retry": "Try again",
+    "notFound": "We couldn't find that ticket.",
+    "back": "Back to tickets",
+    "status": {
+      "open": "Open",
+      "waiting_you": "Waiting for you",
+      "answered": "Answered",
+      "closed": "Closed",
+      "all": "All"
+    },
+    "statusHelp": {
+      "open": "We have your message and are working on it.",
+      "waiting_you": "We need something from you. Please reply below.",
+      "answered": "We replied. Reply below if you need more help.",
+      "closed": "This ticket is closed. Reply to reopen it."
+    },
+    "categories": {
+      "order_amount_incorrect": "Order amount is incorrect",
+      "amount_deducted_incorrect": "Amount deducted is incorrect",
+      "order_refunded": "Order refunded",
+      "order_pending_too_long": "Order pending too long",
+      "general_order_issue": "Other order issue",
+      "code_issue": "Gift card or code issue",
+      "other": "Something else"
+    },
+    "list": {
+      "search": "Search by subject or reference",
+      "searchLabel": "Search tickets",
+      "filters": "Filter by status",
+      "empty": "You have no tickets yet",
+      "emptyBody": "If something is wrong with an order or your account, open a ticket and we'll help.",
+      "noMatch": "No tickets match this filter.",
+      "clear": "Show all tickets",
+      "updated": "Updated",
+      "reference": "Reference",
+      "order": "Order {n}",
+      "youLast": "You wrote last",
+      "supportLast": "Support replied",
+      "page": "Page {n} of {total}",
+      "prev": "Previous",
+      "next": "Next",
+      "loading": "Loading…"
+    },
+    "form": {
+      "title": "Open a ticket",
+      "sub": "Tell us what happened. The more detail, the faster we can help.",
+      "warning": "Never send passwords, card numbers or gift card codes. We will never ask for them.",
+      "category": "What is this about?",
+      "categoryPick": "Choose a topic",
+      "subject": "Subject (optional)",
+      "subjectHint": "A few words that sum it up.",
+      "order": "Which order?",
+      "orderHint": "Pick one of your own orders.",
+      "orderPick": "Choose an order",
+      "orderNone": "You have no orders to pick yet.",
+      "orderLabel": "Order {n}",
+      "code": "Which code?",
+      "codeHint": "Only codes you already viewed on the site are listed, shown with the last 4 characters. The full code is never sent.",
+      "codePick": "Choose a code",
+      "codeNone": "No viewed codes on this order. Open the order page and reveal the code first.",
+      "message": "Message",
+      "messageHint": "Describe the problem in plain text.",
+      "counter": "{n} / {max}",
+      "attachments": "Screenshots (optional)",
+      "attachHint": "PNG, JPG or WebP, up to 3 pictures, 5 MB each. Don't include codes or personal data in the pictures.",
+      "attach": "Add pictures",
+      "remove": "Remove {name}",
+      "submit": "Send ticket",
+      "sending": "Sending…",
+      "cancel": "Cancel",
+      "required": "This is required.",
+      "tooLong": "This is too long.",
+      "errors": {
+        "generic": "We couldn't send your ticket. Please try again.",
+        "fields": "Please check the highlighted fields.",
+        "type": "One of the pictures isn't a PNG, JPG or WebP image.",
+        "size": "A picture is larger than 5 MB.",
+        "count": "You can add up to 3 pictures.",
+        "tooMany": "Too many requests. Please wait a moment and try again.",
+        "openLimit": "You have too many open tickets. Please wait for existing ones to be resolved.",
+        "cooldown": "New accounts can't open tickets yet. Please try again later.",
+        "turnstile": "Please complete the security check, then we'll send your ticket.",
+        "signedOut": "Please sign in again.",
+        "order": "We couldn't use that order. Please pick another.",
+        "unavailable": "We can't reach our servers right now. Please try again."
+      },
+      "optional": "optional"
+    },
+    "thread": {
+      "you": "You",
+      "support": "eGiftly Support",
+      "reply": "Reply",
+      "replyLabel": "Your reply",
+      "replyPlaceholder": "Write your reply…",
+      "send": "Send reply",
+      "sending": "Sending…",
+      "reopen": "Reply to reopen",
+      "closedNote": "This ticket is closed. Sending a reply reopens it.",
+      "cantReply": "This ticket was closed a while ago. Please open a new ticket.",
+      "download": "Download {name}",
+      "attachment": "Attachment",
+      "order": "Order",
+      "orderView": "View order",
+      "code": "Code",
+      "refresh": "Refresh",
+      "sent": "Reply sent.",
+      "opened": "Your ticket was sent. We'll reply here and by email.",
+      "reference": "Reference",
+      "opened_on": "Opened",
+      "errors": {
+        "generic": "We couldn't send your reply. Please try again.",
+        "tooLong": "This conversation is too long. Please open a new ticket.",
+        "closedLong": "This ticket was closed a while ago. Please open a new ticket."
+      },
+      "imageAlt": "Attached picture {name}"
     }
   }
 }

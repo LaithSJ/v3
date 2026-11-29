@@ -35,6 +35,16 @@ export const securitySchema = z.object({
   passwordChangedAt: z.string().nullable(),
   createdAt: z.string().nullable(),
   passkeys: z.array(passkeySchema).max(20),
+  twoFactor: z
+    .object({
+      available: z.boolean(),
+      required: z.boolean(),
+      enabled: z.boolean(),
+      confirmedAt: z.string().nullable(),
+      recoveryLeft: z.number().int().min(0).max(50),
+      resetPendingUntil: z.string().nullable(),
+    })
+    .optional(),
   sessions: z.array(sessionSchema).max(20),
   identity: z.object({
     required: z.boolean(),
@@ -49,6 +59,8 @@ export type SecurityData = z.infer<typeof securitySchema>;
 export const freshSessionSchema = z.object({ token: z.string().min(20).max(4096), expiresIn: z.number().int().min(0) });
 export const kycSchema = z.object({ verified: z.boolean(), widgetUrl: z.string().max(2000).nullable() });
 export const optionsSchema = z.object({ options: z.record(z.string(), z.unknown()), challengeId: z.string().min(1).max(200) });
+export const twoFactorSetupSchema = z.object({ otpauthUri: z.string().max(500), secret: z.string().max(80), qr: z.string().max(20_000).refine((v) => v === "" || v.startsWith("data:image/svg+xml;base64,")) });
+export const recoveryCodesSchema = z.object({ recoveryCodes: z.array(z.string().max(20)).min(1).max(12) });
 export const passkeyAddedSchema = z.object({ id: z.number().int() });
 
 /** What the browser may send. Passwords are checked for presence and length only here; the API applies the rules. */
@@ -60,3 +72,4 @@ export const addPasskeyBody = z
   .object({ locale, challengeId: z.string().min(1).max(200), credential: z.record(z.string(), z.unknown()), name: z.string().trim().min(1).max(60).optional() })
   .strict();
 export const kycBody = z.object({ locale, successUrl: z.string().max(300).optional(), failedUrl: z.string().max(300).optional(), pendingUrl: z.string().max(300).optional() }).strict();
+export const codeBody = z.object({ locale, code: z.string().regex(/^\d{6}$/) }).strict();

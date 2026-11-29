@@ -30,6 +30,9 @@ export const routes = {
   range: (l: Locale) => `/${l}/range`,
   rangeProduct: (l: Locale, slug: string) => `/${l}/range/${encodeURIComponent(slug)}`,
   security: (l: Locale) => `/${l}/account/security`,
+  support: (l: Locale) => `/${l}/account/support`,
+  supportNew: (l: Locale) => `/${l}/account/support/new`,
+  supportTicket: (l: Locale, ref: string) => `/${l}/account/support/${ref}`,
   topups: (l: Locale) => `/${l}/account/top-ups`,
   checkout: (l: Locale) => `/${l}/checkout`,
   /** The "checking your items" step between the cart and checkout. */

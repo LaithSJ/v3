@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Icon from "@/components/ui/Icon";
-import { authPost, deviceSignals, EMAIL_RE, recaptchaToken } from "@/lib/auth/client";
+import { authPost, deviceSignals, EMAIL_RE, recaptchaToken, type TwoFactorStep } from "@/lib/auth/client";
 import { routes } from "@/lib/routes";
 import { Alert, Field, PasswordField, TextInput, ViewLink } from "./Fields";
 import SocialButtons, { useSocialSignIn } from "./Social";
 import Turnstile from "./Turnstile";
+import { signUp } from "@/lib/analytics/gtag";
+import TwoFactorFlow from "./TwoFactor";
 import VerifyStep from "./VerifyStep";
 import { commonFailure, useTurnstileGate } from "./gate";
 import type { AuthView } from "./context";
@@ -16,7 +18,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import s from "./Auth.module.css";
 
 type T = Dictionary["auth"];
-type Step = "details" | "verify" | "done";
+type Step = "details" | "verify" | "twofactor" | "done";
 
 function Steps({ current, labels }: { current: number; labels: string[] }) {
   return (
@@ -42,7 +44,12 @@ export default function RegisterFlow({ locale, t, email, onEmail, next, go, onDo
   const [exists, setExists] = useState(false);
   const [fieldError, setFieldError] = useState<{ email?: string; password?: string; terms?: string }>({});
   const [busy, setBusy] = useState(false);
-  const social = useSocialSignIn({ locale, t, gate, onError: setError, onDone });
+  const [tfKind, setTfKind] = useState<TwoFactorStep>("enrol");
+  const toTwoFactor = (k: TwoFactorStep) => {
+    setTfKind(k);
+    setStep("twofactor");
+  };
+  const social = useSocialSignIn({ locale, t, gate, onError: setError, onDone, onTwoFactor: toTwoFactor });
   const redirect = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (redirect.current) clearTimeout(redirect.current); }, []);
   useEffect(() => {
@@ -106,11 +113,34 @@ export default function RegisterFlow({ locale, t, email, onEmail, next, go, onDo
           t={t}
           onBack={() => setStep("details")}
           onSignInInstead={() => go("login")}
+          onTwoFactor={toTwoFactor}
           onSignedIn={(user) => {
             if (!user) return go("login"); // verified, but the automatic sign-in failed: the sign-in screen takes it from here
+            signUp("email");
             setStep("done");
             redirect.current = setTimeout(onDone, 1800);
           }}
+        />
+      </div>
+    );
+  }
+
+  if (step === "twofactor") {
+    // verified (or signed in with Google); the authenticator step comes before the first session
+    return (
+      <div>
+        <Steps current={3} labels={t.steps} />
+        <TwoFactorFlow
+          kind={tfKind}
+          locale={locale}
+          t={t}
+          onDone={() => {
+            signUp("email");
+            setStep("done");
+            redirect.current = setTimeout(onDone, 1800);
+          }}
+          onBack={() => go("login")}
+          onExpired={() => go("login")}
         />
       </div>
     );

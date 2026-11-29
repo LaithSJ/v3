@@ -166,8 +166,15 @@ export function SiteProvider({ locale, currencies, children }: { locale: Locale;
       cartNotes,
       setCartNotes,
       drawer,
-      openDrawer: setDrawer,
-      closeDrawer: () => setDrawer(null),
+      openDrawer: (d: "menu" | "cart") => {
+        if (d === "cart") setToasts([]); // the cart drawer shows the same thing: a toast would sit on top of its total and checkout button
+        setDrawer(d);
+      },
+      closeDrawer: () => {
+        // the drawer turns inert when it closes: move focus out first, or the browser warns about a focused element inside a hidden one
+        if (typeof document !== "undefined") (document.activeElement as HTMLElement | null)?.blur?.();
+        setDrawer(null);
+      },
       toasts,
       toast,
       dismissToast,

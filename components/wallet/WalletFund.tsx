@@ -1,5 +1,6 @@
 "use client";
 
+import { walletFundRequest } from "@/lib/analytics/gtag";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
@@ -203,6 +204,7 @@ function Ready({ locale, t, homeLabel, data }: { locale: Locale; t: T; homeLabel
 
     if (status >= 200 && status < 300 && json.ok) {
       const funded = json.data as unknown as Funded;
+      walletFundRequest(String(method.id)); // the method only: never an amount, phone number or receipt
       setResult({ funded, method, newBalance: typeof funded.balance === "number" ? funded.balance : null });
       void reloadWallet();
       requestAnimationFrame(() => resultRef.current?.focus());

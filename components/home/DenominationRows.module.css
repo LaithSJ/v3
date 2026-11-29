@@ -15,6 +15,10 @@
 .nav:hover { transform: scale(1.06); }
 .navPrev { inset-inline-start: -14px; }
 .navNext { inset-inline-end: -14px; }
+/* The previous arrow points toward the start of the row: left in English, right in Arabic (the next arrow's .flip does the opposite). */
+.navPrev :global(.i) { transform: scaleX(-1); }
+:global([dir="rtl"]) .navPrev :global(.i) { transform: none; }
+.navOff { opacity: 0; visibility: hidden; pointer-events: none; }
 @media (max-width: 1099px) { .item { flex-basis: calc((100% - 32px) / 3); } }
 @media (max-width: 860px) { .item { flex-basis: calc((100% - 16px) / 2); min-width: 0; } }
 @media (max-width: 767px) {

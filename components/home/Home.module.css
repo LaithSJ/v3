@@ -97,8 +97,8 @@ html[lang="ar"] .hero h1 { letter-spacing: 0; line-height: 1.25; }
 }
 
 /* ---------- E. Categories ---------- */
-.catGrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
-.catGrid4 { grid-template-columns: repeat(4, 1fr); }
+/* Desktop columns follow the number of tiles (--cols, set in Categories.tsx) so a row is never left with an empty slot. */
+.catGrid { display: grid; grid-template-columns: repeat(var(--cols, 6), 1fr); gap: 14px; }
 .catTile { position: relative; display: flex; flex-direction: column; border-radius: var(--r-lg); background: var(--soft); border: 1.5px solid transparent; overflow: hidden; text-align: start; transition: border-color .2s, background .2s, transform .25s var(--ease), box-shadow .25s; }
 .catTile:hover { background: #fff; border-color: var(--line); box-shadow: var(--sh-2); transform: translateY(-2px); }
 .catVis { position: relative; height: 142px; }

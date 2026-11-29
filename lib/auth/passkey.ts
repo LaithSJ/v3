@@ -49,6 +49,14 @@ export async function passkeySignIn(locale: Locale, turnstileToken?: string): Pr
   const challengeId = asked.data.challenge_id;
   if (!asked.ok || !options || typeof challengeId !== "string") return { result: asked };
 
+  const credential = await passkeyAssertion(options);
+  if (!credential) return { cancelled: true }; // dismissed, timed out or no matching passkey: nothing to report
+  const result = await authPost("/passkey/login", locale, { challenge_id: challengeId, credential });
+  return { result };
+}
+
+/** Asks the browser for a signed answer to a passkey challenge; null when it was dismissed, timed out or nothing matched. Run from a click. */
+export async function passkeyAssertion(options: Options): Promise<Record<string, unknown> | null> {
   let cred: PublicKeyCredential | null;
   try {
     const o = stripNulls(options);
@@ -60,21 +68,16 @@ export async function passkeySignIn(locale: Locale, turnstileToken?: string): Pr
       } as PublicKeyCredentialRequestOptions,
     })) as PublicKeyCredential | null;
   } catch {
-    return { cancelled: true }; // dismissed, timed out or no matching passkey: nothing to report
+    return null;
   }
-  if (!cred) return { cancelled: true };
-
+  if (!cred) return null;
   const r = cred.response as AuthenticatorAssertionResponse;
-  const result = await authPost("/passkey/login", locale, {
-    challenge_id: challengeId,
-    credential: {
-      id: cred.id,
-      rawId: toB64url(cred.rawId),
-      type: cred.type,
-      authenticatorAttachment: cred.authenticatorAttachment ?? undefined,
-      clientExtensionResults: cred.getClientExtensionResults(),
-      response: { clientDataJSON: toB64url(r.clientDataJSON), authenticatorData: toB64url(r.authenticatorData), signature: toB64url(r.signature), userHandle: toB64url(r.userHandle) },
-    },
-  });
-  return { result };
+  return {
+    id: cred.id,
+    rawId: toB64url(cred.rawId),
+    type: cred.type,
+    authenticatorAttachment: cred.authenticatorAttachment ?? undefined,
+    clientExtensionResults: cred.getClientExtensionResults(),
+    response: { clientDataJSON: toB64url(r.clientDataJSON), authenticatorData: toB64url(r.authenticatorData), signature: toB64url(r.signature), userHandle: toB64url(r.userHandle) },
+  };
 }

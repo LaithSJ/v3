@@ -12,6 +12,8 @@ import { WishlistProvider } from "@/components/providers/WishlistProvider";
 import { AuthModalProvider } from "@/components/auth/AuthModalProvider";
 import { getAuthConfig } from "@/lib/auth/config";
 import SiteChrome from "@/components/layout/SiteChrome";
+import Analytics from "@/components/analytics/Analytics";
+import { analyticsConfig } from "@/lib/analytics/config";
 import "../globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -52,8 +54,11 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
   const locale = await getLocale();
   const [dict, nav, authConfig] = await Promise.all([getDictionary(), shopper().then(getNavigation), getAuthConfig(locale)]);
 
+  // Read here, on the server, so a staging build never even ships the tag (see lib/analytics/config.ts).
+  const analytics = analyticsConfig(process.env);
+
   return (
-    <html lang={locale} dir={dirOf(locale)} className={`${inter.variable} ${interTight.variable} ${plexArabic.variable}`}>
+    <html lang={locale} dir={dirOf(locale)} data-analytics={analytics?.ga ? "ga" : undefined} data-scroll-behavior="smooth" className={`${inter.variable} ${interTight.variable} ${plexArabic.variable}`}>
       <body>
         <a className="skip-link" href="#main">{dict.a11y.skip}</a>
         <SiteProvider locale={locale} currencies={nav.currencies}>
@@ -69,6 +74,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
             </CartSyncProvider>
           </AuthProvider>
         </SiteProvider>
+        {analytics ? <Analytics config={analytics} locale={locale} /> : null}
       </body>
     </html>
   );

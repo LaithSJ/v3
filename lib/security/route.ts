@@ -5,7 +5,7 @@ import { reply } from "@/lib/auth/route";
 import { clearSession, readSessionToken, writeSession } from "@/lib/auth/session";
 import { apiCall, visitorFor } from "@/lib/auth/upstream";
 import { isLocale } from "@/i18n/config";
-import { addPasskeyBody, freshSessionSchema, kycBody, kycSchema, localeOnly, optionsSchema, passkeyAddedSchema, passwordBody, renameBody } from "./schemas";
+import { codeBody, recoveryCodesSchema, twoFactorSetupSchema, addPasskeyBody, freshSessionSchema, kycBody, kycSchema, localeOnly, optionsSchema, passkeyAddedSchema, passwordBody, renameBody } from "./schemas";
 
 const fail = (status: number, data: Record<string, unknown> = {}) => reply({ ok: false, code: 0, message: null, data }, status);
 
@@ -71,3 +71,8 @@ export const passkeyRemove = (r: Request, id: string) => (/^\d{1,10}$/.test(id) 
 /** Sign one other device out (the API refuses this device and anyone else's). */
 export const sessionRemove = (r: Request, id: string) => (/^\d{1,10}$/.test(id) ? act(r, { method: "DELETE", path: `/security/sessions/${id}` }, null) : Promise.resolve(fail(404)));
 export const startIdentity = (r: Request) => act(r, { method: "POST", path: "/security/kyc", schema: kycBody }, kycSchema);
+
+/** Authenticator app for the signed-in customer: show the secret to scan, confirm the first code (recovery codes come back once), renew recovery codes with a fresh code. There is no "turn off". */
+export const twoFactorSetup = (r: Request) => act(r, { method: "POST", path: "/security/2fa/setup", schema: localeOnly }, twoFactorSetupSchema);
+export const twoFactorConfirm = (r: Request) => act(r, { method: "POST", path: "/security/2fa/confirm", schema: codeBody }, recoveryCodesSchema);
+export const twoFactorRecovery = (r: Request) => act(r, { method: "POST", path: "/security/2fa/recovery", schema: codeBody }, recoveryCodesSchema);

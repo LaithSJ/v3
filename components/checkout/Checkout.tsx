@@ -10,6 +10,7 @@ import { useAuth } from "@/components/providers/AuthProvider";
 import { useCartSync } from "@/components/providers/CartSync";
 import { useSite } from "@/components/providers/SiteProvider";
 import { checkoutCall } from "@/lib/checkout/client";
+import { beginCheckout, gaItem } from "@/lib/analytics/gtag";
 import type { MethodSettings, Paid, PayMethod, ServerCart, ServerCartLine } from "@/lib/checkout/schemas";
 import { routes } from "@/lib/routes";
 import { fmt, fmtCount } from "@/i18n/fmt";
@@ -55,16 +56,15 @@ export default function Checkout({ locale, labels }: { locale: Locale; labels: C
   const [settings, setSettings] = useState<Record<number, SettingsState>>({});
   const [fields, setFields] = useState<Record<string, string>>({});
   const [badFields, setBadFields] = useState<string[]>([]);
-  const [regionOk, setRegionOk] = useState(false);
-  const [regionBad, setRegionBad] = useState(false);
   const [alert, setAlert] = useState<string | null>(null);
   const [notice, setNotice] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [soldOut, setSoldOut] = useState<Set<number>>(new Set()); // lines the supplier has none of
+  const [stockChecking, setStockChecking] = useState(false);
   const [working, setWorking] = useState<number | null>(null);
   const [summaryOpen, setSummaryOpen] = useState(false);
   const alertRef = useRef<HTMLDivElement>(null);
   const payRef = useRef<HTMLElement>(null);
-  const regionRef = useRef<HTMLLabelElement>(null);
   const loadId = useRef(0);
 
   // A guest signs in in the dialog (same `next`); the /login page is only the deep-link fallback behind the links below.
@@ -79,6 +79,19 @@ export default function Checkout({ locale, labels }: { locale: Locale; labels: C
     }
     if (user) asked.current = false;
   }, [user, modal, checkoutPath]);
+  // analytics: begin_checkout once per visit to this page, with the server's lines and subtotal (USD)
+  const beganCheckout = useRef(false);
+  useEffect(() => {
+    if (view !== "ready" || !cart || beganCheckout.current) return;
+    const lines = cart.items.filter((l) => l.available && l.unitPrice !== undefined);
+    if (!lines.length) return;
+    beganCheckout.current = true;
+    beginCheckout(
+      lines.map((l) => gaItem({ id: l.denominationId, name: l.name ?? "", brandName: l.brand?.name ?? "", categoryName: l.category?.name ?? "", price: l.unitPrice ?? 0, quantity: l.quantity })),
+      cart.subtotal,
+    );
+  }, [view, cart]);
+
   /** The API no longer accepts the session (the BFF already cleared the cookie): ask who we are, which shows the sign-in prompt. */
   const expired = useCallback(() => void refresh(), [refresh]);
 
@@ -174,25 +187,13 @@ export default function Checkout({ locale, labels }: { locale: Locale; labels: C
     [applyCart, loadMethods, loadSettings, selected],
   );
 
-  const setQty = async (line: ServerCartLine, qty: number) => {
-    if (working !== null) return;
-    setWorking(line.denominationId);
-    setAlert(null);
-    const res = await checkoutCall<ServerCart>("PUT", `/cart/items/${line.denominationId}`, locale, { quantity: qty });
-    setWorking(null);
-    if (res.data) await afterCartChange(res.data);
-    else {
-      const msg = failure(res);
-      if (msg) showAlert(msg);
-    }
-  };
-
   const remove = async (line: ServerCartLine) => {
     if (working !== null) return;
     setWorking(line.denominationId);
     setAlert(null);
     const res = await checkoutCall<ServerCart>("DELETE", `/cart/items/${line.denominationId}`, locale);
     setWorking(null);
+    setSoldOut((p) => { const n = new Set(p); n.delete(line.denominationId); return n; });
     if (res.data) await afterCartChange(res.data);
     else {
       const msg = failure(res);
@@ -201,7 +202,7 @@ export default function Checkout({ locale, labels }: { locale: Locale; labels: C
   };
 
   const choose = (m: PayMethod) => {
-    if (m.disabled) return;
+    if (m.disabled || soldOut.size > 0) return; // an out-of-stock item has to be removed first
     setSelected(m.id);
     setAlert(null);
     if (!settings[m.id] || settings[m.id].state === "error") void loadSettings(m.id);
@@ -213,7 +214,41 @@ export default function Checkout({ locale, labels }: { locale: Locale; labels: C
   const subtotal = cart?.subtotal ?? 0;
   const total = totals ? totals.total : subtotal;
   const fees = totals && totals.fees > 0 ? totals : null;
-  const canPay = !!cart?.canCheckout && !busy && view === "ready";
+  const canPay = !!cart?.canCheckout && !busy && view === "ready" && soldOut.size === 0 && !stockChecking;
+
+  // Ask the live stock of every line when the page opens (and when the lines change), so a sold-out item is marked BEFORE the customer pays.
+  // An answer that does not come back in time counts as unknown: buying stays possible and the pay step checks again.
+  const stockKey = cart ? cart.items.filter((l) => l.available && l.slug).map((l) => `${l.denominationId}:${l.slug}`).join(",") : "";
+  useEffect(() => {
+    if (!stockKey) return;
+    const ctrl = new AbortController();
+    let stale = false; // the lines changed (or the page closed) while asking: drop this answer
+    const timer = setTimeout(() => ctrl.abort(), 12_000);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the check starts when the lines change
+    setStockChecking(true);
+    void Promise.all(
+      stockKey.split(",").map(async (pair) => {
+        const [id, slug] = [Number(pair.split(":")[0]), pair.slice(pair.indexOf(":") + 1)];
+        try {
+          const r = await fetch(`/api/stock/${encodeURIComponent(slug)}?locale=${locale}`, { cache: "no-store", signal: ctrl.signal });
+          const d = r.ok ? ((await r.json()) as { inStock?: boolean }) : null;
+          return d?.inStock === false ? id : null;
+        } catch {
+          return null;
+        }
+      }),
+    ).then((out) => {
+      clearTimeout(timer);
+      if (stale) return;
+      setSoldOut(new Set(out.filter((x): x is number => x !== null)));
+      setStockChecking(false);
+    });
+    return () => {
+      stale = true;
+      clearTimeout(timer);
+      ctrl.abort();
+    };
+  }, [stockKey, locale]);
 
   const pay = async () => {
     if (!canPay) return;
@@ -223,11 +258,6 @@ export default function Checkout({ locale, labels }: { locale: Locale; labels: C
       return showAlert(t.pay.pickOne);
     }
     if (current?.state !== "ok" || !current.data) return showAlert(t.pay.settingsError);
-    if (!regionOk) {
-      setRegionBad(true);
-      regionRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-      return;
-    }
     const asked = current.data.widgets.filter(isField).filter((w) => !w.disabled);
     const missing = asked.filter((w) => w.required && !(fields[w.name] ?? "").trim());
     if (missing.length) {
@@ -249,8 +279,22 @@ export default function Checkout({ locale, labels }: { locale: Locale; labels: C
     }
     setBusy(false);
     if (res.status === 409) return void load();
-    const msg = failure(res);
-    if (msg) showAlert(msg);
+    if (res.code === 30032 && cart) {
+      // the API refused before charging: a line is out of stock at the supplier. Ask the live stock of each line to mark which one.
+      const asked = cart.items.filter((l) => l.available && l.slug);
+      const answers = await Promise.all(
+        asked.map((l) =>
+          fetch(`/api/stock/${encodeURIComponent(l.slug ?? "")}?locale=${locale}`, { cache: "no-store" })
+            .then((r) => (r.ok ? (r.json() as Promise<{ inStock?: boolean }>) : null))
+            .catch(() => null),
+        ),
+      );
+      setSoldOut(new Set(asked.filter((_, i) => answers[i]?.inStock === false).map((l) => l.denominationId)));
+      showAlert(t.errors.outOfStock);
+    } else {
+      const msg = failure(res);
+      if (msg) showAlert(msg);
+    }
     // A failed attempt can leave the API's cart marked as failed; put the same lines back so the customer can retry.
     if (res.status !== 401 && res.status !== 0 && cart) {
       const lines = cart.items.filter((l) => l.available).map((l) => ({ denominationId: l.denominationId, quantity: l.quantity }));
@@ -280,7 +324,7 @@ export default function Checkout({ locale, labels }: { locale: Locale; labels: C
   );
 
   const shell = (body: ReactNode) => (
-    <div className={s.page}>
+    <div className={s.page} data-clarity-mask="True">
       {header}
       {body}
     </div>
@@ -380,12 +424,12 @@ export default function Checkout({ locale, labels }: { locale: Locale; labels: C
             {notice ? <div className={s.notice} role="status"><Icon name="info" /><div>{t.items.changed}</div></div> : null}
 
             {/* 1. Items */}
-            <section className={`${s.sec} ${regionOk && cart.canCheckout ? s.ok : ""}`}>
+            <section className={`${s.sec} ${cart.canCheckout ? s.ok : ""}`}>
               <header className={s.secH}>
                 <span className={s.num}>1</span>
                 <div>
                   <h2>{t.items.title}</h2>
-                  <p>{fmtCount(t.items.sub, cart.itemCount, locale)}</p>
+                  <p>{fmtCount(t.items.sub, cart.itemCount, locale)}{stockChecking ? ` · ${t.items.checkingStock}` : ""}</p>
                 </div>
                 <Link href={`${routes.home(locale)}#bestsellers`} className={s.edit}>{t.items.addMore}</Link>
               </header>
@@ -394,6 +438,7 @@ export default function Checkout({ locale, labels }: { locale: Locale; labels: C
                   {lines.map((l) => {
                     const region = regionName(l.region);
                     const isWorking = working === l.denominationId;
+                    const out = soldOut.has(l.denominationId);
                     if (!l.available || l.unitPrice === undefined || !l.brand || !l.category) {
                       return (
                         <div key={l.denominationId} className={`${s.item} ${isWorking ? s.working : ""}`}>
@@ -405,9 +450,8 @@ export default function Checkout({ locale, labels }: { locale: Locale; labels: C
                         </div>
                       );
                     }
-                    const max = Math.min(cart.qtyLimit, 500);
                     return (
-                      <div key={l.denominationId} className={`${s.item} ${isWorking ? s.working : ""}`}>
+                      <div key={l.denominationId} className={`${s.item} ${isWorking ? s.working : ""} ${out ? s.itemOut : ""}`}>
                         <div><GiftCard brandSlug={l.brand.slug} brandName={l.brand.name} categorySlug={l.category.slug} faceValue={l.faceValue ?? null} image={l.image} seed={l.slug} /></div>
                         <div>
                           <div className={s.itemN}>{l.name}</div>
@@ -416,6 +460,9 @@ export default function Checkout({ locale, labels }: { locale: Locale; labels: C
                             <span>{t.items.digital}</span>
                             <span>{withAmount(t.items.each, price(l.unitPrice), "price")}</span>
                           </div>
+                          {out ? (
+                            <div className={s.outTag}><Icon name="alert" className="i-sm" /><b>{t.items.outOfStock}</b></div>
+                          ) : null}
                         </div>
                         <div className={s.itemR}>
                           <div className={s.itemPr}>
@@ -423,24 +470,21 @@ export default function Checkout({ locale, labels }: { locale: Locale; labels: C
                             {l.unitPriceBeforeDiscount ? <s className="tabular">{price(l.unitPriceBeforeDiscount * l.quantity)}</s> : null}
                           </div>
                           <div className={s.itemAct}>
-                            <div className={s.qty}>
-                              <button type="button" aria-label={labels.a11y.decrease} disabled={l.quantity < 2 || isWorking} onClick={() => void setQty(l, l.quantity - 1)}><Icon name="minus" className="i-sm" /></button>
-                              <span aria-live="polite">{l.quantity}</span>
-                              <button type="button" aria-label={labels.a11y.increase} title={fmt(t.items.limit, { n: max })} disabled={l.quantity >= max || isWorking} onClick={() => void setQty(l, l.quantity + 1)}><Icon name="plus" className="i-sm" /></button>
-                            </div>
-                            <button type="button" className={s.rm} onClick={() => void remove(l)}>{t.items.remove}</button>
+                            {out ? null : <span className={`${s.qtyRo} tabular`} title={fmt(t.items.qtyLabel, { n: l.quantity })}>× {l.quantity}</span>}
+                            {out ? null : (
+                              <Link href={routes.product(locale, l.slug ?? "")} className={s.iconBtn} aria-label={t.items.change} title={t.items.change}>
+                                <Icon name="edit" className="i-sm" />
+                              </Link>
+                            )}
+                            <button type="button" className={`${s.iconBtn} ${s.iconDanger}`} aria-label={t.items.remove} title={t.items.remove} onClick={() => void remove(l)}>
+                              <Icon name="trash" className="i-sm" />
+                            </button>
                           </div>
                         </div>
                       </div>
                     );
                   })}
                 </div>
-                <label ref={regionRef} className={`${s.check} ${s.regionBox} ${regionBad && !regionOk ? s.bad : ""}`}>
-                  <input type="checkbox" checked={regionOk} onChange={(e) => { setRegionOk(e.target.checked); setRegionBad(false); }} />
-                  <span className={s.box} />
-                  <span><b>{t.region.lead}</b> {t.region.body}</span>
-                </label>
-                <div className={`${s.fieldErr} ${regionBad && !regionOk ? s.on : ""}`}><Icon name="alert" className="i-sm" />{t.region.required}</div>
               </div>
             </section>
 
@@ -466,17 +510,20 @@ export default function Checkout({ locale, labels }: { locale: Locale; labels: C
                 ) : methods.list.length === 0 ? (
                   <p>{t.pay.noMethods}</p>
                 ) : (
+                  <>
+                  {soldOut.size > 0 ? <p className={s.blockedNote}><Icon name="alert" className="i-sm" />{t.pay.blockedByStock}</p> : null}
                   <div className={s.opts} role="radiogroup" aria-label={t.pay.groupLabel}>
                     {methods.list.map((m) => {
-                      const on = selected === m.id && !m.disabled;
+                      const locked = m.disabled || soldOut.size > 0;
+                      const on = selected === m.id && !locked;
                       const st = settings[m.id];
                       const sub: ReactNode = m.disabled
                         ? m.msg || t.pay.off
                         : m.balance != null ? withAmount(t.pay.balance, price(m.balance)) : m.balanceLabel ? withAmount(t.pay.balance, m.balanceLabel) : null;
                       return (
-                        <div key={m.id} className={`${s.optWrap} ${on ? s.sel : ""} ${m.disabled ? s.off : ""}`}>
+                        <div key={m.id} className={`${s.optWrap} ${on ? s.sel : ""} ${locked ? s.off : ""}`}>
                           <label className={s.opt}>
-                            <input type="radio" name="pay" value={m.id} checked={on} disabled={m.disabled} onChange={() => choose(m)} />
+                            <input type="radio" name="pay" value={m.id} checked={on} disabled={locked} onChange={() => choose(m)} />
                             <span className={s.radio} />
                             <span className={s.optL}>
                               <b>{m.name}</b>
@@ -508,6 +555,7 @@ export default function Checkout({ locale, labels }: { locale: Locale; labels: C
                       );
                     })}
                   </div>
+                  </>
                 )}
               </div>
             </section>
@@ -529,7 +577,7 @@ export default function Checkout({ locale, labels }: { locale: Locale; labels: C
                       <GiftCard brandSlug={l.brand!.slug} brandName={l.brand!.name} categorySlug={l.category!.slug} faceValue={l.faceValue ?? null} image={l.image} seed={l.slug} />
                       {l.quantity > 1 ? <span className={s.q}>{l.quantity}</span> : null}
                     </div>
-                    <div><b>{l.name}</b><small>{regionName(l.region) ?? ""}</small></div>
+                    <div><b>{l.name}</b><small className="tabular">{[regionName(l.region), `${l.quantity} × ${price(l.unitPrice ?? 0)}`].filter(Boolean).join(" · ")}</small></div>
                     <span className={`${s.pr} tabular`}>{price(l.lineTotal ?? 0)}</span>
                   </div>
                 ))}
@@ -537,7 +585,6 @@ export default function Checkout({ locale, labels }: { locale: Locale; labels: C
               <div className={s.lines}>
                 <div><span>{t.summary.subtotal}</span><span className="tabular">{price(subtotal)}</span></div>
                 {fees ? <div><span>{fees.feesLabel || ""}</span><span className="tabular">{price(fees.fees)}</span></div> : null}
-                <div><span>{t.summary.delivery}</span><span className={s.free}>{t.summary.deliveryValue}</span></div>
               </div>
               <div className={s.tot}><span>{t.summary.total}</span><b className="tabular">{price(total)}</b></div>
               {showUsdNote ? <p className={s.usd}>{withAmount(t.summary.chargedUsd, usd(total))}</p> : null}

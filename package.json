@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "card": "tsx scripts/card/cli.ts",
-    "test:seo": "tsx --test tests/seo/*.test.ts"
+    "test:seo": "tsx --test tests/seo/*.test.ts",
+    "test:analytics": "tsx --test tests/analytics/*.test.ts"
   },
   "dependencies": {
     "@fingerprintjs/fingerprintjs": "5.2.0",

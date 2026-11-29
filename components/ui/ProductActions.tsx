@@ -4,6 +4,7 @@ import { useState } from "react";
 import Icon from "./Icon";
 import { useSite, type CartProduct } from "@/components/providers/SiteProvider";
 import { useWish } from "./useWish";
+import { addToCart as trackAddToCart, itemOfProduct } from "@/lib/analytics/gtag";
 
 type AddProps = {
   product: CartProduct;
@@ -21,6 +22,7 @@ export function AddToCartButton({ product, labels, className = "add-btn", compac
       className={`${className}${added ? " added" : ""}`}
       onClick={() => {
         addToCart(product);
+        trackAddToCart(itemOfProduct(product, 1));
         setAdded(true);
         setTimeout(() => setAdded(false), 1600);
         toast({ title: labels.addedTitle, sub: product.name, product, action: { label: labels.viewCart, run: () => openDrawer("cart") } });

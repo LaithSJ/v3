@@ -220,7 +220,7 @@ export default function TopupForm({ page, pay, locale, t }: { page: TopupPage; p
   const methodLabel = effective === "binance" ? t.pay.binance : t.pay.wallet;
 
   return (
-    <form onSubmit={onReview} noValidate>
+    <form onSubmit={onReview} noValidate data-clarity-mask="True">
       <div className={s.layout}>
         <div className={s.steps}>
           {/* 1. amount */}

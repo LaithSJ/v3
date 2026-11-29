@@ -63,3 +63,12 @@ export const forgotSchema = z.object({ locale, email, turnstile_token: token.opt
 export const resetPinSchema = z.object({ locale, email, token: code, secret: z.string().max(40).optional() }).strict();
 export const resetSchema = z.object({ locale, email, token: code, secret: z.string().max(40).optional(), password }).strict();
 export const localeOnly = z.object({ locale }).strict();
+
+// Second step of a sign-in. The one-use id is NOT in the body: it is in an httpOnly cookie only this server reads.
+const recovery = z.string().trim().min(8).max(20).regex(/^[A-Za-z0-9 -]+$/);
+export const twoFactorVerifySchema = z.union([
+  z.object({ locale, code, turnstile_token: token.optional() }).strict(),
+  z.object({ locale, recoveryCode: recovery, turnstile_token: token.optional() }).strict(),
+]) as unknown as z.ZodType<{ locale: "en" | "ar"; code?: string; recoveryCode?: string; turnstile_token?: string }>;
+export const twoFactorConfirmSchema = z.object({ locale, code, turnstile_token: token.optional() }).strict();
+export const twoFactorPinSchema = z.object({ locale, pin: code, turnstile_token: token.optional() }).strict();

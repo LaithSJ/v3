@@ -15,6 +15,7 @@ import { categoryIcon } from "@/lib/category-icon";
 import { routes } from "@/lib/routes";
 import { LOCALES } from "@/i18n/config";
 import { fmt } from "@/i18n/fmt";
+import { addToCart as trackAddToCart, itemOfProduct } from "@/lib/analytics/gtag";
 import type { Dictionary } from "@/i18n/dictionaries";
 import s from "./Chrome.module.css";
 
@@ -211,7 +212,7 @@ function CartDrawer({ t }: { t: OverlayLabels }) {
                       <div className={s.qty}>
                         <button type="button" aria-label={t.a11y.decrease} onClick={() => setQty(l.id, l.qty - 1)}><Icon name="minus" /></button>
                         <span aria-live="polite">{l.qty}</span>
-                        <button type="button" aria-label={t.a11y.increase} onClick={() => setQty(l.id, l.qty + 1)}><Icon name="plus" /></button>
+                        <button type="button" aria-label={t.a11y.increase} onClick={() => { setQty(l.id, l.qty + 1); trackAddToCart(itemOfProduct(l, 1)); }}><Icon name="plus" /></button>
                       </div>
                       <span className={`${s.ciPrice} tabular`}>{price(l.price * l.qty)}</span>
                     </div>

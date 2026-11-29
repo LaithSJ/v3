@@ -27,5 +27,7 @@ export function formatCount(n: number, locale: Locale): string {
 /** Counts shown as "1,300+": rounded down to a friendly step so the claim stays true. */
 export function formatCountPlus(n: number, locale: Locale): string {
   const step = n >= 1000 ? 100 : n >= 100 ? 10 : 1;
-  return `${formatCount(Math.floor(n / step) * step, locale)}+`;
+  const text = `${formatCount(Math.floor(n / step) * step, locale)}+`;
+  // In right-to-left text a trailing "+" would jump to the left of the number ("+1,400"): isolate it as one left-to-right unit.
+  return locale === "ar" ? `\u2066${text}\u2069` : text;
 }

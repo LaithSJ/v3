@@ -3,11 +3,12 @@ import type { z } from "zod";
 import { guardedJson } from "./guard";
 import { authCall, visitorFor, type Upstream } from "./upstream";
 import { writeSession } from "./session";
+import { clearChallenge, writeChallenge } from "./challenge";
 import type { Locale } from "@/i18n/config";
 
 const NO_STORE = { "Cache-Control": "no-store" };
 /** The only `data` keys the browser ever receives from the backend. Tokens and anything else are dropped. */
-const SAFE_DATA = ["turnstile_required", "site_key", "rules", "verified", "requires_2fa"] as const;
+const SAFE_DATA = ["turnstile_required", "site_key", "rules", "verified", "requires_2fa", "sent", "resetAt"] as const;
 
 export type AuthBody = { ok: boolean; code: number; message: string | null; data: Record<string, unknown> };
 
@@ -48,6 +49,13 @@ export async function proxyPost<S extends z.ZodType<{ locale: Locale }>>(
 
   const { locale, ...body } = parsed.data as { locale: Locale } & Record<string, unknown>;
   const up = await authCall(path, { locale, body, visitor: await visitorFor(request.headers) });
+  // A correct password (or Google proof) that still needs a second step: no session. The one-use id stays in an httpOnly cookie,
+  // the browser only learns which step comes next.
+  const step = up.data.twoFactor;
+  if (up.status === 428 && (step === "required" || step === "enrol") && typeof up.data.challenge === "string") {
+    await writeChallenge(up.data.challenge, Number(up.data.expiresIn) || 300);
+    return reply({ ok: false, code: up.code, message: null, data: { twoFactor: step } }, 428);
+  }
   if (up.ok && onOk) {
     const custom = await onOk(up, parsed.data);
     if (custom) return custom;
@@ -59,10 +67,11 @@ export async function proxyPost<S extends z.ZodType<{ locale: Locale }>>(
  * A successful sign-in answer (password, Google or passkey): the backend's JWT goes into the httpOnly
  * session cookie here and is never sent on; the browser gets the minimal user only.
  */
-export async function startSession(up: Upstream): Promise<Response> {
+export async function startSession(up: Upstream, extra: Record<string, unknown> = {}): Promise<Response> {
   const token = typeof up.data.token === "string" ? up.data.token : null;
   const user = up.data.user as { id?: number; name?: string; email?: string; balance?: number } | undefined;
   if (!token || !user?.id) return reply({ ok: false, code: 0, message: null, data: {} }, 502);
   await writeSession(token, Number(up.data.expiresIn) || 0);
-  return reply({ ok: true, code: 0, message: null, data: { user: { id: user.id, name: user.name ?? "", email: user.email ?? "", balance: user.balance ?? 0 } } });
+  await clearChallenge(); // a finished sign-in leaves no second-step id behind
+  return reply({ ok: true, code: 0, message: null, data: { ...extra, user: { id: user.id, name: user.name ?? "", email: user.email ?? "", balance: user.balance ?? 0 } } });
 }

@@ -8,8 +8,10 @@ export type AuthResult = {
   ok: boolean;
   code: number;
   message: string | null;
-  data: { turnstile_required?: boolean; site_key?: string; rules?: string[]; verified?: boolean; retryAfter?: number; user?: AuthUser } & Record<string, unknown>;
+  data: { turnstile_required?: boolean; site_key?: string; rules?: string[]; verified?: boolean; retryAfter?: number; user?: AuthUser; twoFactor?: TwoFactorStep; recoveryCodes?: string[]; otpauthUri?: string; secret?: string; qr?: string; resetAt?: string } & Record<string, unknown>;
 };
+/** What a half-finished sign-in needs next: the authenticator's code, or setting the app up first. */
+export type TwoFactorStep = "required" | "enrol";
 export type AuthUser = { id: number; name: string; email: string; balance: number };
 
 /** POST to our own /api/auth/* (same origin; the session cookie is httpOnly and never visible here). */

@@ -9,6 +9,8 @@ import Price from "@/components/ui/Price";
 import ProductCard, { regionLabel, type ProductLabels } from "@/components/ui/ProductCard";
 import Gallery from "@/components/pdp/Gallery";
 import DenomList from "@/components/pdp/DenomList";
+import { StockBadge, StockScope } from "@/components/pdp/StockScope";
+import { KeepScrollLink, RestoreScroll } from "@/components/pdp/KeepScroll";
 import BuyBox, { Tools } from "@/components/pdp/BuyBox";
 import DetailTabs from "@/components/pdp/DetailTabs";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
@@ -102,6 +104,7 @@ async function Product({ params }: { params: Params }) {
 
   return (
     <>
+      <RestoreScroll />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structuredData(data, locale, dict, url)) }} />
 
       <nav className={s.crumbs} aria-label="Breadcrumb">
@@ -117,6 +120,7 @@ async function Product({ params }: { params: Params }) {
       <div className={s.pdp}>
         <Gallery product={p} t={t} accent={style.swatch} />
 
+        <StockScope>
         <div className={s.buy}>
           <div className={s.top}>
             <div className={s.brandRow}>
@@ -131,7 +135,7 @@ async function Product({ params }: { params: Params }) {
             <Tools t={t} signIn={dict.cart.wishlistSignIn} name={p.name} productId={p.id} />
           </div>
 
-          <h1 className={s.title}>{p.name}</h1>
+          <h1 className={s.title}>{p.name}<StockBadge label={t.outOfStock} /></h1>
 
           {data.regions.length ? (
             <div className={s.sec}>
@@ -184,6 +188,7 @@ async function Product({ params }: { params: Params }) {
             <div className={s.rbBody}><Redeem html={data.redeem} t={t} /></div>
           </details>
         </div>
+        </StockScope>
       </div>
 
       <DetailTabs
@@ -223,10 +228,10 @@ function RegionPicker({ regions, current, locale, dict }: { regions: ProductPage
   const chip = (r: ProductPage["regions"][number]) => {
     const on = r.code === current;
     return (
-      <Link key={r.code ?? "none"} href={routes.product(locale, r.slug)} role="radio" aria-checked={on} className={`${s.regChip} ${on ? s.regOn : ""}`} scroll={false}>
+      <KeepScrollLink key={r.code ?? "none"} href={routes.product(locale, r.slug)} role="radio" aria-checked={on} className={`${s.regChip} ${on ? s.regOn : ""}`}>
         <span className={s.code}>{r.code === "GLOBAL" ? <Icon name="globe" className="i-xs" /> : (r.code ?? "–")}</span>
         {r.code ? regionLabel(r.code, dict.regions) : t.noRegion}
-      </Link>
+      </KeepScrollLink>
     );
   };
   const first = regions.filter((r, i) => i < REGIONS_SHOWN || r.code === current);

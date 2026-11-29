@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Icon from "@/components/ui/Icon";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { formatPrice, USD } from "@/lib/format";
+import { gaItem, once, purchase } from "@/lib/analytics/gtag";
 import { routes } from "@/lib/routes";
 import { itemLabel } from "@/lib/topup/label";
 import { orderOnlySchema, type OrderStatus, type TopupOrder } from "@/lib/topup/schemas";
@@ -49,6 +50,15 @@ export default function OrderView({ initial, locale, t, supportHref }: { initial
     return () => clearTimeout(id);
   }, [order.status, order.number, locale, stopped, refresh]);
 
+  // analytics: one `purchase` when the top-up is delivered (fresh orders only, once per order number in this browser). No player id, no account fields.
+  useEffect(() => {
+    if (order.status !== "completed" || order.currency.toUpperCase() !== "USD" || !(order.price > 0)) return;
+    const at = Date.parse(order.completedAt ?? order.createdAt ?? "");
+    if (Number.isFinite(at) && Math.abs(Date.now() - at) > 48 * 3600 * 1000) return;
+    const qty = Math.max(1, order.quantity);
+    once(`ga_purchase_${order.number}`, () => purchase(order.number, order.price, [gaItem({ id: `topup-${order.brand?.slug ?? "item"}`, name: order.name ?? "Direct top-up", brandName: order.brand?.name ?? "", categoryName: "Direct top-up", price: order.price / qty, quantity: qty })]), "local");
+  }, [order.status, order.number, order.currency, order.price, order.quantity, order.name, order.brand, order.completedAt, order.createdAt]);
+
   const st = order.status;
   const tone = st === "completed" ? "ok" : st === "failed" ? "bad" : st === "refunded" ? "ref" : "spin";
   const icon = st === "completed" ? "check" : st === "failed" ? "alert" : st === "refunded" ? "refresh" : "clock";
@@ -57,7 +67,7 @@ export default function OrderView({ initial, locale, t, supportHref }: { initial
 
   return (
     <>
-      <section className={s.statusCard} aria-labelledby="ord-title">
+      <section className={s.statusCard} aria-labelledby="ord-title" data-clarity-mask="True">
         <div className={s.statusTop}>
           <span className={`${s.statusIc} ${s[tone]} ${live ? s.spin : ""}`} aria-hidden="true"><Icon name={live ? "refresh" : icon} className="i-lg" /></span>
           <div>
@@ -79,7 +89,7 @@ export default function OrderView({ initial, locale, t, supportHref }: { initial
         </div>
       </section>
 
-      <section className={s.details} aria-labelledby="ord-details">
+      <section className={s.details} aria-labelledby="ord-details" data-clarity-mask="True">
         <h2 id="ord-details">{t.details}</h2>
         <dl className={s.lines}>
           <div><dt>{t.crumbOrder}</dt><dd dir="ltr">{order.number}</dd></div>

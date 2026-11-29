@@ -85,6 +85,7 @@ export default function Footer({ locale, dict, nav, year }: { locale: Locale; di
             <h3 id="ft-help">{t.help}</h3>
             <ul>
               <li><Link href={routes.contact(locale)}>{t.contact}</Link></li>
+              <li><Link href={routes.support(locale)}>{t.tickets}</Link></li>
               <li><Link href={routes.site(locale, "faq")}>{t.faq}</Link></li>
               <li><Link href={routes.orders(locale)}>{dict.announce.track}</Link></li>
               <li><Link href={routes.site(locale, "refund")}>{t.refund}</Link></li>

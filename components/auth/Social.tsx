@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import Icon from "@/components/ui/Icon";
 import { useAuth } from "@/components/providers/AuthProvider";
-import { authPost, deviceSignals, type AuthResult } from "@/lib/auth/client";
+import { login } from "@/lib/analytics/gtag";
+import { authPost, deviceSignals, type AuthResult, type TwoFactorStep } from "@/lib/auth/client";
 import { GOOGLE_CLIENT_ID, googleCode, preloadGoogle } from "@/lib/auth/google";
 import { isPasskeySupported, passkeySignIn } from "@/lib/auth/passkey";
 import { commonFailure, type useTurnstileGate } from "./gate";
@@ -20,7 +21,7 @@ type Kind = "google" | "passkey";
  * asks for the check, the widget appears and the visitor presses the button again (the popup and
  * the WebAuthn prompt need a fresh click, and Google's one-time code is already spent by then).
  */
-export function useSocialSignIn({ locale, t, gate, onError, onDone }: { locale: Locale; t: T; gate: ReturnType<typeof useTurnstileGate>; onError: (message: string | null) => void; onDone: () => void }) {
+export function useSocialSignIn({ locale, t, gate, onError, onDone, onTwoFactor }: { locale: Locale; t: T; gate: ReturnType<typeof useTurnstileGate>; onError: (message: string | null) => void; onDone: () => void; onTwoFactor?: (step: TwoFactorStep) => void }) {
   const { setUser } = useAuth();
   const [busy, setBusy] = useState<Kind | null>(null);
   const [passkeySupported, setPasskeySupported] = useState(false);
@@ -34,11 +35,14 @@ export function useSocialSignIn({ locale, t, gate, onError, onDone }: { locale: 
   const settle = (res: AuthResult, kind: Kind) => {
     if (res.ok && res.data.user) {
       setUser(res.data.user);
+      login(kind); // "google" | "passkey" (a Google account created here counts as a login: the API does not say which it was)
       onDone();
       return;
     }
     setBusy(null);
-    if (res.status === 428 && res.data.site_key) {
+    if (res.status === 428 && res.data.twoFactor && onTwoFactor) {
+      onTwoFactor(res.data.twoFactor); // Google proved the person; the authenticator step is still needed
+    } else if (res.status === 428 && res.data.site_key) {
       gate.require(res.data.site_key, () => {});
       onError(t.social.checkThenRetry);
     } else if (res.status === 429 || res.status === 0) onError(commonFailure(res, t));

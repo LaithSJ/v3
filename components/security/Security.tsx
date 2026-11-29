@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Icon, { type IconName } from "@/components/ui/Icon";
-import { Alert, PasswordField } from "@/components/auth/Fields";
+import { Alert, OtpInput, PasswordField } from "@/components/auth/Fields";
+import { EnrolPanel, RecoveryCodes, type Setup } from "@/components/auth/TwoFactor";
 import { passwordScore } from "@/lib/auth/client";
 import { isPasskeySupported } from "@/lib/auth/passkey";
 import { fmt } from "@/i18n/fmt";
@@ -85,6 +86,7 @@ export default function Security({ data: first, locale, t, auth, passwordFresh: 
         <div className={s.stack}>
           <PasswordCard data={data} locale={locale} t={t} auth={auth} when={when} reload={reload} />
           <PasskeysCard data={data} locale={locale} t={t} when={when} reload={reload} />
+          {data.twoFactor?.available ? <TwoFactorCard tfState={data.twoFactor} locale={locale} t={t} auth={auth} when={when} reload={reload} /> : null}
         </div>
         <div className={s.stack}>
           <IdentityCard data={data} locale={locale} t={t} />
@@ -462,6 +464,117 @@ function AccountCard({ data, t, when, methodName }: { data: SecurityData; t: T; 
         {data.createdAt ? <div><dt>{t.account.member}</dt><dd>{when(data.createdAt)}</dd></div> : null}
       </dl>
       <p style={{ color: "var(--muted)", fontSize: 13, margin: "12px 0 0" }}>{t.account.contact}</p>
+    </section>
+  );
+}
+
+// ================================================================================================= authenticator app
+
+/**
+ * Two-step verification with an authenticator app. Set it up (QR + first code, then the recovery codes once), see how many recovery codes
+ * are left and make new ones with a fresh code. There is deliberately no "turn off": a lost phone goes through the sign-in screen
+ * (recovery code, or the emailed code and a waiting period), or support.
+ */
+function TwoFactorCard({ tfState, locale, t, auth, when, reload }: { tfState: NonNullable<SecurityData["twoFactor"]>; locale: Locale; t: T; auth: Auth; when: (iso: string | null) => string; reload: () => Promise<void> }) {
+  const tf = auth.twoFactor;
+  const x = t.twoFactor;
+  const [mode, setMode] = useState<"idle" | "setup" | "renew" | "codes">("idle");
+  const [setup, setSetup] = useState<Setup | null>(null);
+  const [code, setCode] = useState("");
+  const [codes, setCodes] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [bad, setBad] = useState(false);
+  const [note, setNote] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+
+  const reason = (r: { status: number; code: number; data: { retryAfter?: number } }) => (r.code === 30101 ? tf.invalid : r.status === 429 ? tf.tooMany : tf.errorGeneric);
+
+  const begin = async () => {
+    setNote(null);
+    setBusy(true);
+    const r = await secCall<{ otpauthUri?: string; secret?: string; qr?: string }>("POST", "/2fa/setup", locale);
+    setBusy(false);
+    if (r.ok && typeof r.data.secret === "string") {
+      setSetup({ otpauthUri: String(r.data.otpauthUri ?? ""), secret: r.data.secret, qr: String(r.data.qr ?? "") });
+      setCode("");
+      setMode("setup");
+    } else setNote({ kind: "err", text: reason(r) });
+  };
+
+  const submit = async (value: string) => {
+    if (busy || value.length < 6) return;
+    setBusy(true);
+    setBad(false);
+    setNote(null);
+    const r = await secCall<{ recoveryCodes?: string[] }>("POST", mode === "setup" ? "/2fa/confirm" : "/2fa/recovery", locale, { code: value });
+    setBusy(false);
+    if (r.ok && r.data.recoveryCodes?.length) {
+      setCodes(r.data.recoveryCodes);
+      setMode("codes");
+      setCode("");
+      return;
+    }
+    setBad(r.code === 30101);
+    setCode("");
+    setNote({ kind: "err", text: reason(r) });
+  };
+
+  const finish = async () => {
+    const was = tfState.enabled;
+    setMode("idle");
+    setCodes([]);
+    setSetup(null);
+    await reload();
+    setNote({ kind: "ok", text: was ? x.doneRecovery : x.doneEnabled });
+  };
+
+  return (
+    <section className={s.card} id="two-factor" aria-labelledby="sec-two-factor">
+      <div className={s.cardHead}>
+        <h2 id="sec-two-factor"><span className={s.ic}><Icon name="shield" className="i-sm" /></span>{x.title}</h2>
+        <span className={`${s.chip} ${tfState.enabled ? s.ok : s.warn}`}>{tfState.enabled ? x.on : x.off}</span>
+      </div>
+      <p className="lead" style={{ color: "var(--muted)", fontSize: 14, margin: "6px 0 0", maxWidth: "64ch" }}>{x.lead}</p>
+      {note ? <div className={`${s.msg} ${note.kind === "ok" ? s.ok : s.err}`} role={note.kind === "ok" ? "status" : "alert"}><Icon name={note.kind === "ok" ? "check" : "alert"} className="i-sm" />{note.text}</div> : null}
+
+      {mode === "codes" ? <RecoveryCodes bare codes={codes} tf={tf} ackLabel={x.done} onAck={() => void finish()} /> : null}
+
+      {mode === "setup" ? (
+        <div>
+          <EnrolPanel setup={setup} tf={tf} t={auth} code={code} onCode={(v) => { setCode(v); setBad(false); }} onComplete={(v) => void submit(v)} invalid={bad} busy={busy} />
+          <div className={s.actions} style={{ marginTop: 14 }}>
+            <button type="button" className="btn btn-primary" onClick={() => void submit(code)} disabled={busy || code.length < 6}>{busy ? tf.busy : tf.enable}</button>
+            <button type="button" className="btn btn-ghost" onClick={() => { setMode("idle"); setSetup(null); setCode(""); }} disabled={busy}>{x.cancel}</button>
+          </div>
+        </div>
+      ) : null}
+
+      {mode === "renew" ? (
+        <div>
+          <p style={{ fontSize: 14, margin: "14px 0 0" }}>{x.renewAsk}</p>
+          <OtpInput value={code} onChange={(v) => { setCode(v); setBad(false); }} onComplete={(v) => void submit(v)} invalid={bad} t={{ verify: { title: tf.codeLabel, digit: auth.verify.digit } }} disabled={busy} />
+          <div className={s.actions} style={{ marginTop: 14 }}>
+            <button type="button" className="btn btn-primary" onClick={() => void submit(code)} disabled={busy || code.length < 6}>{busy ? tf.busy : x.renew}</button>
+            <button type="button" className="btn btn-ghost" onClick={() => { setMode("idle"); setCode(""); }} disabled={busy}>{x.cancel}</button>
+          </div>
+        </div>
+      ) : null}
+
+      {mode === "idle" ? (
+        tfState.enabled ? (
+          <div style={{ marginTop: 14, display: "grid", gap: 10 }}>
+            <small style={{ color: "var(--muted)" }}>{fmt(x.since, { when: when(tfState.confirmedAt) })} · {fmt(x.left, { n: String(tfState.recoveryLeft) })}</small>
+            {tfState.recoveryLeft <= 3 ? <div className={`${s.msg} ${s.warn}`}><Icon name="alert" className="i-sm" />{x.lowCodes}</div> : null}
+            {tfState.resetPendingUntil ? <div className={`${s.msg} ${s.warn}`} role="status"><Icon name="info" className="i-sm" />{fmt(x.pending, { when: when(tfState.resetPendingUntil) })}</div> : null}
+            <div><button type="button" className="btn btn-ghost" onClick={() => { setMode("renew"); setNote(null); }}>{x.renew}</button></div>
+            <small style={{ color: "var(--muted)" }}>{x.noOff}</small>
+          </div>
+        ) : (
+          <div style={{ marginTop: 14 }}>
+            {tfState.required ? <div className={`${s.msg} ${s.warn}`}><Icon name="info" className="i-sm" />{x.requiredNote}</div> : null}
+            <div className={s.actions} style={{ marginTop: 12 }}><button type="button" className="btn btn-primary" onClick={() => void begin()} disabled={busy}>{busy ? tf.busy : x.setUp}</button></div>
+          </div>
+        )
+      ) : null}
     </section>
   );
 }

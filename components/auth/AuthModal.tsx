@@ -68,6 +68,7 @@ export default function AuthModal({ view: initial, opener, onClose, onDone }: { 
     <dialog
       ref={dialog}
       className={s.dlg}
+      data-clarity-mask="True"
       aria-label={label}
       aria-modal="true"
       onKeyDown={onKeyDown}

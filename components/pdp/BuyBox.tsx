@@ -1,17 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Icon from "@/components/ui/Icon";
 import { useSite } from "@/components/providers/SiteProvider";
 import { useWish } from "@/components/ui/useWish";
 import { toCartProduct } from "@/components/ui/ProductCard";
 import { fmt } from "@/i18n/fmt";
+import { addToCart as trackAddToCart, itemOfProduct, viewItem } from "@/lib/analytics/gtag";
 import type { Product, Stock } from "@/lib/api/schemas";
 import type { Dictionary } from "@/i18n/dictionaries";
+import { useStockScope, type StockState } from "./StockScope";
 import s from "./Pdp.module.css";
 
 type T = Dictionary["pdp"];
-type StockState = "checking" | "in" | "out" | "unknown";
+const STOCK_DELAY_MS = 350;
 
 /**
  * Price, live stock, quantity and the buy buttons. Stock is asked live (suppliers) after the
@@ -26,21 +28,37 @@ export default function BuyBox({ product, qtyLimit, t, labels }: { product: Prod
   useEffect(() => {
     if (cartReady) setQty(Math.min(qtyLimit, Math.max(1, inCart)));
   }, [cartReady, inCart, product.id, qtyLimit]);
-  const [stock, setStock] = useState<StockState>("checking");
+  const { stock, setStock } = useStockScope();
   const [livePrice, setLivePrice] = useState(product.price);
   const [added, setAdded] = useState(false);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- another amount: forget the old answer until the new check returns
+    setStock("checking");
     const ctrl = new AbortController();
-    fetch(`/api/stock/${encodeURIComponent(product.slug)}?locale=${locale}`, { signal: ctrl.signal })
-      .then((r) => (r.ok ? (r.json() as Promise<Stock>) : Promise.reject(new Error(String(r.status)))))
-      .then((d) => {
-        setStock(d.inStock ? "in" : "out");
-        if (d.priceChanged && d.newPrice > 0) setLivePrice(d.newPrice);
-      })
-      .catch((e: Error) => e.name !== "AbortError" && setStock("unknown"));
-    return () => ctrl.abort();
-  }, [product.slug, locale]);
+    // Wait a moment before asking the supplier: someone clicking through amounts costs one check, for the amount they stop on.
+    const timer = setTimeout(() => {
+      fetch(`/api/stock/${encodeURIComponent(product.slug)}?locale=${locale}`, { signal: ctrl.signal })
+        .then((r) => (r.ok ? (r.json() as Promise<Stock>) : Promise.reject(new Error(String(r.status)))))
+        .then((d) => {
+          setStock(d.inStock ? "in" : "out");
+          if (d.priceChanged && d.newPrice > 0) setLivePrice(d.newPrice);
+        })
+        .catch((e: Error) => e.name !== "AbortError" && setStock("unknown"));
+    }, STOCK_DELAY_MS);
+    return () => {
+      clearTimeout(timer);
+      ctrl.abort();
+    };
+  }, [product.slug, locale, setStock]);
+
+  // analytics: one view_item per product page view (the ref also absorbs React's double effect run in development)
+  const viewed = useRef<number | null>(null);
+  useEffect(() => {
+    if (viewed.current === product.id) return;
+    viewed.current = product.id;
+    viewItem(itemOfProduct(product));
+  }, [product]);
 
   const item = { ...toCartProduct(product), price: livePrice };
   const out = stock === "out";
@@ -49,6 +67,8 @@ export default function BuyBox({ product, qtyLimit, t, labels }: { product: Prod
     // The selector is the quantity wanted in total: set the line to it, never add it on top of what is already there.
     if (inCart) setCartQty(item.id, qty);
     else addToCart(item, qty, qtyLimit);
+    const delta = inCart ? qty - inCart : qty; // only what this click added
+    if (delta > 0) trackAddToCart(itemOfProduct(item, delta));
     if (andCheckout) {
       openDrawer("cart");
       return;
