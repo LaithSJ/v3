@@ -26,7 +26,7 @@ export default async function SiteChrome({ locale, dict, nav, children }: { loca
       <Overlays
         t={{
           a11y: dict.a11y, drawer: dict.drawer, cart: dict.cart, tabbar: dict.tabbar, language: dict.language, account: dict.auth.account,
-          header: { topup: dict.header.topup, bestSellers: dict.header.bestSellers }, regions: dict.regions,
+          header: { topup: dict.header.topup, bestSellers: dict.header.bestSellers, anyAmount: dict.range.crumb }, regions: dict.regions,
         }}
         categories={nav.categories.map((c) => ({ slug: c.slug, name: c.name, brands: c.brands }))}
       />

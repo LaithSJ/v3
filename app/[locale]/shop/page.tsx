@@ -1,3 +1,4 @@
+import { shopper } from "@/lib/api/shopper";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -47,9 +48,9 @@ export default async function ShopPage({ searchParams }: { searchParams: SearchP
 }
 
 async function Results({ searchParams }: { searchParams: SearchParams }) {
-  const [locale, dict, raw] = await Promise.all([getLocale(), getDictionary(), searchParams]);
+  const [locale, dict, raw, who] = await Promise.all([getLocale(), getDictionary(), searchParams, shopper()]);
   const params = normaliseShopParams(raw);
-  const data = await getSearchResults(params, locale);
+  const data = await getSearchResults(params, locale, who);
   const labels: ProductLabels = {
     product: dict.product,
     cart: { addedTitle: dict.cart.addedTitle, viewCart: dict.cart.viewCart, wishlistSignIn: dict.cart.wishlistSignIn },

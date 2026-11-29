@@ -1,5 +1,6 @@
 import "server-only";
-import { isIP } from "node:net";
+import { clientIp } from "@/lib/api/country";
+import { countryOf } from "@/lib/api/visitor-country";
 import type { Locale } from "@/i18n/config";
 
 /**
@@ -8,7 +9,7 @@ import type { Locale } from "@/i18n/config";
  * the real visitor instead of this server (the backend trusts those headers only with the key).
  */
 
-export type Visitor = { ip?: string; ua?: string };
+export type Visitor = { ip?: string; ua?: string; country?: string };
 
 export type Upstream = {
   status: number;
@@ -20,17 +21,13 @@ export type Upstream = {
 };
 
 /**
- * The visitor's address, from the header our edge sets. Default is Cloudflare's CF-Connecting-IP;
- * set CLIENT_IP_HEADER (e.g. x-real-ip) for another proxy. The header is only trustworthy if the
- * origin cannot be reached except through that proxy (firewall it to Cloudflare, or have nginx
- * overwrite the header): otherwise a visitor could name any IP and dodge per-IP limits.
- * Missing or malformed: nothing is forwarded and the backend uses this server's own address.
+ * Who is calling, for the backend's rate limits, fraud checks and country rules: the visitor's address (see clientIp: only
+ * the hop our own proxy added is believed), their browser, and their country as the API worked it out from that address
+ * ("" = none the backend has a rule for). Missing address: nothing is forwarded and the backend sees this server's own.
  */
-export function visitorFrom(headers: Headers): Visitor {
-  const name = (process.env.CLIENT_IP_HEADER || "cf-connecting-ip").toLowerCase();
-  const raw = headers.get(name)?.split(",")[0]?.trim();
+export async function visitorFor(headers: Headers): Promise<Visitor> {
   const ua = headers.get("user-agent")?.trim();
-  return { ip: raw && isIP(raw) ? raw : undefined, ua: ua ? ua.slice(0, 400) : undefined };
+  return { ip: clientIp(headers), ua: ua ? ua.slice(0, 400) : undefined, country: await countryOf(headers) };
 }
 
 function config() {
@@ -40,7 +37,16 @@ function config() {
   return { base: base.replace(/\/$/, ""), key };
 }
 
-type CallOptions = { locale: Locale; method?: "GET" | "POST" | "PUT" | "DELETE"; body?: unknown; token?: string; visitor?: Visitor; timeoutMs?: number };
+type CallOptions = {
+  locale: Locale;
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+  body?: unknown;
+  /** A multipart body (a receipt picture). Used instead of `body`; the content type, with its boundary, is set by fetch. */
+  form?: FormData;
+  token?: string;
+  visitor?: Visitor;
+  timeoutMs?: number;
+};
 
 /** `/v3/auth/*`. */
 export function authCall(path: string, opts: CallOptions): Promise<Upstream> {
@@ -55,8 +61,10 @@ export async function apiCall(path: string, opts: CallOptions): Promise<Upstream
     "Accept-Language": opts.locale,
     "X-Website-Service-Key": key,
   };
-  if (opts.body !== undefined) headers["Content-Type"] = "application/json";
-  if (opts.token) headers.Authorization = `Bearer ${opts.token}`;
+  if (opts.body !== undefined && !opts.form) headers["Content-Type"] = "application/json";
+  // Always present: the visitor's JWT when signed in, empty when not.
+  headers.Authorization = opts.token ? `Bearer ${opts.token}` : "";
+  if (opts.visitor?.country !== undefined) headers["X-Website-Client-Country"] = opts.visitor.country || "ZZ";
   if (opts.visitor?.ip) headers["X-Website-Client-Ip"] = opts.visitor.ip;
   if (opts.visitor?.ua) headers["X-Website-Client-Ua"] = opts.visitor.ua;
 
@@ -64,7 +72,7 @@ export async function apiCall(path: string, opts: CallOptions): Promise<Upstream
     const res = await fetch(`${base}${path}`, {
       method: opts.method ?? "POST",
       headers,
-      body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
+      body: opts.form ?? (opts.body === undefined ? undefined : JSON.stringify(opts.body)),
       signal: AbortSignal.timeout(opts.timeoutMs ?? 20_000),
       cache: "no-store",
       redirect: "error",

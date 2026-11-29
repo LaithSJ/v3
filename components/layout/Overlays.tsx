@@ -8,6 +8,7 @@ import Icon from "@/components/ui/Icon";
 import GiftCard from "@/components/ui/GiftCard";
 import { useSite } from "@/components/providers/SiteProvider";
 import { useAuth } from "@/components/providers/AuthProvider";
+import { useWishlist } from "@/components/providers/WishlistProvider";
 import { useAuthLink, useAuthModal, useSignInPrompt } from "@/components/auth/AuthModalProvider";
 import { cardStyle } from "@/lib/card-art/style";
 import { categoryIcon } from "@/lib/category-icon";
@@ -24,7 +25,7 @@ export type OverlayLabels = {
   tabbar: Dictionary["tabbar"];
   language: Dictionary["language"];
   account: Dictionary["auth"]["account"];
-  header: Pick<Dictionary["header"], "topup" | "bestSellers">;
+  header: Pick<Dictionary["header"], "topup" | "bestSellers"> & { anyAmount: string };
   regions: Dictionary["regions"];
 };
 
@@ -112,7 +113,8 @@ function MenuDrawer({ t, categories }: { t: OverlayLabels; categories: Category[
           })}
         </div>
         <div className={s.sec}>
-          <Link href={`${routes.home(locale)}#topup`} className={`${s.mLink} ${s.mHot}`} onClick={closeDrawer}><Icon name="zap" />{t.header.topup}</Link>
+          <Link href={routes.direct(locale)} className={`${s.mLink} ${s.mHot}`} onClick={closeDrawer}><Icon name="zap" />{t.header.topup}</Link>
+          <Link href={routes.range(locale)} className={s.mLink} onClick={closeDrawer}><Icon name="card" />{t.header.anyAmount}</Link>
           <Link href={`${routes.home(locale)}#bestsellers`} className={s.mLink} onClick={closeDrawer}><Icon name="trending" />{t.header.bestSellers}</Link>
           <Link href={routes.site(locale, "faq")} className={s.mLink} onClick={closeDrawer}><Icon name="headset" />{t.drawer.help}</Link>
         </div>
@@ -143,8 +145,17 @@ function MenuDrawer({ t, categories }: { t: OverlayLabels; categories: Category[
   );
 }
 
+/** A cart note with {name}/{from}/{to} placeholders; the amounts stay left-to-right inside Arabic text and use the shop's own digits. */
+function noteText(template: string, values: Record<string, string>) {
+  return template.split(/(\{\w+\})/).map((part, i) => {
+    const key = /^\{(\w+)\}$/.exec(part)?.[1];
+    if (!key || !(key in values)) return part;
+    return key === "name" ? values[key] : <bdi key={i} className="tabular">{values[key]}</bdi>;
+  });
+}
+
 function CartDrawer({ t }: { t: OverlayLabels }) {
-  const { locale, drawer, closeDrawer, cart, cartCount, cartTotal, setQty, removeFromCart, price } = useSite();
+  const { locale, drawer, closeDrawer, cart, cartCount, cartTotal, setQty, removeFromCart, price, cartNotes, setCartNotes } = useSite();
   const open = drawer === "cart";
   const { user } = useAuth();
   const { open: openAuth, preload } = useAuthModal();
@@ -156,6 +167,23 @@ function CartDrawer({ t }: { t: OverlayLabels }) {
         <button type="button" className={s.iconBtn} aria-label={t.a11y.close} onClick={closeDrawer}><Icon name="x" /></button>
       </div>
       <div className={s.body}>
+        {cartNotes.length ? (
+          <div className={s.cartNotes} role="alert">
+            <div className={s.cnHead}>
+              <b><Icon name="info" className="i-sm" />{t.cart.notesTitle}</b>
+              <button type="button" className={s.iconBtn} aria-label={t.cart.dismiss} onClick={() => setCartNotes([])}><Icon name="x" className="i-xs" /></button>
+            </div>
+            <ul>
+              {cartNotes.map((n) => (
+                <li key={`${n.kind}-${n.id}`}>
+                  {n.kind === "price"
+                    ? noteText(t.cart.priceChanged, { name: n.name, from: price(n.from ?? 0), to: price(n.to ?? 0) })
+                    : n.name ? noteText(t.cart.removed, { name: n.name }) : t.cart.removedUnnamed}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
         {!cart.length ? (
           <div className={s.cartEmpty}>
             <div className={s.ceIc}><Icon name="bag" className="i-lg" /></div>
@@ -167,16 +195,18 @@ function CartDrawer({ t }: { t: OverlayLabels }) {
           <>
             <div className={s.shipBar}><Icon name="zap" />{t.cart.instantBar}</div>
             {cart.map((l) => {
+              const note = cartNotes.find((n) => n.kind === "price" && n.id === l.id);
               const region = l.region ? ((t.regions as Record<string, string>)[l.region] ?? l.region) : null;
               return (
                 <div key={l.id} className={s.ci}>
-                  <div><GiftCard brandSlug={l.brand.slug} brandName={l.brand.name} categorySlug={l.category.slug} faceValue={l.faceValue} seed={l.slug} /></div>
+                  <div><GiftCard brandSlug={l.brand.slug} brandName={l.brand.name} categorySlug={l.category.slug} faceValue={l.faceValue} image={l.image} seed={l.slug} /></div>
                   <div>
                     <div className={s.ciName}>{l.name}</div>
                     <div className={s.ciMeta}>
                       {region ? <span className="region"><Icon name="globe" />{region}</span> : null}
                       <span>{t.cart.digital}</span>
                     </div>
+                    {note ? <div className={s.ciChanged}>{fmt(t.cart.wasPrice, { from: price(note.from ?? 0) })}</div> : null}
                     <div className={s.ciRow}>
                       <div className={s.qty}>
                         <button type="button" aria-label={t.a11y.decrease} onClick={() => setQty(l.id, l.qty - 1)}><Icon name="minus" /></button>
@@ -200,7 +230,7 @@ function CartDrawer({ t }: { t: OverlayLabels }) {
           <div className={s.line}><span>{t.cart.delivery}</span><span>{t.cart.deliveryValue}</span></div>
           <div className={`${s.line} ${s.total}`}><span>{t.cart.total}</span><span className="tabular">{price(cartTotal)}</span></div>
           <Link
-            href={routes.checkout(locale)}
+            href={routes.checkoutReview(locale)}
             className="btn btn-primary"
             onMouseEnter={user === null ? preload : undefined}
             onFocus={user === null ? preload : undefined}
@@ -209,7 +239,7 @@ function CartDrawer({ t }: { t: OverlayLabels }) {
               // signed out: ask for the account here and carry on to checkout afterwards, instead of bouncing through a login page
               if (user !== null || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
               e.preventDefault();
-              openAuth("login", { next: routes.checkout(locale) });
+              openAuth("login", { next: routes.checkoutReview(locale) });
             }}
           ><Icon name="lock" className="i-sm" />{t.cart.checkout}
           </Link>
@@ -227,7 +257,7 @@ function Toasts({ t }: { t: OverlayLabels }) {
       {toasts.map((x) => (
         <div key={x.id} className={s.toast}>
           {x.product ? (
-            <div className={s.tArt}><GiftCard brandSlug={x.product.brand.slug} brandName={x.product.brand.name} categorySlug={x.product.category.slug} faceValue={x.product.faceValue} seed={x.product.slug} /></div>
+            <div className={s.tArt}><GiftCard brandSlug={x.product.brand.slug} brandName={x.product.brand.name} categorySlug={x.product.category.slug} faceValue={x.product.faceValue} image={x.product.image} seed={x.product.slug} /></div>
           ) : (
             <span className={s.tIc}><Icon name="info" /></span>
           )}
@@ -246,7 +276,10 @@ function Toasts({ t }: { t: OverlayLabels }) {
 function TabBar({ t }: { t: OverlayLabels }) {
   const { locale, openDrawer, cartCount } = useSite();
   const signInPrompt = useSignInPrompt();
+  const { user } = useAuth();
+  const { count: wishCount } = useWishlist();
   const pathname = usePathname();
+  const wishHref = routes.favorites(locale);
   return (
     <nav className={s.tabbar} aria-label={t.a11y.quickNav}>
       <Link href={routes.home(locale)} className={pathname === routes.home(locale) ? s.tabSel : ""} aria-current={pathname === routes.home(locale) ? "page" : undefined}>
@@ -254,7 +287,14 @@ function TabBar({ t }: { t: OverlayLabels }) {
       </Link>
       <button type="button" onClick={() => openDrawer("menu")}><Icon name="grid" />{t.tabbar.categories}</button>
       <button type="button" onClick={() => window.dispatchEvent(new Event("egiftly:search"))}><Icon name="search" />{t.tabbar.search}</button>
-      <button type="button" onClick={() => signInPrompt(t.cart.wishlistSignIn)}><Icon name="heart" />{t.tabbar.wishlist}</button>
+      {user ? (
+        <Link href={wishHref} prefetch={false} className={pathname === wishHref ? s.tabSel : ""} aria-current={pathname === wishHref ? "page" : undefined}>
+          <Icon name="heart" />{t.tabbar.wishlist}
+          <span className={`badge ${wishCount ? "show" : ""}`} aria-hidden="true">{wishCount}</span>
+        </Link>
+      ) : (
+        <button type="button" onClick={() => signInPrompt(t.cart.wishlistSignIn)}><Icon name="heart" />{t.tabbar.wishlist}</button>
+      )}
       <button type="button" onClick={() => openDrawer("cart")}>
         <Icon name="bag" />{t.tabbar.cart}
         <span className={`badge ${cartCount ? "show" : ""}`} aria-hidden="true">{cartCount}</span>

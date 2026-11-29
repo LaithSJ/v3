@@ -2,8 +2,7 @@ import Link from "next/link";
 import GiftCard from "@/components/ui/GiftCard";
 import Icon from "@/components/ui/Icon";
 import Price from "@/components/ui/Price";
-import { AddToCartButton } from "@/components/ui/ProductActions";
-import { regionLabel, toCartProduct, type ProductLabels } from "@/components/ui/ProductCard";
+import { regionLabel, type ProductLabels } from "@/components/ui/ProductCard";
 import Countdown from "./Countdown";
 import SectionHead from "./SectionHead";
 import { routes } from "@/lib/routes";
@@ -31,7 +30,7 @@ export default function Offers({ offers, locale, t, labels }: { offers: Home["of
           <div className={s.campaignCards} aria-hidden="true">
             {deals.slice(0, 2).map((p, i) => (
               <div key={p.id} className={`${s.cc} ${i ? s.cc2 : s.cc1}`}>
-                <GiftCard brandSlug={p.brand.slug} brandName={p.brand.name} categorySlug={p.category.slug} faceValue={p.faceValue} seed={p.slug} />
+                <GiftCard brandSlug={p.brand.slug} brandName={p.brand.name} categorySlug={p.category.slug} faceValue={p.faceValue} image={p.image} seed={p.slug} />
               </div>
             ))}
           </div>
@@ -44,13 +43,13 @@ export default function Offers({ offers, locale, t, labels }: { offers: Home["of
               <article key={p.id} className={s.deal}>
                 <div className={s.dealArt}>
                   <span className="pc-badge">{fmt(labels.product.off, { n: p.discountPercent! })}</span>
-                  <GiftCard brandSlug={p.brand.slug} brandName={p.brand.name} categorySlug={p.category.slug} faceValue={p.faceValue} seed={p.slug} />
+                  <GiftCard brandSlug={p.brand.slug} brandName={p.brand.name} categorySlug={p.category.slug} faceValue={p.faceValue} image={p.image} seed={p.slug} />
                 </div>
                 <div>
                   {region ? <div className="pc-meta"><span className="region"><Icon name="globe" />{region}</span></div> : null}
                   <h3 className="pc-name"><Link href={routes.product(locale, p.slug)}>{p.name}</Link></h3>
                   <div className="price"><Price usd={p.price} as="b" />{p.priceBeforeDiscount ? <Price usd={p.priceBeforeDiscount} as="s" /> : null}</div>
-                  <AddToCartButton product={toCartProduct(p)} labels={{ add: labels.product.addToCart, added: labels.product.added, addedTitle: labels.cart.addedTitle, viewCart: labels.cart.viewCart }} />
+                  <Link href={routes.product(locale, p.slug)} className="add-btn" aria-label={`${labels.product.view}: ${p.name}`}><span>{labels.product.view}</span><Icon name="arrow-right" className="flip" /></Link>
                 </div>
               </article>
             );

@@ -23,7 +23,7 @@ export default function Categories({ categories, locale, t }: { categories: Home
               <span className={s.catIc}><Icon name={categoryIcon(c.slug)} /></span>
               {c.brands.slice(0, 2).map((b, i) => (
                 <div key={b.slug} className={i === 0 ? s.m1 : s.m2}>
-                  <GiftCard brandSlug={b.slug} brandName={b.name} categorySlug={c.slug} />
+                  <GiftCard brandSlug={b.slug} brandName={b.name} categorySlug={c.slug} image={b.image} />
                 </div>
               ))}
             </div>

@@ -1,0 +1,23 @@
+/* The account area's frame: horizontal tabs above the page (they scroll sideways when they do not fit). Logical properties only (RTL). */
+.shell { background: var(--soft); min-height: 70vh; padding-block: 20px 72px; --acc-tint: #F4EFFA; --acc-tint-ink: #4F3578; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.content { min-width: 0; }
+
+.nav { border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.nav::-webkit-scrollbar { display: none; }
+.nav ul { list-style: none; margin: 0; padding: 0 0 8px; display: flex; align-items: center; gap: 4px; width: max-content; min-width: 100%; }
+.nav a, .off { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; color: #27314A; font-weight: 500; white-space: nowrap; }
+.nav a:hover { background: #fff; }
+.nav a[aria-current="page"] { background: var(--acc-tint); color: var(--acc-tint-ink); font-weight: 650; }
+.nav a:focus-visible { outline: 2px solid var(--brand-1); outline-offset: 2px; }
+.off { color: var(--muted-2); cursor: default; }
+.off small { font-size: 11px; font-weight: 600; background: var(--soft-2); color: var(--muted); border-radius: 999px; padding: 1px 8px; }
+.sep { align-self: stretch; border-inline-start: 1px solid var(--line); margin: 6px 6px; width: 0; }
+
+@media (max-width: 880px) {
+  .nav { margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
+  .nav a, .off { background: #fff; border: 1px solid var(--line); padding: 7px 14px; }
+  .nav a[aria-current="page"] { border-color: var(--brand-1); background: var(--acc-tint); }
+  .off small { display: none; }
+  .sep { display: none; }
+}

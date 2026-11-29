@@ -2,7 +2,7 @@ import Link from "next/link";
 import GiftCard from "./GiftCard";
 import Icon from "./Icon";
 import Price from "./Price";
-import { AddToCartButton, WishButton } from "./ProductActions";
+import { WishButton } from "./ProductActions";
 import { cardStyle } from "@/lib/card-art/style";
 import { routes } from "@/lib/routes";
 import { fmt } from "@/i18n/fmt";
@@ -22,7 +22,7 @@ export const regionLabel = (code: string | null, regions: Dictionary["regions"])
 
 export const toCartProduct = (p: Product) => ({
   id: p.id, slug: p.slug, name: p.name, brand: p.brand, category: p.category,
-  faceValue: p.faceValue, region: p.region, price: p.price, priceBeforeDiscount: p.priceBeforeDiscount,
+  faceValue: p.faceValue, image: p.image, region: p.region, price: p.price, priceBeforeDiscount: p.priceBeforeDiscount,
 });
 
 export default function ProductCard({ product: p, locale, t }: { product: Product; locale: Locale; t: ProductLabels }) {
@@ -32,9 +32,9 @@ export default function ProductCard({ product: p, locale, t }: { product: Produc
     <article className={styles.pc} style={{ ["--glow" as string]: cardStyle(p.brand.slug, p.brand.name, p.category.slug).accent }}>
       <div className={styles.media}>
         {p.discountPercent ? <span className="pc-badge">{fmt(t.product.off, { n: p.discountPercent })}</span> : null}
-        <WishButton label={t.product.save} signInMessage={t.cart.wishlistSignIn} />
+        <WishButton productId={p.id} name={p.name} label={t.product.save} signInMessage={t.cart.wishlistSignIn} />
         <Link className={styles.art} href={href} tabIndex={-1} aria-hidden="true">
-          <GiftCard brandSlug={p.brand.slug} brandName={p.brand.name} categorySlug={p.category.slug} faceValue={p.faceValue} seed={p.slug} />
+          <GiftCard brandSlug={p.brand.slug} brandName={p.brand.name} categorySlug={p.category.slug} faceValue={p.faceValue} image={p.image} seed={p.slug} />
         </Link>
         <span className={styles.instant}><Icon name="zap" />{t.product.instant}</span>
       </div>
@@ -49,10 +49,9 @@ export default function ProductCard({ product: p, locale, t }: { product: Produc
             <Price usd={p.price} as="b" />
             {p.priceBeforeDiscount ? <Price usd={p.priceBeforeDiscount} as="s" /> : null}
           </div>
-          <AddToCartButton
-            product={toCartProduct(p)}
-            labels={{ add: t.product.addToCart, added: t.product.added, addedTitle: t.cart.addedTitle, viewCart: t.cart.viewCart }}
-          />
+          <Link href={href} className="add-btn" aria-label={`${t.product.view}: ${p.name}`}>
+            <span>{t.product.view}</span><Icon name="arrow-right" className="flip" />
+          </Link>
         </div>
       </div>
     </article>

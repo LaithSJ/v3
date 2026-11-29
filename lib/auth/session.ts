@@ -8,7 +8,8 @@ import { cookies } from "next/headers";
  * sibling subdomains cannot set or overwrite it.
  */
 const PROD = process.env.NODE_ENV === "production";
-export const SESSION_COOKIE = PROD ? "__Host-egiftly_session" : "egiftly_session";
+export { SESSION_COOKIE } from "./cookie";
+import { SESSION_COOKIE } from "./cookie";
 /** Browser-side lifetime. The backend's own token may live longer; this is the cap we honour. */
 const MAX_AGE = 14 * 24 * 60 * 60;
 

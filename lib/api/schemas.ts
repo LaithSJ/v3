@@ -18,13 +18,14 @@ export const productSchema = z.object({
 });
 export type Product = z.infer<typeof productSchema>;
 
-const brandRef = z.object({ slug: z.string(), name: z.string() });
+const brandRef = z.object({ slug: z.string(), name: z.string(), image: z.string().nullable().optional() });
 
 const brandTile = z.object({
   slug: z.string(),
   name: z.string(),
   categorySlug: z.string(),
   productCount: z.number(),
+  image: z.string().nullable().optional(),
 });
 export type BrandTile = z.infer<typeof brandTile>;
 
@@ -60,6 +61,20 @@ export const homeSchema = z.object({
       brands: z.array(brandTile.extend({ fromPrice: z.number().nullable() })),
     }),
   ),
+  denominationSections: z
+    .array(
+      z.object({
+        kind: z.enum(["brand", "region", "budget"]),
+        key: z.string(),
+        name: z.string().nullable(),
+        brand: brandTile.nullable(),
+        region: z.string().nullable(),
+        min: z.number().nullable(),
+        max: z.number().nullable(),
+        products: z.array(productSchema),
+      }),
+    )
+    .default([]),
   campaign: z
     .object({
       key: z.string(),
@@ -73,6 +88,8 @@ export const homeSchema = z.object({
 });
 export type Home = z.infer<typeof homeSchema>;
 
+export const contentSchema = z.object({ page: z.string(), html: z.string() });
+
 export const navigationSchema = z.object({
   categories: z.array(
     z.object({
@@ -81,18 +98,19 @@ export const navigationSchema = z.object({
       productCount: z.number(),
       brands: z.array(brandRef),
       featured: productSchema.nullable(),
+      popular: z.array(productSchema).default([]),
     }),
   ),
   topBrands: z.array(brandRef.extend({ categorySlug: z.string() })),
   regions: z.array(z.object({ code: z.string(), productCount: z.number() })),
   currencies: z.array(z.object({ code: z.string(), rate: z.number() })),
-  paymentMethods: z.array(z.string()),
+  paymentMethods: z.array(z.object({ id: z.number(), name: z.string() })),
 });
 export type Navigation = z.infer<typeof navigationSchema>;
 export type NavCategory = Navigation["categories"][number];
 export type Currency = Navigation["currencies"][number];
 
-const brandHit = z.object({ slug: z.string(), name: z.string(), categorySlug: z.string(), count: z.number() });
+const brandHit = z.object({ slug: z.string(), name: z.string(), categorySlug: z.string(), count: z.number(), image: z.string().nullable().optional() });
 
 export const searchSchema = z.object({
   query: z.string(),
@@ -100,7 +118,7 @@ export const searchSchema = z.object({
   total: z.number(),
   categories: z.array(z.object({ slug: z.string(), name: z.string(), productCount: z.number() })),
   brands: z.array(brandHit),
-  trending: z.array(z.object({ slug: z.string(), name: z.string(), categorySlug: z.string() })),
+  trending: z.array(z.object({ slug: z.string(), name: z.string(), categorySlug: z.string(), image: z.string().nullable().optional() })),
   products: z.array(productSchema),
 });
 export type SearchResult = z.infer<typeof searchSchema>;
@@ -127,6 +145,7 @@ export const searchResultsSchema = z.object({
   facets: z.object({
     categories: z.array(z.object({ slug: z.string(), name: z.string(), count: z.number() })),
     brands: z.array(brandHit),
+    subBrands: z.array(z.object({ slug: z.string(), name: z.string(), count: z.number() })).default([]),
     regions: z.array(z.object({ code: z.string(), count: z.number() })),
     types: z.array(z.object({ key: z.string(), count: z.number() })),
     prices: z.array(z.object({ min: z.number(), max: z.number().nullable(), count: z.number() })),
@@ -134,7 +153,7 @@ export const searchResultsSchema = z.object({
   }),
   spotlight: z
     .object({
-      brand: z.object({ slug: z.string(), name: z.string(), categorySlug: z.string() }),
+      brand: z.object({ slug: z.string(), name: z.string(), categorySlug: z.string(), image: z.string().nullable().optional() }),
       count: z.number(),
       fromPrice: z.number(),
       regions: z.array(z.string()),

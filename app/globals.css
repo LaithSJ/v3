@@ -23,6 +23,13 @@
   /* Accessible accent shades (WCAG AA): white text on accent, accent text on light */
   --accent-strong: #D23C0F;
   --accent-ink: #C2370C;
+  /* Logo colours: the eGiftly wordmark fades from lavender to rose. Buttons use deeper tones of those two hues
+     (violet to rose) so white text stays readable: 5.4:1 on the violet end, 4.7:1 on the rose end. */
+  --brand-1: #7B5AA6;
+  --brand-2: #BC4F73;
+  --brand-grad: linear-gradient(100deg, var(--brand-1), var(--brand-2));
+  --brand-grad-hover: linear-gradient(100deg, #6D4D96, #A8426A);
+  --brand-glow: rgba(123, 90, 166, .55);
   /* Semantic */
   --ok: #0A8F55;
   --ok-50: #EAF8F0;
@@ -75,7 +82,8 @@ input { font: inherit; color: inherit; }
 h1, h2, h3, h4, h5 { margin: 0; font-family: var(--display); color: var(--ink); }
 p { margin: 0; }
 ul { list-style: none; margin: 0; padding: 0; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+/* keyboard focus ring in the brand violet (it used to be the orange accent) */
+:focus-visible { outline: 2px solid var(--brand-1); outline-offset: 2px; border-radius: 4px; }
 .container { width: 100%; max-width: calc(var(--container) + var(--gutter) * 2); margin-inline: auto; padding-inline: var(--gutter); }
 .i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .i-sm { width: 16px; height: 16px; }
@@ -94,14 +102,14 @@ ul { list-style: none; margin: 0; padding: 0; }
   font-weight: 600; font-size: 15px; letter-spacing: -.005em; white-space: nowrap;
   transition: background .2s var(--ease), color .2s var(--ease), box-shadow .2s var(--ease), transform .2s var(--ease), border-color .2s;
 }
-.btn-primary { background: var(--accent-strong); color: #fff; box-shadow: 0 1px 0 rgba(255,255,255,.25) inset, 0 8px 20px -8px rgba(255, 91, 46, .7); }
-.btn-primary:hover { background: #B9330B; transform: translateY(-1px); }
-.btn-dark { background: var(--ink); color: #fff; }
-.btn-dark:hover { background: #18244A; }
+.btn-primary { background: var(--brand-grad); color: #fff; box-shadow: 0 1px 0 rgba(255,255,255,.25) inset, 0 8px 20px -8px var(--brand-glow); }
+.btn-primary:hover { background: var(--brand-grad-hover); transform: translateY(-1px); }
+.btn-dark { background: var(--brand-grad); color: #fff; }
+.btn-dark:hover { background: var(--brand-grad-hover); }
 .btn-ghost { border: 1px solid var(--line); background: #fff; color: var(--ink); }
 .btn-ghost:hover { border-color: var(--ink); }
 .btn-light { background: #fff; color: var(--ink); }
-.btn-light:hover { background: var(--accent-strong); color: #fff; }
+.btn-light:hover { background: var(--brand-grad); color: #fff; }
 .btn-sm { height: 38px; padding-inline: 14px; font-size: 14px; border-radius: var(--r-sm); }
 .link-arrow { white-space: nowrap; flex: none; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 14px; color: var(--ink); }
 .link-arrow .i { transition: transform .2s var(--ease); }
@@ -142,11 +150,13 @@ html[lang="ar"] .sec-title { letter-spacing: 0; line-height: 1.35; }
 .wish { position: absolute; top: 10px; inset-inline-end: 10px; z-index: 2; width: 36px; height: 36px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: var(--sh-1); border: 1px solid var(--line-2); color: var(--ink-2); transition: transform .2s var(--ease), color .2s; }
 .wish:hover { transform: scale(1.08); color: var(--accent); }
 .wish .i { width: 17px; height: 17px; }
-.add-btn { display: inline-flex; align-items: center; gap: 7px; height: 40px; padding-inline: 14px; border-radius: var(--r-sm); background: var(--ink); color: #fff; font-size: 13.5px; font-weight: 600; transition: background .2s, transform .15s; flex: none; }
-.add-btn:hover { background: var(--accent-strong); }
+.wish.on { color: var(--accent); }
+.wish.on .i { fill: currentColor; }
+.add-btn { display: inline-flex; align-items: center; gap: 7px; height: 40px; padding-inline: 14px; border-radius: var(--r-sm); background: var(--brand-grad); color: #fff; font-size: 13.5px; font-weight: 600; transition: background .2s, transform .15s; flex: none; }
+.add-btn:hover { background: var(--brand-grad-hover); }
 .add-btn:active { transform: scale(.96); }
 .add-btn .i { width: 16px; height: 16px; }
-.add-btn.added { background: var(--ok); }
+.add-btn.added { background: var(--ok); color: #fff; }
 @media (max-width: 767px) {
   .pc-name { font-size: 13.5px; }
   .price b { font-size: 17px; }

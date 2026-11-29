@@ -1,12 +1,12 @@
 import { reply } from "@/lib/auth/route";
 import { clearSession, readSessionToken } from "@/lib/auth/session";
-import { authCall, visitorFrom } from "@/lib/auth/upstream";
+import { authCall, visitorFor } from "@/lib/auth/upstream";
 
 /** Who is signed in, for the header. A token the backend no longer accepts (expired, revoked, password changed) is dropped. */
 export async function GET(request: Request) {
   const token = await readSessionToken();
   if (!token) return reply({ ok: false, code: 0, message: null, data: {} }, 401);
-  const up = await authCall("/me", { method: "GET", locale: "en", token, visitor: visitorFrom(request.headers) });
+  const up = await authCall("/me", { method: "GET", locale: "en", token, visitor: await visitorFor(request.headers) });
   if (up.status === 401 || up.status === 403 || up.status === 430) {
     await clearSession();
     return reply({ ok: false, code: 0, message: null, data: {} }, 401);

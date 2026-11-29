@@ -21,18 +21,19 @@
 .form:hover { background: var(--soft-2); }
 .open .form { background: #fff; border-color: var(--ink); box-shadow: 0 0 0 4px rgba(11,21,48,.06); }
 .form > :global(.i) { position: absolute; inset-inline-start: 14px; color: var(--muted); }
+.input:focus-visible { outline: none; } /* the field itself shows focus (dark border + soft shadow, .open .form), a second ring on top of it is noise */
 .input { flex: 1; height: 100%; border: 0; background: none; outline: none; padding-inline: 44px 12px; font-size: 14.5px; min-width: 0; }
 .input::placeholder { color: var(--muted); }
 .input::-webkit-search-cancel-button { display: none; }
 .kbd { margin-inline-end: 8px; font-size: 11px; font-weight: 600; color: var(--muted); border: 1px solid var(--line); background: #fff; border-radius: 5px; padding: 2px 7px; }
-.submit { height: 36px; margin-inline-end: 5px; padding-inline: 16px; border-radius: 7px; background: var(--ink); color: #fff; font-weight: 600; font-size: 13.5px; display: none; }
+.submit { height: 36px; margin-inline-end: 5px; padding-inline: 16px; border-radius: 7px; background: var(--brand-grad); color: #fff; font-weight: 600; font-size: 13.5px; display: none; }
 .open .submit { display: block; }
 .open .kbd { display: none; }
 .cancel { display: none; }
 .panel {
   position: absolute; top: calc(100% + 8px); inset-inline: 0; z-index: 60;
   background: #fff; border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--sh-3);
-  padding: 10px; max-height: min(70vh, 560px); overflow: auto;
+  padding: 10px; max-height: min(80vh, 640px); overflow: auto;
   opacity: 0; transform: translateY(-4px); pointer-events: none; visibility: hidden; transition: opacity .18s, transform .18s var(--ease), visibility .18s;
 }
 .open .panel { opacity: 1; transform: none; pointer-events: auto; visibility: visible; }
@@ -41,14 +42,15 @@
 html[lang="ar"] .label { letter-spacing: 0; }
 .item { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: var(--r-sm); cursor: pointer; }
 .item:hover, .active { background: var(--soft); }
-.thumb { width: 56px; flex: none; }
+.thumb { width: 48px; flex: none; --photo-ratio: 1; }
 .text { flex: 1; min-width: 0; }
 .name { font-weight: 550; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .name mark { background: var(--accent-100); color: inherit; border-radius: 3px; padding: 0 1px; }
 .meta { font-size: 12.5px; color: var(--muted); }
 .srPrice { font-weight: 650; font-size: 14px; }
 .srIcon { width: 36px; height: 36px; border-radius: var(--r-sm); background: var(--soft); display: grid; place-items: center; color: var(--ink-2); flex: none; }
-.all { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 12px 10px; border-top: 1px solid var(--line-2); font-size: 14px; color: var(--ink-2); }
+/* pinned to the bottom of the panel: with a long list it scrolls under it, so "See all" is always in view */
+.all { position: sticky; bottom: -10px; z-index: 1; display: flex; align-items: center; gap: 8px; margin: 8px -10px -10px; padding: 12px 20px; background: #fff; border-top: 1px solid var(--line-2); border-radius: 0 0 var(--r-lg) var(--r-lg); font-size: 14px; color: var(--ink-2); }
 .all:hover { background: var(--soft); color: var(--ink); }
 .all :global(.i):last-child { margin-inline-start: auto; }
 .clear { font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--accent-ink); }
@@ -86,6 +88,10 @@ html[lang="ar"] .ddTitle { letter-spacing: 0; }
 .vsep { width: 1px; height: 24px; background: var(--line); margin-inline: 6px; }
 .account { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: var(--r-sm); transition: background .15s; }
 .account:hover { background: var(--soft); }
+.walletPill { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding-inline: 12px 4px; border: 1px solid var(--line); border-radius: 999px; font-size: 14px; white-space: nowrap; transition: border-color .15s; }
+.walletPill:hover { border-color: var(--brand-1); }
+.walletPill span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--brand-grad); color: #fff; }
+@media (max-width: 480px) { .walletPill b { display: none; } .walletPill { padding-inline: 4px; } }
 button.account { text-align: start; }
 .acctPanel { min-width: 260px; padding: 8px; }
 .acctWho { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px 12px; border-bottom: 1px solid var(--line-2); }
@@ -93,6 +99,10 @@ button.account { text-align: start; }
 .acctWho span { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; unicode-bidi: isolate; }
 .acctRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 10px; font-size: 14px; color: var(--ink-2); }
 .acctRow b { font-weight: 650; color: var(--ink); }
+a.acctRow { border-radius: var(--r-sm); transition: background .15s; }
+a.acctRow:hover { background: var(--soft); }
+.acctAdd { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0 0 10px; padding: 9px 10px; border-radius: var(--r-sm); background: var(--brand-grad); color: #fff; font-size: 14px; font-weight: 600; }
+.acctAdd:hover { background: var(--brand-grad-hover); }
 .acctOut { width: 100%; padding: 10px; border-radius: var(--r-sm); border: 1px solid var(--line); font-size: 14px; font-weight: 600; transition: border-color .15s, background .15s; }
 .acctOut:hover { border-color: var(--ink); background: var(--soft); }
 .acctOut:disabled { opacity: .6; }
@@ -104,6 +114,7 @@ button.account { text-align: start; }
 .cartBtn:hover { background: var(--soft); }
 .iconWrap { position: relative; width: 28px; height: 28px; display: grid; place-items: center; }
 .cartBtn :global(.badge) { top: -6px; inset-inline-end: -8px; }
+.wishBtn :global(.badge) { top: 2px; inset-inline-end: 0; }
 .cartTotal { font-weight: 650; font-size: 14px; }
 
 /* Category nav row */
@@ -120,6 +131,12 @@ button.account { text-align: start; }
 .hot { color: var(--accent-ink); font-weight: 600; }
 .aside { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); white-space: nowrap; min-width: 0; overflow: hidden; }
 .aside :global(.i) { width: 15px; height: 15px; color: var(--ok); }
+/* Nine nav items fill the bar, so the "Codes delivered" line no longer fits beside them (the top strip already says it). */
+.aside { display: none; }
+@media (min-width: 1100px) and (max-width: 1279px) {
+  .link { padding-inline: 8px; font-size: 13.5px; }
+  .link::after { inset-inline: 8px; }
+}
 
 /* Mega menu */
 .mega { position: absolute; inset-inline: 0; top: 100%; background: #fff; border-top: 1px solid var(--line-2); box-shadow: 0 30px 50px -30px rgba(11,21,48,.35); opacity: 0; pointer-events: none; visibility: hidden; transform: translateY(-6px); transition: opacity .18s, transform .2s var(--ease), visibility .2s; }
@@ -133,11 +150,21 @@ html[lang="ar"] .megaInner h4 { letter-spacing: 0; }
 .cnt { margin-inline-start: auto; color: var(--muted); font-size: 12.5px; }
 .ic { width: 30px; height: 30px; border-radius: 7px; background: var(--soft); display: grid; place-items: center; color: var(--ink-2); }
 .viewAll { font-weight: 600; color: var(--ink) !important; }
-.feature { background: var(--soft); border-radius: var(--r-lg); padding: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: center; }
-.feature .tag { display: inline-block; font-size: 11px; font-weight: 700; color: var(--accent-ink); background: var(--accent-50); padding: 3px 8px; border-radius: 4px; margin-bottom: 8px; }
-.feature h5 { margin: 0 0 4px; font-size: 16px; font-family: var(--display); letter-spacing: -.01em; }
-.feature h5 a:hover { color: var(--accent-ink); }
-.feature p { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+/* Mega menu right-hand panel: 2 x 2 popular cards with price tags. */
+.mosaic { display: grid; gap: 12px; align-content: start; }
+.megaInner .mosaic h4 { margin-bottom: 0; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tile { position: relative; display: grid; place-items: center; height: 128px; background: var(--soft); border-radius: var(--r); overflow: hidden; transition: background .2s; }
+.tile:hover { background: var(--soft-2); }
+/* three cards: the first one takes the whole top row, so the grid has no hole */
+.tile:first-child:nth-last-child(3) { grid-column: 1 / -1; }
+.tileArt { width: 82px; --photo-ratio: 1; transition: transform .25s var(--ease); }
+.tile:hover .tileArt { transform: scale(1.06); }
+.tilePrice { position: absolute; inset-inline-start: 8px; bottom: 8px; background: #fff; border-radius: 999px; padding: 2px 9px; font: 700 13px/1.5 var(--display); box-shadow: 0 1px 3px rgba(11, 21, 48, .15); }
+.tileOff { position: absolute; inset-inline-end: 8px; top: 8px; background: var(--accent-strong); color: #fff; font-size: 10.5px; font-weight: 700; padding: 2px 6px; border-radius: 4px; }
+.mosaicAll { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 2px 0; border-top: 1px solid var(--line-2); font-size: 14px; font-weight: 600; color: var(--ink); }
+.mosaicAll:hover { color: var(--brand-2); }
+@media (prefers-reduced-motion: reduce) { .tileArt, .tile { transition: none; } .tile:hover .tileArt { transform: none; } }
 .dim { position: fixed; inset: 0; background: rgba(11,21,48,.28); z-index: 40; opacity: 0; pointer-events: none; transition: opacity .2s; }
 .dimShow { opacity: 1; pointer-events: auto; }
 
@@ -165,4 +192,14 @@ html[lang="ar"] .megaInner h4 { letter-spacing: 0; }
   .full .cancel { display: block; font-weight: 600; font-size: 14px; padding: 0 4px; color: var(--ink); }
   .full .panel { position: static; border: 0; box-shadow: none; padding: 8px 0 0; max-height: none; flex: 1; border-radius: 0; }
   .open .submit { display: none; }
+}
+
+/* "Any amount" in the top row: only where it fits next to Direct Top-Up and Best Sellers */
+.wideOnly { display: none; }
+@media (min-width: 1500px) {
+  .wideOnly { display: inline-flex; }
+  /* the container stops growing at this width, so ten items need a little less space between them */
+  .link { padding-inline: 8px; }
+  .link::after { inset-inline: 8px; }
+  .link:first-child::after { inset-inline-start: 0; }
 }

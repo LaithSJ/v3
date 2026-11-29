@@ -1,12 +1,14 @@
+import { shopper } from "@/lib/api/shopper";
 import type { Metadata, Viewport } from "next";
 import { Inter, Inter_Tight, IBM_Plex_Sans_Arabic } from "next/font/google";
 import { LOCALES, dirOf } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { getNavigation } from "@/lib/api/catalog";
-import { SITE_URL, SITE_NAME } from "@/lib/seo";
+import { SITE_URL, SITE_NAME, robotsMeta } from "@/lib/seo";
 import { SiteProvider } from "@/components/providers/SiteProvider";
 import { AuthProvider } from "@/components/providers/AuthProvider";
 import { CartSyncProvider } from "@/components/providers/CartSync";
+import { WishlistProvider } from "@/components/providers/WishlistProvider";
 import { AuthModalProvider } from "@/components/auth/AuthModalProvider";
 import { getAuthConfig } from "@/lib/auth/config";
 import SiteChrome from "@/components/layout/SiteChrome";
@@ -37,7 +39,7 @@ export const viewport: Viewport = { themeColor: "#0B1530", width: "device-width"
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   applicationName: SITE_NAME,
-  robots: { index: true, follow: true },
+  robots: robotsMeta(true),
   manifest: "/site.webmanifest",
   icons: {
     icon: [{ url: "/favicon.ico" }, { url: "/favicon-96x96.png", sizes: "96x96", type: "image/png" }],
@@ -48,7 +50,7 @@ export const metadata: Metadata = {
 
 export default async function LocaleLayout({ children }: LayoutProps<"/[locale]">) {
   const locale = await getLocale();
-  const [dict, nav, authConfig] = await Promise.all([getDictionary(), getNavigation(), getAuthConfig(locale)]);
+  const [dict, nav, authConfig] = await Promise.all([getDictionary(), shopper().then(getNavigation), getAuthConfig(locale)]);
 
   return (
     <html lang={locale} dir={dirOf(locale)} className={`${inter.variable} ${interTight.variable} ${plexArabic.variable}`}>
@@ -57,11 +59,13 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
         <SiteProvider locale={locale} currencies={nav.currencies}>
           <AuthProvider locale={locale}>
             <CartSyncProvider locale={locale}>
-              <AuthModalProvider locale={locale} t={dict.auth} extraSecret={authConfig.passwordResetExtraSecret}>
-                <SiteChrome locale={locale} dict={dict} nav={nav}>
-                  {children}
-                </SiteChrome>
-              </AuthModalProvider>
+              <WishlistProvider locale={locale} t={dict.wishlist}>
+                <AuthModalProvider locale={locale} t={dict.auth} extraSecret={authConfig.passwordResetExtraSecret}>
+                  <SiteChrome locale={locale} dict={dict} nav={nav}>
+                    {children}
+                  </SiteChrome>
+                </AuthModalProvider>
+              </WishlistProvider>
             </CartSyncProvider>
           </AuthProvider>
         </SiteProvider>

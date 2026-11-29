@@ -30,7 +30,7 @@ export default function Promo({ promo, locale, t }: { promo: Home["promo"]; loca
         <div className={s.promoVis} aria-hidden="true">
           {promo.products.slice(0, 4).map((p, i) => (
             <div key={p.id} className={`${s.pv} ${POS[i]}`}>
-              <GiftCard brandSlug={p.brand.slug} brandName={p.brand.name} categorySlug={p.category.slug} faceValue={p.faceValue} seed={p.slug} />
+              <GiftCard brandSlug={p.brand.slug} brandName={p.brand.name} categorySlug={p.category.slug} faceValue={p.faceValue} image={p.image} seed={p.slug} />
             </div>
           ))}
           <div className={s.chip}><Icon name="gamepad" /><span>{t.chip}</span></div>

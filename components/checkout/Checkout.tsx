@@ -408,7 +408,7 @@ export default function Checkout({ locale, labels }: { locale: Locale; labels: C
                     const max = Math.min(cart.qtyLimit, 500);
                     return (
                       <div key={l.denominationId} className={`${s.item} ${isWorking ? s.working : ""}`}>
-                        <div><GiftCard brandSlug={l.brand.slug} brandName={l.brand.name} categorySlug={l.category.slug} faceValue={l.faceValue ?? null} seed={l.slug} /></div>
+                        <div><GiftCard brandSlug={l.brand.slug} brandName={l.brand.name} categorySlug={l.category.slug} faceValue={l.faceValue ?? null} image={l.image} seed={l.slug} /></div>
                         <div>
                           <div className={s.itemN}>{l.name}</div>
                           <div className={s.itemM}>
@@ -485,6 +485,13 @@ export default function Checkout({ locale, labels }: { locale: Locale; labels: C
                             </span>
                             {m.disabled ? <span className={s.optR}><span className={`${s.tag} ${s.tagOff}`}>{t.pay.off.replace(/\.$/, "")}</span></span> : null}
                           </label>
+                          {m.balance != null && m.balance < total ? (
+                            <p className={s.lowBal}>
+                              <Icon name="info" className="i-sm" />
+                              {t.pay.lowBalance}{" "}
+                              <Link href={routes.walletFund(locale)}>{t.pay.addFunds}</Link>
+                            </p>
+                          ) : null}
                           {on ? (
                             st?.state === "ok" && st.data ? (
                               <MethodPanel widgets={panelWidgets(st.data.widgets)} fields={fields} bad={badFields} onField={(name, v) => { setFields((f) => ({ ...f, [name]: v })); setBadFields([]); }} />
@@ -519,7 +526,7 @@ export default function Checkout({ locale, labels }: { locale: Locale; labels: C
                 {lines.filter((l) => l.available && l.brand && l.category && l.unitPrice !== undefined).map((l) => (
                   <div key={l.denominationId} className={s.csItem}>
                     <div>
-                      <GiftCard brandSlug={l.brand!.slug} brandName={l.brand!.name} categorySlug={l.category!.slug} faceValue={l.faceValue ?? null} seed={l.slug} />
+                      <GiftCard brandSlug={l.brand!.slug} brandName={l.brand!.name} categorySlug={l.category!.slug} faceValue={l.faceValue ?? null} image={l.image} seed={l.slug} />
                       {l.quantity > 1 ? <span className={s.q}>{l.quantity}</span> : null}
                     </div>
                     <div><b>{l.name}</b><small>{regionName(l.region) ?? ""}</small></div>

@@ -9,8 +9,8 @@ import type { Locale } from "@/i18n/config";
  *  - X-Website-Service-Key: shared secret (WEBSITE_SERVICE_SECRET). Proves the call comes from this
  *    server. It lives only in server env and this module is `server-only`, so it can't be bundled
  *    into browser JS.
- *  - Authorization: Bearer <JWT> for a logged-in user (optional; not used by phase-1 pages, which
- *    are cached and show public prices).
+ *  - Authorization: Bearer <JWT> for a logged-in user, sent empty for a visitor who is not signed in. The
+ *    catalogue answers with that user's own prices (the API shares one cached copy per price list).
  *  - Accept-Language: en | ar, for localised names.
  */
 
@@ -37,6 +37,10 @@ type Options = {
   method?: "GET" | "POST";
   body?: unknown;
   token?: string;
+  /** The visitor's country when the backend has a rule for it (see country.ts); sent as X-Website-Client-Country. */
+  country?: string;
+  /** The visitor's address, for the few calls that are about the visitor (GET /visitor). Sent as X-Website-Client-Ip. */
+  ip?: string;
   timeoutMs?: number;
 };
 
@@ -48,7 +52,11 @@ export async function apiFetch<T extends z.ZodTypeAny>(path: string, schema: T, 
     "X-Website-Service-Key": key,
   };
   if (opts.body !== undefined) headers["Content-Type"] = "application/json";
-  if (opts.token) headers.Authorization = `Bearer ${opts.token}`;
+  // Every call carries the Authorization header: the visitor's JWT when signed in, empty when not.
+  headers.Authorization = opts.token ? `Bearer ${opts.token}` : "";
+  // "ZZ" = the country was worked out and it is none the backend has a rule for; no header at all = not worked out
+  if (opts.country !== undefined) headers["X-Website-Client-Country"] = opts.country || "ZZ";
+  if (opts.ip) headers["X-Website-Client-Ip"] = opts.ip;
 
   const res = await fetch(`${base}${path}`, {
     method: opts.method ?? "GET",

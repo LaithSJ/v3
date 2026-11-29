@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Icon from "@/components/ui/Icon";
 import { useSite } from "@/components/providers/SiteProvider";
-import { useSignInPrompt } from "@/components/auth/AuthModalProvider";
+import { useWish } from "@/components/ui/useWish";
 import { toCartProduct } from "@/components/ui/ProductCard";
 import { fmt } from "@/i18n/fmt";
 import type { Product, Stock } from "@/lib/api/schemas";
@@ -19,8 +19,13 @@ type StockState = "checking" | "in" | "out" | "unknown";
  * confirms availability, as on the current site.
  */
 export default function BuyBox({ product, qtyLimit, t, labels }: { product: Product; qtyLimit: number; t: T; labels: { addedTitle: string; viewCart: string; off: string } }) {
-  const { price, addToCart, toast, openDrawer, locale } = useSite();
+  const { price, addToCart, setQty: setCartQty, cart, cartReady, toast, openDrawer, locale } = useSite();
+  const inCart = cart.find((l) => l.id === product.id)?.qty ?? 0;
   const [qty, setQty] = useState(1);
+  // Start from what is already in the cart (it is read from this browser after the first render, and changes when another amount is opened).
+  useEffect(() => {
+    if (cartReady) setQty(Math.min(qtyLimit, Math.max(1, inCart)));
+  }, [cartReady, inCart, product.id, qtyLimit]);
   const [stock, setStock] = useState<StockState>("checking");
   const [livePrice, setLivePrice] = useState(product.price);
   const [added, setAdded] = useState(false);
@@ -39,8 +44,11 @@ export default function BuyBox({ product, qtyLimit, t, labels }: { product: Prod
 
   const item = { ...toCartProduct(product), price: livePrice };
   const out = stock === "out";
+  const same = inCart > 0 && qty === inCart;
   const add = (andCheckout = false) => {
-    addToCart(item, qty, qtyLimit);
+    // The selector is the quantity wanted in total: set the line to it, never add it on top of what is already there.
+    if (inCart) setCartQty(item.id, qty);
+    else addToCart(item, qty, qtyLimit);
     if (andCheckout) {
       openDrawer("cart");
       return;
@@ -77,8 +85,8 @@ export default function BuyBox({ product, qtyLimit, t, labels }: { product: Prod
           <span className="tabular" aria-live="polite">{qty}</span>
           <button type="button" aria-label="+" onClick={() => setQty((q) => Math.min(qtyLimit, q + 1))} disabled={qty >= qtyLimit}><Icon name="plus" /></button>
         </div>
-        <button type="button" className={`btn btn-primary ${s.add} ${added ? s.added : ""}`} onClick={() => add()} disabled={out}>
-          <Icon name={added ? "check" : "bag"} />{added ? t.added : t.add}
+        <button type="button" className={`btn btn-primary ${s.add} ${added ? s.added : ""}`} onClick={() => (same ? openDrawer("cart") : add())} disabled={out}>
+          <Icon name={added || same ? "check" : "bag"} />{added ? t.added : same ? t.inCart : inCart ? t.updateCart : t.add}
         </button>
       </div>
       <button type="button" className={`btn btn-dark ${s.buyNow}`} onClick={() => add(true)} disabled={out}>
@@ -90,9 +98,9 @@ export default function BuyBox({ product, qtyLimit, t, labels }: { product: Prod
 }
 
 /** Share (native sheet, else copy the link) and wishlist (needs an account, like elsewhere). */
-export function Tools({ t, signIn, name }: { t: T; signIn: string; name: string }) {
+export function Tools({ t, signIn, name, productId }: { t: T; signIn: string; name: string; productId: number }) {
   const { toast } = useSite();
-  const signInPrompt = useSignInPrompt();
+  const wish = useWish(productId, name, signIn);
   const share = async () => {
     const url = window.location.href.split("?")[0];
     try {
@@ -108,7 +116,7 @@ export function Tools({ t, signIn, name }: { t: T; signIn: string; name: string 
   return (
     <div className={s.tools}>
       <button type="button" className={s.tool} aria-label={t.share} onClick={share}><Icon name="share" /></button>
-      <button type="button" className={s.tool} aria-label={t.wishlist} onClick={() => signInPrompt(signIn)}><Icon name="heart" /></button>
+      <button type="button" className={`${s.tool}${wish.on ? ` ${s.toolOn}` : ""}`} aria-label={t.wishlist} aria-pressed={wish.on} onClick={wish.toggle}><Icon name="heart" /></button>
     </div>
   );
 }

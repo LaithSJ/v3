@@ -39,16 +39,17 @@ export function guardOrigin(request: Request): Response | null {
   return null;
 }
 
-export async function guardedJson(request: Request): Promise<Guarded> {
+/** `maxBody` (characters, and the declared bytes) defaults to the auth forms' 8 KB; a free-text form passes a larger one. */
+export async function guardedJson(request: Request, maxBody = MAX_BODY): Promise<Guarded> {
   const deny = (status: number) => ({ response: denyWith(status) });
   const refused = guardOrigin(request);
   if (refused) return { response: refused };
 
   if (!(request.headers.get("content-type") ?? "").toLowerCase().startsWith("application/json")) return deny(415);
   const declared = Number(request.headers.get("content-length") ?? 0);
-  if (declared > MAX_BODY) return deny(413);
+  if (declared > maxBody) return deny(413);
   const text = await request.text();
-  if (text.length > MAX_BODY) return deny(413);
+  if (text.length > maxBody) return deny(413);
   try {
     return { json: JSON.parse(text) };
   } catch {

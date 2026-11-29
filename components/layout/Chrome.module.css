@@ -43,6 +43,8 @@
 .about p { margin-top: 18px; max-width: 300px; line-height: 1.6; }
 .footLogo { display: inline-flex; align-items: center; height: 46px; padding-inline: 14px; border-radius: var(--r); background: #fff; }
 .footLogo img { height: 24px; width: auto; }
+.office { margin-top: 20px; font-style: normal; font-size: 13px; line-height: 1.6; color: #B7BFD3; display: grid; gap: 4px; }
+.office b { font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #8C96AD; }
 .followLabel { margin-top: 24px; font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #8C96AD; }
 .socials { display: flex; gap: 8px; margin-top: 12px; list-style: none; padding: 0; }
 .socials a { width: 40px; height: 40px; border-radius: var(--r-sm); border: 1px solid rgba(255,255,255,.12); display: grid; place-items: center; color: #D6DBE7; }
@@ -176,3 +178,10 @@ html[lang="ar"] .secT { letter-spacing: 0; }
   .drawer { width: 100vw; }
   .left { width: min(360px, 88vw); }
 }
+
+/* Changes found by the check before checkout */
+.cartNotes { margin: 16px 20px 4px; padding: 12px 14px; border-radius: var(--r); background: #FFFAEB; border: 1px solid #FEDF89; color: #93370D; font-size: 13px; }
+.cnHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cnHead b { display: inline-flex; align-items: center; gap: 6px; color: #7A2E0E; }
+.cartNotes ul { margin: 6px 0 0; padding-inline-start: 18px; display: grid; gap: 4px; }
+.ciChanged { font-size: 12.5px; color: #B54708; margin-top: 4px; text-decoration: line-through; text-decoration-color: transparent; }

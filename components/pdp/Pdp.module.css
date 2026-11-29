@@ -9,7 +9,7 @@
 
 /* ---------- gallery ---------- */
 .gallery { position: sticky; top: 140px; }
-.stage { position: relative; aspect-ratio: 1.12; border-radius: var(--r-xl); overflow: hidden; border: 1px solid var(--line-2); display: grid; place-items: center;
+.stage { position: relative; aspect-ratio: 1.3; max-height: 500px; width: 100%; border-radius: var(--r-xl); overflow: hidden; border: 1px solid var(--line-2); display: grid; place-items: center;
   background: radial-gradient(60% 55% at 78% 20%, color-mix(in srgb, var(--brand, #FF5B2E) 22%, transparent), transparent 70%),
               radial-gradient(55% 60% at 15% 90%, rgba(40, 92, 255, .10), transparent 70%),
               linear-gradient(180deg, #F7F8FB, #EEF1F6); }
@@ -17,18 +17,15 @@
 .stageChips { position: absolute; top: 16px; inset-inline-start: 16px; display: flex; gap: 6px; z-index: 3; }
 .stageChips span { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding-inline: 10px; border-radius: 999px; background: rgba(255,255,255,.9); border: 1px solid var(--line-2); font-size: 12.5px; font-weight: 600; color: var(--ink-2); box-shadow: var(--sh-1); }
 .stageChips :global(.i) { color: var(--accent-ink); }
-.view { position: relative; width: 64%; z-index: 1; animation: viewIn .45s var(--ease); }
+.view { position: relative; width: min(58%, 330px); --photo-ratio: .8; z-index: 1; animation: viewIn .45s var(--ease); }
 .viewCard { transform: rotate(-4deg); filter: drop-shadow(0 40px 40px rgba(11,21,48,.28)); }
 @keyframes viewIn { from { opacity: 0; transform: translateY(10px) scale(.98); } }
-.photo { position: relative; aspect-ratio: 1; width: 82%; margin-inline: auto; border-radius: var(--r-lg); overflow: hidden; background: #fff; box-shadow: var(--sh-3); }
-.photoImg { object-fit: contain; padding: 18px; }
-.thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+.thumbs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 12px; }
 .thumb { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: var(--r); border: 1.5px solid var(--line); background: #fff; text-align: start; transition: border-color .2s, box-shadow .2s; min-width: 0; }
 .thumb:hover { border-color: var(--muted-2); }
 .thumbOn { border-color: var(--ink); box-shadow: 0 0 0 3px rgba(11,21,48,.06); }
 .thumbVis { width: 52px; height: 38px; flex: none; border-radius: 6px; background: var(--soft); display: grid; place-items: center; overflow: hidden; color: var(--ink-2); }
 .thumbVis > span { width: 44px; }
-.thumbImg { width: 100%; height: 100%; object-fit: contain; }
 .thumb b { display: block; font-size: 13px; font-weight: 600; line-height: 1.25; }
 .thumb small { display: block; font-size: 11.5px; color: var(--muted); }
 
@@ -56,6 +53,8 @@
 .tools { display: flex; gap: 6px; flex: none; }
 .tool { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; color: var(--ink-2); background: #fff; transition: border-color .2s; }
 .tool:hover { border-color: var(--ink); }
+.toolOn { color: var(--accent); border-color: var(--accent); }
+.toolOn :global(.i) { fill: currentColor; }
 .title { font-size: 32px; line-height: 1.15; letter-spacing: -.03em; font-weight: 650; margin-top: 16px; overflow-wrap: anywhere; }
 html[lang="ar"] .title { letter-spacing: 0; line-height: 1.4; }
 .face { color: var(--accent-ink); white-space: nowrap; }
@@ -96,6 +95,25 @@ html[lang="ar"] .title { letter-spacing: 0; line-height: 1.4; }
 .dTick :global(.i) { width: 11px; height: 11px; stroke-width: 3; }
 .denomOn { border-color: var(--ink); background: var(--soft); }
 .denomOn .dTick { opacity: 1; transform: none; }
+
+/* Grouped amount list: range tabs + one row per amount */
+.dRanges { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+.dRange { padding: 6px 14px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; font-size: 13px; font-weight: 600; color: var(--muted); direction: ltr; }
+.dRange:hover { border-color: var(--muted-2); }
+.dRangeOn { background: var(--ink); border-color: var(--ink); color: #fff; }
+.dRows { border: 1.5px solid var(--line); border-radius: var(--r); overflow: hidden; background: #fff; }
+.dRow { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-bottom: 1px solid var(--line); transition: background .15s; }
+.dRow:last-child { border-bottom: 0; }
+.dRow:hover { background: var(--soft); }
+.dRowVal { font-family: var(--display); font-size: 16px; font-weight: 650; letter-spacing: -.02em; direction: ltr; unicode-bidi: isolate; margin-inline-end: auto; }
+.dRowPrice { font-size: 13.5px; color: var(--muted); }
+.dRowOff { background: var(--accent-strong); color: #fff; font-size: 10.5px; font-weight: 700; padding: 2px 6px; border-radius: 4px; }
+.dRowTick { width: 18px; height: 18px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; opacity: 0; flex: none; }
+.dRowTick :global(.i) { width: 11px; height: 11px; stroke-width: 3; }
+.dRowOn { background: var(--soft); }
+.dRowOn .dRowVal { font-weight: 750; }
+.dRowOn .dRowPrice { color: var(--ink); font-weight: 600; }
+.dRowOn .dRowTick { opacity: 1; }
 
 .priceBox { margin-top: 24px; padding: 18px 20px; border-radius: var(--r-lg); background: var(--soft); display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .pbMain { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
@@ -151,6 +169,11 @@ html[lang="ar"] .title { letter-spacing: 0; line-height: 1.4; }
 .prose p + p { margin-top: 12px; }
 .prose h3, .prose h4 { margin-top: 18px; font-size: 17px; font-weight: 650; }
 .prose ul, .prose ol { margin: 10px 0; padding-inline-start: 22px; }
+.prose ul { list-style: disc; }
+.prose ol { list-style: decimal; }
+.prose li { margin-top: 6px; padding-inline-start: 4px; }
+.prose li::marker { color: var(--accent-ink); font-weight: 600; }
+.prose strong { color: var(--ink); font-weight: 650; }
 .prose a { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
 .facts { margin: 0; border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
 .factsHead { padding: 14px 18px; background: var(--soft); font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
@@ -189,15 +212,15 @@ html[lang="ar"] .title { letter-spacing: 0; line-height: 1.4; }
 @media (max-width: 1099px) {
   .pdp { grid-template-columns: 1fr; gap: 28px; }
   .gallery { position: static; }
-  .stage { aspect-ratio: 1.5; }
-  .view { width: 50%; }
+  .stage { aspect-ratio: 1.6; max-height: 440px; }
+  .view { width: min(46%, 280px); }
   .descGrid { grid-template-columns: 1fr; gap: 28px; }
   .related { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 767px) {
   .hideM { display: none; }
-  .stage { aspect-ratio: 1.25; border-radius: var(--r-lg); }
-  .view { width: 70%; }
+  .stage { aspect-ratio: 1.25; max-height: none; border-radius: var(--r-lg); }
+  .view { width: 56%; }
   .stageChips { top: 10px; inset-inline-start: 10px; }
   .thumbs { gap: 8px; }
   .thumb { padding: 8px; gap: 8px; }
@@ -212,3 +235,15 @@ html[lang="ar"] .title { letter-spacing: 0; line-height: 1.4; }
   .dTab { padding-inline: 12px; font-size: 14px; }
   .related { gap: 10px; }
 }
+
+/* "How to redeem" in the buy column: collapsed, opens in place so buyers can check before paying. */
+.redeemBox { margin-top: 14px; border: 1px solid var(--line-2); border-radius: var(--r); background: #fff; }
+.redeemBox summary { display: flex; align-items: center; gap: 8px; padding: 12px 14px; cursor: pointer; font-weight: 600; font-size: 14.5px; list-style: none; border-radius: var(--r); }
+.redeemBox summary::-webkit-details-marker { display: none; }
+.redeemBox summary:focus-visible { outline: 2px solid var(--brand-1, #7c3aed); outline-offset: 2px; }
+.redeemBox summary > :first-child { color: var(--accent-ink); }
+.rbChev { margin-inline-start: auto; transition: transform .2s; color: var(--muted); }
+.redeemBox[open] .rbChev { transform: rotate(180deg); }
+.rbBody { padding: 0 16px 14px; border-top: 1px solid var(--line-2); max-height: 340px; overflow: auto; }
+.rbBody > div { margin-top: 0; }
+.rbBody .prose > div, .rbBody .prose > p { font-size: 14px; line-height: 1.65; max-width: none; }

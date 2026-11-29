@@ -57,6 +57,10 @@ export default function Footer({ locale, dict, nav, year }: { locale: Locale; di
               <Image src="/media/logo-tight.webp" alt="" width={535} height={178} sizes="90px" />
             </Link>
             <p>{t.about}</p>
+            <address className={s.office}>
+              <b>{t.office}</b>
+              <span dir="ltr">Building A1, Dubai Digital Park<br />Dubai Silicon Oasis, Dubai<br />United Arab Emirates</span>
+            </address>
             <div className={s.followLabel}>{t.follow}</div>
             <ul className={s.socials}>
               {SOCIALS.map((so) => (
@@ -72,6 +76,8 @@ export default function Footer({ locale, dict, nav, year }: { locale: Locale; di
               {nav.categories.slice(0, SHOP_LINKS).map((c) => (
                 <li key={c.slug}><Link href={routes.category(locale, c.slug)}>{c.name}</Link></li>
               ))}
+              <li><Link href={routes.direct(locale)}>{dict.header.topup}</Link></li>
+              <li><Link href={routes.range(locale)}>{dict.range.crumb}</Link></li>
               <li><Link href={routes.shop(locale)} className={s.more}>{t.allCategories}<Icon name="arrow-right" className="i-xs flip" /></Link></li>
             </ul>
           </nav>
@@ -95,7 +101,7 @@ export default function Footer({ locale, dict, nav, year }: { locale: Locale; di
           </nav>
           <div className={`${s.col} ${s.pay}`}>
             <h3>{t.payments}</h3>
-            <div className={s.payList}><PaymentMarks methods={nav.paymentMethods} labels={dict.payments} /></div>
+            <div className={s.payList}><PaymentMarks methods={nav.paymentMethods} /></div>
             <div className={s.secure}><Icon name="shield" /><span>{t.secure}</span></div>
           </div>
         </div>
@@ -109,7 +115,7 @@ export default function Footer({ locale, dict, nav, year }: { locale: Locale; di
             <a href="/sitemap.xml">{t.sitemap}</a>
           </nav>
         </div>
-        <p className={s.legal}>{t.legal}</p>
+        <p className={s.legal}>{t.regNo} · {t.legal}</p>
       </div>
     </footer>
   );

@@ -15,9 +15,25 @@ export const routes = {
   login: (l: Locale, next?: string) => `/${l}/login${next ? `?next=${encodeURIComponent(next)}` : ""}`,
   register: (l: Locale, next?: string) => `/${l}/register${next ? `?next=${encodeURIComponent(next)}` : ""}`,
   forgotPassword: (l: Locale) => `/${l}/forgot-password`,
+  favorites: (l: Locale) => `/${l}/favorites`,
   orders: (l: Locale) => `/${l}/account/orders`,
+  /** One gift-card or open-amount order's page (the id the order list gives). */
+  order: (l: Locale, id: number) => `/${l}/order/pending?id=${id}`,
   wallet: (l: Locale) => `/${l}/account/wallet`,
+  walletFund: (l: Locale) => `/${l}/account/wallet/fund`,
+  walletHistory: (l: Locale) => `/${l}/account/wallet/history`,
+  /** Direct top-up: the brand picker, one brand's page, an order's status and the customer's list. */
+  direct: (l: Locale) => `/${l}/direct`,
+  directBrand: (l: Locale, slug: string) => `/${l}/direct/${encodeURIComponent(slug)}`,
+  directOrder: (l: Locale, number: string) => `/${l}/direct/order/${encodeURIComponent(number)}`,
+  /** Open amount: the picker and one product (same paths as the current site). */
+  range: (l: Locale) => `/${l}/range`,
+  rangeProduct: (l: Locale, slug: string) => `/${l}/range/${encodeURIComponent(slug)}`,
+  security: (l: Locale) => `/${l}/account/security`,
+  topups: (l: Locale) => `/${l}/account/top-ups`,
   checkout: (l: Locale) => `/${l}/checkout`,
+  /** The "checking your items" step between the cart and checkout. */
+  checkoutReview: (l: Locale) => `/${l}/checkout/review`,
   /** Same path in the other language (language switcher, hreflang). */
   switchLocale: (pathname: string, to: Locale) => pathname.replace(/^\/(en|ar)(?=\/|$)/, `/${to}`),
 };

@@ -1,7 +1,14 @@
 import "server-only";
 import type { Locale } from "@/i18n/config";
+import { noindexFor } from "@/lib/seo-flags";
 
-export const SITE_URL = (process.env.SITE_URL ?? "https://egiftly.com").replace(/\/$/, "");
+export const SITE_URL = (process.env.SITE_URL ?? "https://e-giftly.com").replace(/\/$/, "");
+
+/** True on every build except production on the real domain with SEO_NOINDEX=false (see lib/seo-flags.ts). */
+export const NOINDEX = noindexFor(process.env);
+
+/** The robots meta for a page: what the page wants, unless this is a staging build, which is never indexed. */
+export const robotsMeta = (index: boolean, follow = true) => (NOINDEX ? { index: false, follow: false } : { index, follow });
 export const SITE_NAME = "Egiftly";
 export const OG_IMAGE = `${SITE_URL}/media/logo.webp`;
 export const SUPPORT_EMAIL = "info@e-giftly.com";
@@ -18,6 +25,18 @@ export function alternates(locale: Locale, path = "") {
       ar: `${SITE_URL}/ar${path}`,
       "x-default": `${SITE_URL}/en${path}`,
     },
+  };
+}
+
+/** The Organization block (same facts the home page emits; also used on the contact, bulk and API pages, as on the current site). */
+export function organizationLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: SITE_NAME,
+    url: SITE_URL,
+    logo: `${SITE_URL}/media/logo.webp`,
+    contactPoint: [{ "@type": "ContactPoint", email: SUPPORT_EMAIL, contactType: "customer support", availableLanguage: ["English", "Arabic"] }],
   };
 }
 

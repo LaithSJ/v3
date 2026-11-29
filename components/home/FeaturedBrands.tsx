@@ -21,7 +21,7 @@ export default function FeaturedBrands({ home, locale, t }: { home: Home; locale
       <div className={`${s.brandGrid} rail`}>
         {home.featuredBrands.map((b) => (
           <Link key={b.slug} href={routes.brand(locale, b.categorySlug, b.slug)} className={s.brandTile} style={{ ["--bc" as string]: cardStyle(b.slug, b.name, b.categorySlug).swatch }}>
-            <div className={s.btArt}><GiftCard brandSlug={b.slug} brandName={b.name} categorySlug={b.categorySlug} /></div>
+            <div className={s.btArt}><GiftCard brandSlug={b.slug} brandName={b.name} categorySlug={b.categorySlug} image={b.image} /></div>
             <div className={s.btTxt}>
               <h3>{b.name}</h3>
               <span className={s.btMeta}>

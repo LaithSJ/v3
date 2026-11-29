@@ -5,7 +5,7 @@ export default function SectionHead({ id, eyebrow, title, sub, link }: { id: str
   return (
     <div className="sec-head">
       <div>
-        <div className="eyebrow">{eyebrow}</div>
+        {eyebrow ? <div className="eyebrow">{eyebrow}</div> : null}
         <h2 className="sec-title" id={id}>{title}</h2>
         {sub ? <p className="sec-sub">{sub}</p> : null}
       </div>

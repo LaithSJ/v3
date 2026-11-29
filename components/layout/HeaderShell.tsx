@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Icon from "@/components/ui/Icon";
 import { useSite } from "@/components/providers/SiteProvider";
 import { useSignInPrompt } from "@/components/auth/AuthModalProvider";
+import { useAuth } from "@/components/providers/AuthProvider";
+import { useWishlist } from "@/components/providers/WishlistProvider";
 import { routes } from "@/lib/routes";
 import { LOCALES } from "@/i18n/config";
 import s from "./Header.module.css";
@@ -29,11 +31,12 @@ type Labels = {
   navAside: string;
   bestSellers: string;
   topup: string;
+  anyAmount: string;
   more: string;
 };
 
-/** Category links shown in the nav bar; the rest sit behind "More" (the all-categories panel). */
-const NAV_MAX = 4;
+/** Category links shown in the nav bar (every active category fits); only beyond this many do the rest sit behind "More". */
+const NAV_MAX = 8;
 
 type Props = {
   t: Labels;
@@ -49,11 +52,23 @@ type Props = {
 function Dropdown({ label, children, ariaLabel }: { label: ReactNode; children: (close: () => void) => ReactNode; ariaLabel: string }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const id = useId();
+  // One header overlay at a time: search, the mega menu and the other dropdowns all close this one.
   useEffect(() => {
-    const onSearch = () => setOpen(false);
-    window.addEventListener("egiftly:search-opened", onSearch);
-    return () => window.removeEventListener("egiftly:search-opened", onSearch);
-  }, []);
+    const close = () => setOpen(false);
+    const onOther = (e: Event) => (e as CustomEvent<string>).detail !== id && setOpen(false);
+    window.addEventListener("egiftly:search-opened", close);
+    window.addEventListener("egiftly:mega-opened", close);
+    window.addEventListener("egiftly:dropdown-opened", onOther);
+    return () => {
+      window.removeEventListener("egiftly:search-opened", close);
+      window.removeEventListener("egiftly:mega-opened", close);
+      window.removeEventListener("egiftly:dropdown-opened", onOther);
+    };
+  }, [id]);
+  useEffect(() => {
+    if (open) window.dispatchEvent(new CustomEvent("egiftly:dropdown-opened", { detail: id }));
+  }, [open, id]);
   useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false);
@@ -79,6 +94,8 @@ function Dropdown({ label, children, ariaLabel }: { label: ReactNode; children: 
 export default function HeaderShell({ t, logo, search, accountSlot, categories, panels }: Props) {
   const { locale, currency, currencies, setCurrency, cartCount, cartTotal, price, openDrawer } = useSite();
   const signInPrompt = useSignInPrompt();
+  const { user } = useAuth();
+  const { count: wishCount } = useWishlist();
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [mega, setMega] = useState<MegaKey | null>(null);
@@ -101,12 +118,16 @@ export default function HeaderShell({ t, logo, search, accountSlot, categories, 
   // Only one header overlay at a time: the mega menu closes when search opens, and opening
   // the mega menu tells search to close.
   useEffect(() => {
-    const onSearch = () => {
+    const onOther = () => {
       clearTimeout(timer.current);
       setMega(null);
     };
-    window.addEventListener("egiftly:search-opened", onSearch);
-    return () => window.removeEventListener("egiftly:search-opened", onSearch);
+    window.addEventListener("egiftly:search-opened", onOther);
+    window.addEventListener("egiftly:dropdown-opened", onOther);
+    return () => {
+      window.removeEventListener("egiftly:search-opened", onOther);
+      window.removeEventListener("egiftly:dropdown-opened", onOther);
+    };
   }, []);
   useEffect(() => {
     if (mega) window.dispatchEvent(new Event("egiftly:mega-opened"));
@@ -132,7 +153,11 @@ export default function HeaderShell({ t, logo, search, accountSlot, categories, 
   return (
     <>
       <header className={`${s.hdr} ${scrolled ? s.scrolled : ""}`} onMouseLeave={hoverClose}>
-        <div className={`container ${s.main}`}>
+        <div
+          className={`container ${s.main}`}
+          // Hovering anything in this row except the menu trigger (logo, search, wallet, cart...) closes the mega menu.
+          onMouseOver={(e) => { if (mega && !(e.target as Element).closest('[aria-controls="mega-menu"]')) hoverClose(); }}
+        >
           <button type="button" className={`${s.iconBtn} ${s.menuBtn}`} aria-label={t.menu} onClick={() => openDrawer("menu")}>
             <Icon name="menu" />
           </button>
@@ -184,9 +209,16 @@ export default function HeaderShell({ t, logo, search, accountSlot, categories, 
             ) : null}
             <span className={s.vsep} />
             {accountSlot}
-            <button type="button" className={`${s.iconBtn} ${s.wishBtn}`} aria-label={t.wishlist} onClick={() => signInPrompt(t.wishlistSignIn)}>
-              <Icon name="heart" className="i-lg" />
-            </button>
+            {user ? (
+              <Link href={routes.favorites(locale)} className={`${s.iconBtn} ${s.wishBtn}`} aria-label={wishCount ? `${t.wishlist} (${wishCount})` : t.wishlist} prefetch={false}>
+                <Icon name="heart" className="i-lg" />
+                <span className={`badge ${wishCount ? "show" : ""}`} aria-hidden="true">{wishCount}</span>
+              </Link>
+            ) : (
+              <button type="button" className={`${s.iconBtn} ${s.wishBtn}`} aria-label={t.wishlist} onClick={() => signInPrompt(t.wishlistSignIn)}>
+                <Icon name="heart" className="i-lg" />
+              </button>
+            )}
             <button type="button" className={s.cartBtn} aria-label={`${t.cart} (${cartCount})`} onClick={() => openDrawer("cart")}>
               <span className={s.iconWrap}>
                 <Icon name="bag" className="i-lg" />
@@ -224,7 +256,9 @@ export default function HeaderShell({ t, logo, search, accountSlot, categories, 
                 <Icon name="chevron-down" className={s.chev} />
               </Link>
             ) : null}
-            <Link href={`${routes.home(locale)}#topup`} className={`${s.link} ${s.hot}`} onMouseEnter={hoverClose}>{t.topup}</Link>
+            <Link href={routes.direct(locale)} className={`${s.link} ${s.hot}`} onMouseEnter={hoverClose}>{t.topup}</Link>
+            {/* wide screens only: the row has no room for it below that (the footer and the mobile menu always have it) */}
+            <Link href={routes.range(locale)} className={`${s.link} ${s.wideOnly}`} onMouseEnter={hoverClose}>{t.anyAmount}</Link>
             <Link href={`${routes.home(locale)}#bestsellers`} className={s.link} onMouseEnter={hoverClose}>{t.bestSellers}</Link>
           </div>
           <div className={s.aside}><Icon name="shield" /><span>{t.navAside}</span></div>

@@ -218,3 +218,7 @@ html[lang="ar"] .card h3 { letter-spacing: 0; }
   .bar b { font: 700 20px var(--display); letter-spacing: -.02em; }
   .bar button { height: 50px; flex: 1; max-width: 220px; }
 }
+
+/* Wallet balance below the order total: where to add funds */
+.lowBal { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; padding: 0 16px 14px; padding-inline-start: 48px; font-size: 13px; color: var(--ink-2); }
+.lowBal a { font-weight: 650; color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; }

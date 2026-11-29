@@ -1,0 +1,11 @@
+/* "Checking your items": a quiet progress state between the cart and checkout. */
+.page { background: var(--soft); min-height: 60vh; display: grid; align-items: center; padding-block: 64px; }
+.card { max-width: 460px; margin-inline: auto; text-align: center; background: #fff; border: 1px solid var(--line); border-radius: var(--r-lg); padding: 40px 28px 36px; color: var(--muted); }
+.card h1 { font-size: 22px; font-weight: 650; letter-spacing: -.02em; color: var(--ink); margin: 14px 0 6px; }
+html[lang="ar"] .card h1 { letter-spacing: 0; line-height: 1.4; }
+.card p { font-size: 14.5px; margin: 0 0 18px; }
+.card p:last-child { margin-bottom: 0; }
+.spin { width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--accent); animation: rvSpin .8s linear infinite; margin: 0 auto; }
+.actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+@keyframes rvSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation-duration: 3s; } }

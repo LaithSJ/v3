@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useSite } from "@/components/providers/SiteProvider";
 import { safeNext } from "@/lib/auth/next";
@@ -37,7 +37,8 @@ const AuthModalContext = createContext<Ctx | null>(null);
 const loadModal = () => import("./AuthModal");
 const AuthModal = dynamic(loadModal, { ssr: false });
 
-const AUTH_PAGE = /^\/(en|ar)\/(login|register|forgot-password)(\/|$)/;
+// /login and /register are still standalone pages; /forgot-password is not (the proxy sends it to `/{locale}?auth=forgot`, see below)
+const AUTH_PAGE = /^\/(en|ar)\/(login|register)(\/|$)/;
 
 export function AuthModalProvider({ locale, t, extraSecret, children }: { locale: Locale; t: Dictionary["auth"]; extraSecret: boolean; children: ReactNode }) {
   const router = useRouter();
@@ -69,6 +70,21 @@ export function AuthModalProvider({ locale, t, extraSecret, children }: { locale
     if (r?.next) router.push(safeNext(r.next, locale));
   }, [close, refresh, router, locale]);
 
+  // `/{locale}?auth=forgot[&next=...]` (what /forgot-password in an email or bookmark turns into, see proxy.ts) opens the
+  // reset dialog over the home page; the two params are then dropped from the address so a reload or a share doesn't reopen it
+  const fromAddress = useRef(false);
+  useEffect(() => {
+    if (fromAddress.current) return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("auth") !== "forgot") return;
+    fromAddress.current = true;
+    const next = url.searchParams.get("next") ?? undefined;
+    url.searchParams.delete("auth");
+    url.searchParams.delete("next");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+    open("forgot", { next: next ? safeNext(next, locale) : undefined, returnTo: document.getElementById("main") });
+  }, [open, locale]);
+
   const ctx = useMemo<Ctx>(() => ({ open, close, preload, isOpen: req !== null }), [open, close, preload, req]);
   const ui = useMemo(() => ({ locale, t, extraSecret }), [locale, t, extraSecret]);
 
@@ -91,23 +107,24 @@ export function useAuthModal(): Ctx {
 }
 
 /**
- * Props for a sign-in / register link. The real `href` stays (open in a new tab, no-JS, crawlers);
- * a plain click opens the dialog instead. On the auth pages themselves the link just navigates.
+ * Props for a sign-in / register / forgot-password link. The real `href` stays (open in a new tab, no-JS, crawlers);
+ * a plain click opens the dialog instead. On the auth pages themselves the link just navigates. Sign-in and register
+ * links do nothing for a signed-in visitor; the reset link works signed in too (Security page, accounts that sign in with Google).
  */
-export function useAuthLink(view: "login" | "register", options: OpenOptions & { before?: () => void } = {}) {
+export function useAuthLink(view: AuthView, options: OpenOptions & { before?: () => void } = {}) {
   const { open, preload } = useAuthModal();
   const { user } = useAuth();
   const pathname = usePathname();
   const { locale } = useAuthUi();
   const { next, onSuccess, before } = options;
   const back = safeNext(next ?? pathname, locale);
-  const href = (view === "login" ? routes.login : routes.register)(locale, back === `/${locale}` ? undefined : back);
+  const href = view === "forgot" ? routes.forgotPassword(locale) : (view === "login" ? routes.login : routes.register)(locale, back === `/${locale}` ? undefined : back);
   return {
     href,
     prefetch: false as const, // a plain click opens the dialog; don't fetch the page's code ahead of time
     onClick: (e: MouseEvent<HTMLElement>) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      if (AUTH_PAGE.test(pathname) || user) return;
+      if (AUTH_PAGE.test(pathname) || (user && view !== "forgot")) return;
       e.preventDefault();
       before?.();
       open(view, { next, onSuccess });

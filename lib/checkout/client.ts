@@ -45,6 +45,7 @@ export function toCartLines(cart: ServerCart): CartLine[] {
       brand: l.brand,
       category: l.category,
       faceValue: l.faceValue ?? null,
+      image: l.image ?? null,
       region: l.region ?? null,
       price: l.unitPrice,
       priceBeforeDiscount: l.unitPriceBeforeDiscount ?? null,

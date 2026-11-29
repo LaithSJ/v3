@@ -1,3 +1,4 @@
+import { shopper } from "@/lib/api/shopper";
 import type { Metadata } from "next";
 import Hero from "@/components/home/Hero";
 import Trust from "@/components/home/Trust";
@@ -16,11 +17,11 @@ import HowItWorks from "@/components/home/HowItWorks";
 import BrandValues from "@/components/home/BrandValues";
 import GlobalCards from "@/components/home/GlobalCards";
 import CategoryBrands from "@/components/home/CategoryBrands";
-import CampaignBanner from "@/components/home/CampaignBanner";
+import DenominationRows from "@/components/home/DenominationRows";
 import type { ProductLabels } from "@/components/ui/ProductCard";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { getHome, getNavigation } from "@/lib/api/catalog";
-import { OG_IMAGE, SITE_NAME, SITE_URL, SUPPORT_EMAIL, alternates, jsonLd } from "@/lib/seo";
+import { OG_IMAGE, SITE_NAME, SITE_URL, alternates, jsonLd, organizationLd } from "@/lib/seo";
 import { routes } from "@/lib/routes";
 import type { Home } from "@/lib/api/schemas";
 import type { Locale } from "@/i18n/config";
@@ -68,14 +69,7 @@ function structuredData(home: Home, locale: Locale, homeCrumb: string) {
         "query-input": "required name=search_term_string",
       },
     },
-    {
-      "@context": "https://schema.org",
-      "@type": "Organization",
-      name: SITE_NAME,
-      url: SITE_URL,
-      logo: `${SITE_URL}/media/logo.webp`,
-      contactPoint: [{ "@type": "ContactPoint", email: SUPPORT_EMAIL, contactType: "customer support", availableLanguage: ["English", "Arabic"] }],
-    },
+    organizationLd(),
     {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
@@ -108,29 +102,40 @@ function structuredData(home: Home, locale: Locale, homeCrumb: string) {
 }
 
 export default async function HomePage() {
-  const [locale, dict, home, nav] = await Promise.all([getLocale(), getDictionary(), getHome(), getNavigation()]);
+  const who = await shopper();
+  const [locale, dict, home, nav] = await Promise.all([getLocale(), getDictionary(), getHome(who), getNavigation(who)]);
   const labels: ProductLabels = {
     product: dict.product,
     cart: { addedTitle: dict.cart.addedTitle, viewCart: dict.cart.viewCart, wishlistSignIn: dict.cart.wishlistSignIn },
     regions: dict.regions,
   };
 
+  const rowsOf = (kind: "brand" | "region" | "budget") => home.denominationSections.filter((x) => x.kind === kind);
+  const brandRows = rowsOf("brand");
+  const half = Math.ceil(brandRows.length / 2);
+  const rows = (sections: Home["denominationSections"]) => (
+    <DenominationRows sections={sections} locale={locale} t={dict.denomRows} regions={dict.regions} labels={labels} />
+  );
+
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structuredData(home, locale, dict.meta.homeCrumb)) }} />
       <Hero home={home} locale={locale} dict={dict} paymentMethods={nav.paymentMethods} />
       <Categories categories={home.categories} locale={locale} t={dict.categories} />
-      <CampaignBanner campaign={home.campaign} locale={locale} dict={dict} />
       <FeaturedBrands home={home} locale={locale} t={dict.brands} />
       <BestSellers home={home} locale={locale} dict={dict} labels={labels} />
+      {rows(rowsOf("budget"))}
       <BrandValues tabs={home.brandValues.tabs} locale={locale} t={dict.brandValues} labels={labels} />
       <Promo promo={home.promo} locale={locale} t={dict.promo} />
       <CategoryBrands row={home.categoryBrands[0]} locale={locale} t={dict.categoryBrands} />
       <NewArrivals products={home.newArrivals.products} locale={locale} t={dict.newArrivals} labels={labels} />
+      {rows(brandRows.slice(0, half))}
       <CategoryBrands row={home.categoryBrands[1]} locale={locale} t={dict.categoryBrands} />
       <Platforms platforms={home.platforms} locale={locale} t={dict.platforms} />
       <GlobalCards products={home.globalCards.products} locale={locale} t={dict.globalCards} labels={labels} />
+      {rows(brandRows.slice(half))}
       <ShopYourWay home={home} locale={locale} t={dict.shopWay} regions={dict.regions} />
+      {rows(rowsOf("region"))}
       {home.categoryBrands.slice(2).map((row) => <CategoryBrands key={row.category.slug} row={row} locale={locale} t={dict.categoryBrands} />)}
       <DirectTopup brands={home.directTopup.brands} locale={locale} t={dict.topup} />
       <HowItWorks t={dict.how} />

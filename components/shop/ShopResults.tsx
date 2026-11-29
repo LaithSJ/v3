@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition, type ReactNode } from "react";
+import BrandMark from "@/components/ui/BrandMark";
 import GiftCard from "@/components/ui/GiftCard";
 import Icon from "@/components/ui/Icon";
 import Price from "@/components/ui/Price";
@@ -112,6 +113,9 @@ export default function ShopResults({ data, params, locale, t, labels, base, hea
       params={params}
       t={t}
       regions={labels.regions}
+      regionLinks={base?.regionLinks}
+      brandLinks={base?.brandLinks}
+      navigate={(href) => startTransition(() => router.push(href))}
       n={n}
       onChange={(c) => go(c)}
     />
@@ -215,7 +219,7 @@ export default function ShopResults({ data, params, locale, t, labels, base, hea
 
 // ---------------------------------------------------------------- filters
 
-function Filters({ data, params, t, regions, n, onChange }: { data: SearchResults; params: ShopParams; t: T; regions: Dictionary["regions"]; n: (v: number) => string; onChange: (c: ShopParams) => void }) {
+function Filters({ data, params, t, regions, regionLinks, brandLinks, navigate, n, onChange }: { data: SearchResults; params: ShopParams; t: T; regions: Dictionary["regions"]; regionLinks?: Record<string, string>; brandLinks?: Record<string, string>; navigate: (href: string) => void; n: (v: number) => string; onChange: (c: ShopParams) => void }) {
   const [brandQ, setBrandQ] = useState("");
   const [allBrands, setAllBrands] = useState(false);
   const [allRegions, setAllRegions] = useState(false);
@@ -226,7 +230,7 @@ function Filters({ data, params, t, regions, n, onChange }: { data: SearchResult
     .filter((b) => !brandQ || b.name.toLowerCase().includes(brandQ.toLowerCase()))
     .sort((x, y) => Number(a.brand.includes(y.slug)) - Number(a.brand.includes(x.slug)));
   const shownBrands = allBrands || brandQ ? brands : brands.slice(0, BRANDS_SHOWN);
-  const types = f.types.filter((ty) => ty.count || a.type.includes(ty.key));
+  const types = f.types;
 
   /** Toggle a category; picked brands that don't belong to the new category set are dropped. */
   const categoryChange = (slug: string): ShopParams => {
@@ -234,7 +238,8 @@ function Filters({ data, params, t, regions, n, onChange }: { data: SearchResult
     const cats = category.split(",").filter(Boolean);
     const brandCat = (b: string) => f.brands.find((x) => x.slug === b)?.categorySlug;
     const brand = cats.length ? a.brand.filter((b) => !brandCat(b) || cats.includes(brandCat(b)!)).join(",") : params.brand ?? "";
-    return { category, brand };
+    // a country / sub-brand pick only fits its own brand: drop them when the brands changed
+    return brand === (params.brand ?? "") ? { category, brand } : { category, brand, sub_brand: "", brand_country: "" };
   };
   const regionList = allRegions ? f.regions : f.regions.filter((r, i) => i < REGIONS_SHOWN || a.region.includes(r.code));
 
@@ -243,7 +248,7 @@ function Filters({ data, params, t, regions, n, onChange }: { data: SearchResult
       {f.categories.length > 1 || a.category.length ? (
         <Group title={t.category} count={a.category.length}>
           {f.categories.map((c) => (
-            <Check key={c.slug} checked={a.category.includes(c.slug)} label={c.name} count={n(c.count)} onChange={() => onChange(categoryChange(c.slug))} />
+            <Check key={c.slug} checked={a.category.includes(c.slug)} label={c.name} count={n(c.count)} dim={!c.count && !a.category.includes(c.slug)} onChange={() => onChange(categoryChange(c.slug))} />
           ))}
         </Group>
       ) : null}
@@ -261,9 +266,10 @@ function Filters({ data, params, t, regions, n, onChange }: { data: SearchResult
               <Check
                 key={b.slug}
                 checked={a.brand.includes(b.slug)}
-                label={<><span className={s.swatch} style={{ background: cardStyle(b.slug, b.name, b.categorySlug).background }} />{b.name}</>}
+                label={<><BrandMark slug={b.slug} name={b.name} category={b.categorySlug} image={b.image} box={30} swatchClass={s.swatch} />{b.name}</>}
                 count={n(b.count)}
-                onChange={() => onChange({ brand: toggleList(params.brand, b.slug) })}
+                dim={!b.count && !a.brand.includes(b.slug)}
+                onChange={() => (brandLinks?.[b.slug] ? navigate(brandLinks[b.slug]) : onChange({ brand: toggleList(params.brand, b.slug), sub_brand: "", brand_country: "" }))}
               />
             ))}
           </div>
@@ -277,22 +283,47 @@ function Filters({ data, params, t, regions, n, onChange }: { data: SearchResult
         </Group>
       ) : null}
 
+      {(a.brand.length || a.brandCountry.length) && (f.subBrands.length > 1 || a.subBrand.length) ? (
+        <Group title={t.subBrand} count={a.subBrand.length}>
+          {f.subBrands.map((b) => (
+            <Check
+              key={b.slug}
+              checked={a.subBrand.includes(b.slug)}
+              label={<><BrandMark slug={b.slug} name={b.name} image={null} box={30} swatchClass={s.swatch} />{b.name}</>}
+              count={n(b.count)}
+              dim={!b.count && !a.subBrand.includes(b.slug)}
+              onChange={() => onChange({ sub_brand: toggleList(params.sub_brand, b.slug) })}
+            />
+          ))}
+        </Group>
+      ) : null}
+
       {f.regions.length > 1 || a.region.length ? (
         <Group title={t.region} count={a.region.length}>
           <div className={s.pills}>
-            {regionList.map((r) => (
-              <button
-                key={r.code}
-                type="button"
-                className={`${s.pill} ${a.region.includes(r.code) ? s.pillOn : ""}`}
-                aria-pressed={a.region.includes(r.code)}
-                onClick={() => onChange({ region: toggleList(params.region?.toUpperCase(), r.code) })}
-              >
-                {r.code === "GLOBAL" ? <Icon name="globe" className="i-xs" /> : null}
-                {regionLabel(r.code, regions)}
-                <small>{n(r.count)}</small>
-              </button>
-            ))}
+            {regionList.map((r) => {
+              const inner = (
+                <>
+                  {r.code === "GLOBAL" ? <Icon name="globe" className="i-xs" /> : null}
+                  {regionLabel(r.code, regions)}
+                  <small>{n(r.count)}</small>
+                </>
+              );
+              const href = r.count ? regionLinks?.[r.code] : undefined;
+              return href ? (
+                <Link key={r.code} href={href} className={s.pill}>{inner}</Link>
+              ) : (
+                <button
+                  key={r.code}
+                  type="button"
+                  className={`${s.pill} ${a.region.includes(r.code) ? s.pillOn : ""} ${!r.count && !a.region.includes(r.code) ? s.dim : ""}`}
+                  aria-pressed={a.region.includes(r.code)}
+                  onClick={() => onChange({ region: toggleList(params.region?.toUpperCase(), r.code) })}
+                >
+                  {inner}
+                </button>
+              );
+            })}
           </div>
           {f.regions.length > REGIONS_SHOWN ? (
             <button type="button" className={s.more} onClick={() => setAllRegions((v) => !v)}>
@@ -323,7 +354,7 @@ function Filters({ data, params, t, regions, n, onChange }: { data: SearchResult
       {types.length > 1 || a.type.length ? (
         <Group title={t.type} count={a.type.length}>
           {types.map((ty) => (
-            <Check key={ty.key} checked={a.type.includes(ty.key)} label={(t.types as Record<string, string>)[ty.key] ?? ty.key} count={n(ty.count)} onChange={() => onChange({ type: toggleList(params.type, ty.key) })} />
+            <Check key={ty.key} checked={a.type.includes(ty.key)} label={(t.types as Record<string, string>)[ty.key] ?? ty.key} count={n(ty.count)} dim={!ty.count && !a.type.includes(ty.key)} onChange={() => onChange({ type: toggleList(params.type, ty.key) })} />
           ))}
         </Group>
       ) : null}
@@ -351,9 +382,9 @@ function Group({ title, count, children }: { title: string; count: number; child
   );
 }
 
-function Check({ checked, label, count, onChange, radio, disabled }: { checked: boolean; label: ReactNode; count: string; onChange: () => void; radio?: boolean; disabled?: boolean }) {
+function Check({ checked, label, count, onChange, radio, disabled, dim }: { checked: boolean; label: ReactNode; count: string; onChange: () => void; radio?: boolean; disabled?: boolean; dim?: boolean }) {
   return (
-    <label className={`${s.check} ${disabled ? s.disabled : ""}`}>
+    <label className={`${s.check} ${disabled ? s.disabled : ""} ${dim ? s.dim : ""}`}>
       <input type={radio ? "radio" : "checkbox"} checked={checked} disabled={disabled} onChange={onChange} onClick={radio && checked ? onChange : undefined} />
       <span className={`${s.box} ${radio ? s.round : ""}`} aria-hidden="true"><Icon name="check" /></span>
       <span className={s.checkLabel}>{label}</span>
@@ -369,7 +400,7 @@ function Spotlight({ sp, locale, t, regions, onOnly, count }: { sp: NonNullable<
   const style = cardStyle(b.slug, b.name, b.categorySlug);
   return (
     <section className={s.spot} style={{ ["--sb" as string]: style.swatch }} aria-label={t.spotlight}>
-      <div className={s.spotArt}><GiftCard brandSlug={b.slug} brandName={b.name} categorySlug={b.categorySlug} faceValue={sp.top.faceValue} seed={sp.top.slug} /></div>
+      <div className={s.spotArt}><GiftCard brandSlug={b.slug} brandName={b.name} categorySlug={b.categorySlug} faceValue={sp.top.faceValue} image={b.image} seed={sp.top.slug} /></div>
       <div className={s.spotTxt}>
         <span className={s.spotKicker}><Icon name="star" className="i-xs" />{t.spotlight}</span>
         <h2>{b.name}</h2>

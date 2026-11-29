@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useAuthLink } from "@/components/auth/AuthModalProvider";
 import { useAuth } from "@/components/providers/AuthProvider";
 import GiftCard from "@/components/ui/GiftCard";
@@ -10,7 +10,9 @@ import Icon from "@/components/ui/Icon";
 import { regionLabel } from "@/components/ui/ProductCard";
 import { checkoutCall } from "@/lib/checkout/client";
 import { routes } from "@/lib/routes";
-import type { CardArt, CodesInfo, OrderCode, OrderInfo, Revealed } from "@/lib/order/schemas";
+import type { CardArt, OrderCode, OrderInfo } from "@/lib/order/schemas";
+import ProgressSteps from "@/components/order/ProgressSteps";
+import { useCodeReveal } from "@/lib/order/useCodeReveal";
 import { fmt } from "@/i18n/fmt";
 import { intlLocale, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -23,12 +25,13 @@ type Extras = { redeemFallback: string[]; regions: Dictionary["regions"]; relate
 
 const BASE = "/api/order";
 const POLL_MS = 5000;
-const CODES_POLL_MS = 3000;
-const CODES_MAX_HITS = 100;
 const SUPPORT = "info@e-giftly.com";
 
-const statusOf = (o: OrderInfo["order"]): StatusKey =>
-  o.orderCompleted ? "completed" : o.orderFailed ? "failed" : o.orderRefunded ? "refunded" : o.orderPrecessing ? "processing" : "pending";
+/** An order the API still calls "pending" but whose payment has succeeded (wallet orders wait for the supplier job) is already being prepared. */
+const statusOf = (i: OrderInfo): StatusKey => {
+  const o = i.order;
+  return o.orderCompleted ? "completed" : o.orderFailed ? "failed" : o.orderRefunded ? "refunded" : o.orderPrecessing || (o.orderPending && i.payment.status === "success") ? "processing" : "pending";
+};
 const isActive = (k: StatusKey) => k === "pending" || k === "processing";
 
 /** A string the browser must show left-to-right even on an Arabic page (codes, ids). */
@@ -87,7 +90,7 @@ export default function OrderPage({ locale, t, homeLabel, redeemFallback, region
     const tick = async () => {
       const info = await fetchOrder();
       if (stop) return;
-      if (!info || !isActive(statusOf(info.order))) return; // a failed first load waits for the customer's "try again"
+      if (!info || !isActive(statusOf(info))) return; // a failed first load waits for the customer's "try again"
       timer = setTimeout(tick, POLL_MS);
     };
     void tick();
@@ -173,7 +176,7 @@ function Shell({ children }: { children: ReactNode }) {
 
 // ================================================================================================= the order
 function Order({ info, locale, t, homeLabel, redeemFallback, regions, related }: { info: OrderInfo; locale: Locale; t: T; homeLabel: string } & Extras) {
-  const status = statusOf(info.order);
+  const status = statusOf(info);
   const active = isActive(status);
   const direct = info.type === "direct";
   const showCodes = status === "completed" && !direct;
@@ -238,17 +241,11 @@ function Order({ info, locale, t, homeLabel, redeemFallback, regions, related }:
       </section>
 
       {status === "pending" || status === "processing" || status === "completed" ? (
-        <ol className={s.steps} aria-label={t.meta.status}>
-          {([["check", t.steps.placed], ["lock", t.steps.payment], ["key", t.steps.codes], ["zap", t.steps.ready]] as const).map(([icon, label], i) => {
-            const cls = i < step ? s.stepDone : i === step ? s.stepCur : "";
-            return (
-              <li key={label} className={`${cls} ${i === 3 && step === 4 ? s.stepLast : ""}`} aria-current={i === step ? "step" : undefined}>
-                <span className={s.stIc}>{i < step ? <Icon name={icon} className="i-sm" /> : i + 1}</span>
-                <div><b>{label}</b>{i < step && stepTimes[i] ? <small>{stepTimes[i]}</small> : null}</div>
-              </li>
-            );
-          })}
-        </ol>
+        <ProgressSteps
+          label={t.meta.status}
+          step={step}
+          steps={[{ icon: "check", label: t.steps.placed, time: stepTimes[0] }, { icon: "lock", label: t.steps.payment, time: stepTimes[1] }, { icon: "key", label: t.steps.codes, time: stepTimes[2] }, { icon: "zap", label: t.steps.ready, time: stepTimes[3] }]}
+        />
       ) : null}
       {active ? <p className={s.live}><i className={s.pulse} />{t.live}</p> : null}
 
@@ -376,62 +373,10 @@ function Codes({ info, locale, t, redeemFallback, regions }: { info: OrderInfo; 
   const c = t.codes;
   const orderId = info.order.orderId;
   const total = info.requestedQuantity;
-  const [codes, setCodes] = useState<OrderCode[]>([]);
-  const [counts, setCounts] = useState<Pick<CodesInfo, "orderPurchasedCodesQuantity" | "orderPendingCodesQuantity" | "orderCancelledCodesQuantity" | "newCodesReadyCount"> & { fetching: boolean; loaded: boolean }>({ fetching: true, loaded: false });
-  const [token, setToken] = useState<string | null>(null);
-  const [revealing, setRevealing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [shown, setShown] = useState<Set<number>>(new Set()); // positions whose value is unmasked
   const [open, setOpen] = useState<Set<number>>(new Set()); // positions with "how to redeem" open
-  const [copied, setCopied] = useState<number | null>(null);
-  const count = useRef(0);
-  const hits = useRef(0);
   const nf = useMemo(() => new Intl.NumberFormat(intlLocale(locale)), [locale]);
 
-  const reveal = useCallback(async (tk: string, onlyAlreadySeen: boolean): Promise<OrderCode[] | null> => {
-    const res = await checkoutCall<Revealed>("POST", "/codes/reveal", locale, { orderId, revealToken: tk, onlyAlreadySeen }, BASE);
-    if (res.ok && res.data) {
-      const list = res.data.orderCodes;
-      count.current = list.length;
-      setCodes(list);
-      setToken(res.data.revealToken);
-      setCounts((p) => ({ ...p, newCodesReadyCount: res.data!.newCodesReadyCount ?? 0, orderPendingCodesQuantity: res.data!.orderPendingCodesQuantity, orderCancelledCodesQuantity: res.data!.orderCancelledCodesQuantity }));
-      return list;
-    }
-    if (!onlyAlreadySeen) setError(res.message || c.error);
-    return null;
-  }, [locale, orderId, c.error]);
-
-  const refresh = useCallback(async () => {
-    const res = await checkoutCall<CodesInfo>("GET", `/codes/info?id=${orderId}`, locale, undefined, BASE);
-    if (!res.ok || !res.data) return null;
-    const d = res.data;
-    setCounts({ orderPurchasedCodesQuantity: d.orderPurchasedCodesQuantity, orderPendingCodesQuantity: d.orderPendingCodesQuantity, orderCancelledCodesQuantity: d.orderCancelledCodesQuantity, newCodesReadyCount: d.newCodesReadyCount, fetching: d.fetchOrderCodes, loaded: true });
-    const seenBefore = (d.orderPurchasedCodesQuantity ?? 0) - (d.newCodesReadyCount ?? 0);
-    // codes this account was already shown (an earlier visit) come back without a click, masked like the rest
-    if (count.current === 0 && seenBefore > 0) await reveal(d.revealToken, true);
-    else setToken(d.revealToken);
-    return d;
-  }, [orderId, locale, reveal]);
-
-  useEffect(() => {
-    let stop = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const tick = async () => {
-      hits.current += 1;
-      const d = await refresh();
-      if (stop) return;
-      if ((d && !d.fetchOrderCodes) || hits.current >= CODES_MAX_HITS) return;
-      timer = setTimeout(tick, CODES_POLL_MS);
-    };
-    void tick();
-    return () => {
-      stop = true;
-      if (timer) clearTimeout(timer);
-    };
-  }, [refresh]);
-
-  const ready = counts.orderPurchasedCodesQuantity ?? 0;
+  const { codes, counts, ready, revealing, error, shown, copied, toggle, toggleAll: toggleAllCodes, copy, print } = useCodeReveal({ orderId, locale, errorText: c.error });
 
   // the cards: every code that exists, with a placeholder for each one whose value has not been fetched yet
   const lines = useMemo(() => info.items.flatMap((i) => Array.from({ length: Math.max(1, i.quantity) }, () => ({ art: i.art, name: i.name }))), [info.items]);
@@ -441,48 +386,8 @@ function Codes({ info, locale, t, redeemFallback, regions }: { info: OrderInfo; 
     return out;
   }, [codes, ready, lines]);
 
-  /** Fetch the values of every code not fetched yet (what the one-time token allows); resolves with the full list. */
-  const fetchAll = useCallback(async (): Promise<OrderCode[] | null> => {
-    if (count.current >= ready && count.current > 0) return codes;
-    if (!token || revealing) return null;
-    setRevealing(true);
-    setError(null);
-    const list = await reveal(token, false);
-    if (!list) void refresh(); // the one-time token may have expired: fetch a fresh one for the next click
-    setRevealing(false);
-    return list;
-  }, [token, revealing, reveal, refresh, ready, codes]);
-
-  const toggle = async (i: number) => {
-    if (shown.has(i)) return setShown((p) => { const n = new Set(p); n.delete(i); return n; });
-    const list = await fetchAll();
-    if (list && list[i]) setShown((p) => new Set(p).add(i));
-  };
   const allShown = slots.length > 0 && slots.every((_, i) => shown.has(i));
-  const toggleAll = async () => {
-    if (allShown) return setShown(new Set());
-    const list = await fetchAll();
-    if (list) setShown(new Set(list.map((_, i) => i)));
-  };
-  const copy = async (i: number, which: "code" | "serial") => {
-    const list = await fetchAll();
-    const x = list?.[i];
-    if (!x) return;
-    setShown((p) => new Set(p).add(i));
-    try {
-      await navigator.clipboard.writeText(which === "code" ? x.codeCardNumber : x.codeSerialNumber);
-      setCopied(i);
-      setTimeout(() => setCopied(null), 1500);
-    } catch {
-      /* clipboard blocked: the value stays selectable on screen */
-    }
-  };
-  const print = async () => {
-    const list = await fetchAll();
-    if (!list) return;
-    setShown(new Set(list.map((_, i) => i)));
-    setTimeout(() => window.print(), 80);
-  };
+  const toggleAll = () => toggleAllCodes(slots.length);
 
   const delivered = clock(info.timeline.codes ?? info.timeline.ready, locale, false);
 

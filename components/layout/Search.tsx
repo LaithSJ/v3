@@ -3,12 +3,12 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import Icon from "@/components/ui/Icon";
+import BrandMark from "@/components/ui/BrandMark";
 import GiftCard from "@/components/ui/GiftCard";
 import { useSite } from "@/components/providers/SiteProvider";
 import { routes } from "@/lib/routes";
 import { shopHref } from "@/lib/shop";
 import { categoryIcon } from "@/lib/category-icon";
-import { cardStyle } from "@/lib/card-art/style";
 import { fmt, fmtCount } from "@/i18n/fmt";
 import { intlLocale } from "@/i18n/config";
 import type { SearchResult } from "@/lib/api/schemas";
@@ -267,7 +267,7 @@ export default function Search({ t }: { t: Labels }) {
                 <div className={s.label}><span>{t.brands}</span></div>
                 {brands.map((b, i) => (
                   <div key={b.slug} {...option(i)}>
-                    <span className={s.brandSw} style={{ background: cardStyle(b.slug, b.name, b.categorySlug).background }} aria-hidden="true" />
+                    <BrandMark slug={b.slug} name={b.name} category={b.categorySlug} image={b.image} box={56} swatchClass={s.brandSw} />
                     <div className={s.text}>
                       <div className={s.name}>{highlight(b.name, data?.corrected ?? query)}</div>
                       <div className={s.meta}>{fmtCount(t.cards, b.count, locale, nf.format(b.count))}</div>
@@ -315,7 +315,7 @@ function ProductRow({ p, q, t, price, ...opt }: { p: SearchResult["products"][nu
   return (
     <div {...opt}>
       <div className={s.thumb}>
-        <GiftCard brandSlug={p.brand.slug} brandName={p.brand.name} categorySlug={p.category.slug} faceValue={p.faceValue} seed={p.slug} />
+        <GiftCard brandSlug={p.brand.slug} brandName={p.brand.name} categorySlug={p.category.slug} faceValue={p.faceValue} image={p.image} seed={p.slug} />
       </div>
       <div className={s.text}>
         <div className={s.name}>{q ? highlight(p.name, q) : p.name}</div>

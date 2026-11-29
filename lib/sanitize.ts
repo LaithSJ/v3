@@ -38,3 +38,48 @@ export function sanitizeHtml(input: string | null | undefined): string {
 
   return html.replace(/\r?\n/g, "<br>").replace(/(<br>\s*){3,}/g, "<br><br>").trim();
 }
+
+
+/**
+ * Cleans the CMS text of the public pages (about, FAQ, privacy, refund, terms), which is admin-entered HTML with real structure:
+ * headings, lists, quotes. Unlike sanitizeHtml (short brand texts) it keeps h2-h4 and blockquote as they are and leaves newlines
+ * alone. Only these tags survive, with no attributes except an <a href> to http(s) or mailto; every other tag is dropped but its text
+ * stays; script/style/iframe and their contents, comments and event handlers are removed. Links to other sites open in a new tab.
+ * Server-side only; the result is rendered with dangerouslySetInnerHTML.
+ */
+const RICH_TAGS = new Set(["p", "br", "strong", "em", "u", "ul", "ol", "li", "h2", "h3", "h4", "blockquote", "a"]);
+const RICH_RENAME: Record<string, string> = { b: "strong", i: "em" };
+
+export function sanitizeRichHtml(input: string | null | undefined, ownHost?: string): string {
+  if (!input) return "";
+  let html = input
+    .replace(/<(script|style|iframe|object|embed|template|noscript|svg|form)[\s\S]*?<\/\1\s*>/gi, "")
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/&nbsp;|\u00a0/g, " ");
+
+  html = html.replace(/<(\/?)([a-zA-Z][a-zA-Z0-9]*)((?:\s[^<>]*)?)\/?>/g, (_, close: string, rawTag: string, attrs: string) => {
+    const lower = rawTag.toLowerCase();
+    const tag = RICH_RENAME[lower] ?? lower;
+    if (!RICH_TAGS.has(tag)) return "";
+    if (close) return `</${tag}>`;
+    if (tag === "br") return "<br>";
+    if (tag === "a") {
+      const href = (/href\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(attrs) ?? []).slice(1).find((v) => v !== undefined)?.trim() ?? "";
+      if (/^mailto:[^\s"'<>]+$/i.test(href)) return `<a href="${escapeAttr(href)}">`;
+      if (/^https?:\/\/[^\s"'<>]+$/i.test(href)) {
+        let own = false;
+        try {
+          own = !!ownHost && new URL(href).host.replace(/^www\./, "") === ownHost.replace(/^www\./, "");
+        } catch {
+          /* not a URL: treated as foreign */
+        }
+        return own ? `<a href="${escapeAttr(href)}">` : `<a href="${escapeAttr(href)}" target="_blank" rel="nofollow noopener noreferrer">`;
+      }
+      return "<a>"; // a link we do not trust becomes plain text styling only
+    }
+    return `<${tag}>`;
+  });
+
+  // angle brackets that were not tags
+  return html.replace(/<(?!\/?(?:p|br|strong|em|u|ul|ol|li|h2|h3|h4|blockquote|a)[\s>])/g, "&lt;").trim();
+}

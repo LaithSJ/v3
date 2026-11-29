@@ -3,12 +3,11 @@ import Link from "next/link";
 import HeaderShell from "./HeaderShell";
 import Search from "./Search";
 import AccountButton from "./AccountButton";
+import BrandMark from "@/components/ui/BrandMark";
 import GiftCard from "@/components/ui/GiftCard";
 import Icon from "@/components/ui/Icon";
 import Price from "@/components/ui/Price";
-import { AddToCartButton } from "@/components/ui/ProductActions";
-import { toCartProduct, regionLabel } from "@/components/ui/ProductCard";
-import { cardStyle } from "@/lib/card-art/style";
+import { regionLabel } from "@/components/ui/ProductCard";
 import { categoryIcon } from "@/lib/category-icon";
 import { routes } from "@/lib/routes";
 import { formatCount } from "@/lib/format";
@@ -20,26 +19,30 @@ import s from "./Header.module.css";
 
 const VALUE_RANGES = ["0-10", "10-25", "25-50", "50-"];
 
-function Swatch({ slug, name, category }: { slug: string; name: string; category?: string }) {
-  return <span className={s.sw} style={{ background: cardStyle(slug, name, category).background }} aria-hidden="true" />;
+function Swatch({ slug, name, category, image }: { slug: string; name: string; category?: string; image?: string | null }) {
+  return <BrandMark slug={slug} name={name} category={category} image={image} box={36} swatchClass={s.sw} />;
 }
 
-function Feature({ product: p, locale, dict }: { product: Product; locale: Locale; dict: Dictionary }) {
-  const region = regionLabel(p.region, dict.regions);
+/**
+ * The mega menu's right-hand panel: a 2 x 2 grid of popular cards, each with its price, and a link to the whole category.
+ * Each tile is the card's own picture and goes to its page; the name is there for screen readers and as a tooltip.
+ */
+function Mosaic({ products, href, label, locale, dict }: { products: Product[]; href: string; label: string; locale: Locale; dict: Dictionary }) {
   return (
-    <div className={s.feature}>
-      <div><GiftCard brandSlug={p.brand.slug} brandName={p.brand.name} categorySlug={p.category.slug} faceValue={p.faceValue} seed={p.slug} /></div>
-      <div>
-        <span className={s.tag}>{p.discountPercent ? fmt(dict.header.save, { n: p.discountPercent }) : dict.header.trending}</span>
-        <h5><Link href={routes.product(locale, p.slug)}>{p.name}</Link></h5>
-        <p>{region ? `${region} · ` : ""}<Price usd={p.price} /></p>
-        <AddToCartButton
-          className="btn btn-dark btn-sm"
-          compact
-          product={toCartProduct(p)}
-          labels={{ add: dict.product.addToCart, added: dict.product.added, addedTitle: dict.cart.addedTitle, viewCart: dict.cart.viewCart }}
-        />
+    <div className={s.mosaic}>
+      <h4>{dict.header.popularNow}</h4>
+      <div className={s.tiles}>
+        {products.slice(0, 4).map((p) => (
+          <Link key={p.id} href={routes.product(locale, p.slug)} className={s.tile} title={p.name} aria-label={`${fmt(dict.header.viewProduct, { name: p.name })}, ${p.discountPercent ? fmt(dict.header.save, { n: p.discountPercent }) : ""}`.replace(/, $/, "")}>
+            <span className={s.tileArt} aria-hidden="true">
+              <GiftCard brandSlug={p.brand.slug} brandName={p.brand.name} categorySlug={p.category.slug} faceValue={p.faceValue} image={p.image} seed={p.slug} />
+            </span>
+            <span className={s.tilePrice}><Price usd={p.price} /></span>
+            {p.discountPercent ? <span className={s.tileOff}>{fmt(dict.header.save, { n: p.discountPercent })}</span> : null}
+          </Link>
+        ))}
       </div>
+      <Link href={href} className={s.mosaicAll}><span>{label}</span><Icon name="arrow-right" className="i-sm flip" /></Link>
     </div>
   );
 }
@@ -60,7 +63,8 @@ function RegionColumn({ nav, locale, dict }: { nav: Navigation; locale: Locale; 
 }
 
 function AllPanel({ nav, locale, dict }: { nav: Navigation; locale: Locale; dict: Dictionary }) {
-  const featured = nav.categories.find((c) => c.featured)?.featured;
+  // one popular card from each category, so the "all" menu shows the range
+  const popular = nav.categories.map((c) => c.featured).filter((p): p is Product => !!p).slice(0, 4);
   return (
     <>
       <div>
@@ -82,13 +86,13 @@ function AllPanel({ nav, locale, dict }: { nav: Navigation; locale: Locale; dict
         <ul className={s.megaList}>
           {nav.topBrands.map((b) => (
             <li key={b.slug}>
-              <Link href={routes.brand(locale, b.categorySlug, b.slug)}><Swatch slug={b.slug} name={b.name} category={b.categorySlug} />{b.name}</Link>
+              <Link href={routes.brand(locale, b.categorySlug, b.slug)}><Swatch slug={b.slug} name={b.name} category={b.categorySlug} image={b.image} />{b.name}</Link>
             </li>
           ))}
         </ul>
       </div>
       <RegionColumn nav={nav} locale={locale} dict={dict} />
-      {featured ? <Feature product={featured} locale={locale} dict={dict} /> : <div />}
+      {popular.length ? <Mosaic products={popular} href={routes.shop(locale)} label={dict.header.allCategories} locale={locale} dict={dict} /> : <div />}
     </>
   );
 }
@@ -101,7 +105,7 @@ function CategoryPanel({ category: c, nav, locale, dict }: { category: NavCatego
         <ul className={s.megaList}>
           {c.brands.map((b) => (
             <li key={b.slug}>
-              <Link href={routes.brand(locale, c.slug, b.slug)}><Swatch slug={b.slug} name={b.name} category={c.slug} />{b.name}</Link>
+              <Link href={routes.brand(locale, c.slug, b.slug)}><Swatch slug={b.slug} name={b.name} category={c.slug} image={b.image} />{b.name}</Link>
             </li>
           ))}
           <li>
@@ -118,7 +122,7 @@ function CategoryPanel({ category: c, nav, locale, dict }: { category: NavCatego
         </ul>
       </div>
       <RegionColumn nav={nav} locale={locale} dict={dict} />
-      {c.featured ? <Feature product={c.featured} locale={locale} dict={dict} /> : <div />}
+      {(c.popular.length ? c.popular : c.featured ? [c.featured] : []).length ? <Mosaic products={c.popular.length ? c.popular : [c.featured!]} href={routes.category(locale, c.slug)} label={fmt(dict.header.shopAllIn, { name: c.name })} locale={locale} dict={dict} /> : <div />}
     </>
   );
 }
@@ -146,6 +150,7 @@ export default function Header({ locale, dict, nav }: { locale: Locale; dict: Di
         navAside: dict.header.navAside,
         bestSellers: dict.header.bestSellers,
         topup: dict.header.topup,
+        anyAmount: dict.range.crumb,
         more: dict.header.more,
       }}
       logo={
@@ -174,6 +179,10 @@ export default function Header({ locale, dict, nav }: { locale: Locale; dict: Di
             menu: dict.auth.account.menu,
             greeting: dict.auth.account.hello,
             balance: dict.auth.account.balance,
+            addFunds: dict.wallet.fund.addFunds,
+            orders: dict.account.orders.crumb,
+            topups: dict.direct.list.crumb,
+            security: dict.security.crumb,
             signOut: dict.auth.account.signOut,
             signedOut: dict.auth.account.signedOut,
           }}

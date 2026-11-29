@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Icon from "@/components/ui/Icon";
+import { useAuth } from "@/components/providers/AuthProvider";
 import { authPost, EMAIL_RE } from "@/lib/auth/client";
 import { Alert, Field, OtpInput, PasswordField, TextInput, ViewLink } from "./Fields";
 import Turnstile from "./Turnstile";
@@ -21,6 +22,7 @@ type Step = "email" | "code" | "password" | "done";
  */
 export default function ForgotFlow({ locale, t, extraSecret, email, onEmail, go }: { locale: Locale; t: T; extraSecret: boolean; email: string; onEmail: (v: string) => void; go: (v: AuthView) => void }) {
   const gate = useTurnstileGate();
+  const { refresh } = useAuth();
   const [step, setStep] = useState<Step>("email");
   const [code, setCode] = useState("");
   const [secret, setSecret] = useState("");
@@ -76,7 +78,10 @@ export default function ForgotFlow({ locale, t, extraSecret, email, onEmail, go 
     setBusy(true);
     const res = await authPost("/password/reset", locale, { email: email.trim(), token: code, password, ...(extraSecret ? { secret: secret.trim() } : {}) });
     setBusy(false);
-    if (res.ok) return setStep("done");
+    if (res.ok) {
+      void refresh(); // the reset signed this browser out too (the server dropped the cookie): the header must say so
+      return setStep("done");
+    }
     if (res.code === 20010 && res.data.rules?.length) {
       const weak = t.errors.weak as Record<string, string>;
       setRejected(password);
@@ -109,6 +114,7 @@ export default function ForgotFlow({ locale, t, extraSecret, email, onEmail, go 
         <h1>{t.reset.newTitle}</h1>
         <p className={s.sub}>{t.reset.newSub}</p>
         {error ? <Alert>{error}</Alert> : null}
+        <div className={s.notice} role="note"><Icon name="info" className="i-sm" /><div><b>{t.reset.signOutTitle}</b><br />{t.reset.signOutNotice}</div></div>
         <form onSubmit={save} noValidate>
           <PasswordField id="reset-password" label={t.passwordNew} value={password} onChange={(v) => { setPassword(v); setFieldError((f) => ({ ...f, password: undefined })); }} t={t} error={fieldError.password} autoComplete="new-password" placeholder={t.passwordCreatePlaceholder} meter rejected={rejected} />
           <button type="submit" className={`btn btn-primary ${s.submit}`} disabled={busy}>{busy ? t.reset.saving : t.reset.save}</button>

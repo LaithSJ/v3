@@ -1,6 +1,7 @@
 import Link from "next/link";
 import GiftCard from "@/components/ui/GiftCard";
 import Icon from "@/components/ui/Icon";
+import { cardStyle } from "@/lib/card-art/style";
 import { routes } from "@/lib/routes";
 import { fmt } from "@/i18n/fmt";
 import type { Home } from "@/lib/api/schemas";
@@ -14,16 +15,24 @@ export function DirectTopup({ brands, locale, t }: { brands: Home["directTopup"]
   return (
     <section className="section container" id="topup" aria-labelledby="topup-title">
       <div className={s.topup}>
-        <div>
+        <div className={s.topupCopy}>
           <div className="eyebrow">{t.eyebrow}</div>
           <h2 className="sec-title" id="topup-title">{t.title}</h2>
           <p>{t.body}</p>
+          <ul className={s.topupChips}>
+            <li><Icon name="zap" className="i-sm" />{t.chipInstant}</li>
+            <li><Icon name="check" className="i-sm" />{t.chipNoCodes}</li>
+            <li><Icon name="shield" className="i-sm" />{t.chipSecure}</li>
+          </ul>
         </div>
         <div className={s.topupBrands}>
           {brands.map((b) => (
-            <Link key={b.slug} href={routes.brand(locale, b.categorySlug, b.slug)} className={s.topupTile}>
-              <GiftCard brandSlug={b.slug} brandName={b.name} />
-              <b><span>{fmt(t.cta, { name: b.name })}</span><Icon name="arrow-right" className="i-sm flip" /></b>
+            <Link key={b.slug} href={routes.directBrand(locale, b.slug)} className={s.topupTile} style={{ ["--tint" as string]: cardStyle(b.slug, b.name).accent }}>
+              <span className={s.topupArt}><GiftCard brandSlug={b.slug} brandName={b.name} image={b.image} /></span>
+              <span className={s.topupFoot}>
+                <b>{fmt(t.cta, { name: b.name })}</b>
+                <span className={s.topupGo}><Icon name="arrow-right" className="i-sm flip" /></span>
+              </span>
             </Link>
           ))}
         </div>

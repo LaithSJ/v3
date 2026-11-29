@@ -59,6 +59,9 @@
     "popularBrands": "Popular brands",
     "shopByValue": "Shop by value",
     "region": "Region",
+    "popularNow": "Popular right now",
+    "shopAllIn": "Shop all {name}",
+    "viewProduct": "View {name}",
     "viewAll": "View all",
     "trending": "Best seller",
     "save": "Save {n}%",
@@ -116,6 +119,7 @@
     "proofInstant": "Instant",
     "proofInstantLabel": "Digital delivery",
     "payWith": "Pay with",
+    "instantDelivery": "Instant delivery",
     "receiptTitle": "Code delivered",
     "receiptSub": "Delivered to your inbox",
     "copy": "Copy",
@@ -124,7 +128,7 @@
   "trust": [
     {
       "title": "Instant digital delivery",
-      "body": "Codes arrive by email and in your account, usually in seconds."
+      "body": "Codes appear on your order page and in your account, usually in seconds."
     },
     {
       "title": "Secure payments",
@@ -163,6 +167,7 @@
   "product": {
     "instant": "Instant delivery",
     "addToCart": "Add to cart",
+    "view": "View",
     "added": "Added",
     "save": "Save to wishlist",
     "redeemableIn": "Redeemable in {region}",
@@ -228,14 +233,199 @@
   "topup": {
     "eyebrow": "Direct top-up",
     "title": "Top up your game in seconds",
-    "body": "Enter your player ID and the credit lands straight in your account. No codes to redeem.",
+    "body": "Enter your player ID and the credit lands straight in your account.",
+    "chipInstant": "Instant top-up",
+    "chipNoCodes": "No codes to redeem",
+    "chipSecure": "Secure checkout",
     "cta": "Top up {name}"
   },
   "wallet": {
     "eyebrow": "eGiftly wallet",
     "title": "Fund once, check out in one tap",
     "body": "Add balance to your eGiftly wallet, then pay for any gift card or top-up instantly. No card details at every checkout.",
-    "cta": "Open my wallet"
+    "cta": "Open my wallet",
+    "fund": {
+      "metaTitle": "Add funds",
+      "crumbWallet": "Wallet",
+      "title": "Add funds to your wallet",
+      "subtitle": "Top up your balance in US dollars, then check out in one tap.",
+      "addFunds": "Add funds",
+      "signedOut": {
+        "title": "Sign in to add funds",
+        "body": "Your wallet belongs to your account, so it is there on every device.",
+        "signIn": "Sign in"
+      },
+      "loadError": "We couldn't load your wallet right now.",
+      "retry": "Try again",
+      "balance": {
+        "label": "Wallet balance",
+        "note": "Your wallet is held in US dollars (USD).",
+        "pendingTitle": "Waiting for review",
+        "pendingNone": "No requests waiting.",
+        "pendingCount": "one={n} request waiting|other={n} requests waiting",
+        "view": "See all requests"
+      },
+      "amount": {
+        "title": "How much would you like to add?",
+        "hint": "Choose a quick amount or type your own, in US dollars.",
+        "quick": "Quick amounts",
+        "custom": "Other amount (USD)",
+        "placeholder": "0.00",
+        "range": "From {min} to {max}",
+        "errRequired": "Enter an amount.",
+        "errInvalid": "Enter a valid amount with up to two decimals.",
+        "errMin": "The minimum for this method is {min}.",
+        "errMax": "The maximum for this method is {max}."
+      },
+      "method": {
+        "title": "How would you like to pay?",
+        "hint": "Each method shows its fee, how long it takes and its limits.",
+        "none": "No payment methods are available right now.",
+        "noneBody": "Please try again later, or contact us if this keeps happening.",
+        "group": "Payment methods",
+        "fee": "Fee",
+        "feeNone": "No fee",
+        "rate": "Rate",
+        "limits": "Limits",
+        "time": "Time",
+        "timeReview": "We review your receipt, then credit your wallet",
+        "timeVerify": "Checked with Binance and credited right away",
+        "paidIn": "Paid in {currency}",
+        "names": {
+          "instapay": "InstaPay",
+          "vodafone-cash": "Vodafone Cash",
+          "binance": "Binance Pay"
+        },
+        "descriptions": {
+          "instapay": "Send an InstaPay transfer in Egyptian pounds, then upload the receipt.",
+          "vodafone-cash": "Send Vodafone Cash in Egyptian pounds, then upload the receipt.",
+          "binance": "Pay with Binance Pay, then enter the order details. Credited once Binance confirms it."
+        }
+      },
+      "pay": {
+        "title": "Payment details",
+        "sendTo": "Send the money to",
+        "sendToBinance": "Binance Pay ID",
+        "copy": "Copy",
+        "copied": "Copied",
+        "mobile": "Your phone number",
+        "mobileHelp": "The number the payment is sent from.",
+        "receipt": "Receipt screenshot",
+        "receiptHelp": "JPG, PNG or WebP, up to 5 MB.",
+        "choose": "Choose a picture",
+        "change": "Change",
+        "remove": "Remove",
+        "orderId": "Binance order ID",
+        "orderIdHelp": "Shown in the payment details of your Binance Pay order. Digits only.",
+        "binanceId": "Your Binance ID",
+        "binanceIdHelp": "The ID of your own Binance account. Digits only.",
+        "errMobile": "Enter the phone number you paid from (digits, spaces, + and - only).",
+        "errReceipt": "Add a picture of your receipt.",
+        "errFileType": "The receipt must be a JPG, PNG or WebP picture.",
+        "errFileSize": "The picture is larger than 5 MB.",
+        "errDigits": "Digits only, please."
+      },
+      "summary": {
+        "title": "Summary",
+        "amount": "Added to your wallet",
+        "fee": "Fee",
+        "youSend": "You send",
+        "youPay": "You pay",
+        "rateLine": "1 USD = {rate} {currency} (today's rate)",
+        "empty": "Choose an amount and a method to see the total.",
+        "stepsTitle": "What happens next",
+        "stepSend": "Send exactly {total} to {to}.",
+        "stepProof": "Upload your receipt and submit.",
+        "stepReview": "We review it and credit your wallet.",
+        "stepBinance": "Pay with Binance Pay, then enter the order ID and your Binance ID here.",
+        "stepVerify": "We check the order with Binance and credit your wallet right away.",
+        "continueManual": "Submit request",
+        "continueBinance": "Verify and add funds",
+        "working": "Please wait…"
+      },
+      "result": {
+        "pendingTitle": "Request received",
+        "pendingBody": "We'll review your receipt and credit {amount} to your wallet once it is approved. We'll email you when it is done.",
+        "approvedTitle": "Wallet funded",
+        "approvedBody": "{amount} was added to your wallet. Your balance is now {balance}.",
+        "reference": "Request number",
+        "sent": "You sent",
+        "another": "Add more funds",
+        "history": "See my requests",
+        "shop": "Continue shopping"
+      },
+      "errors": {
+        "generic": "Something went wrong. Please try again.",
+        "unavailable": "We couldn't reach the server. Check your connection and try again.",
+        "tooMany": "Too many attempts. Please try again in {m} minutes.",
+        "tooManyNow": "Too many attempts. Please wait a moment and try again.",
+        "turnstile": "Please complete the security check below.",
+        "turnstileFailed": "The security check didn't load. Refresh the page and try again.",
+        "signedOut": "Your session ended. Please sign in again.",
+        "method": "This payment method isn't available right now.",
+        "binanceNotFound": "We couldn't find a Binance order with those details. Check the order ID, your Binance ID and the amount.",
+        "binanceUsed": "This Binance order can't be used to add funds. If you think this is a mistake, please contact us.",
+        "binanceBusy": "Please try again in a moment.",
+        "blocked": "Your account can't add funds right now. Please contact us.",
+        "fields": "Please check the fields marked below.",
+        "tooLarge": "The picture is too large. Choose one under 5 MB."
+      },
+      "history": {
+        "title": "Fund history",
+        "sub": "Every request you have made, newest first.",
+        "empty": "No fund requests yet",
+        "emptyBody": "When you add funds, the request and its status will appear here.",
+        "loadError": "We couldn't load your history.",
+        "date": "Date",
+        "method": "Method",
+        "reference": "Reference",
+        "amount": "Amount",
+        "status": "Status",
+        "details": "Details",
+        "hide": "Hide",
+        "chargedAs": "Paid as {amount} at 1 USD = {rate} {currency}",
+        "noCharge": "Paid in US dollars",
+        "statuses": {
+          "pending": "Pending",
+          "approved": "Approved",
+          "rejected": "Rejected"
+        },
+        "notes": {
+          "pending": "Waiting for our team to review it.",
+          "approved": "Credited to your wallet.",
+          "rejected": "Not approved. If you think this is a mistake, please contact us."
+        },
+        "methods": {
+          "instapay": "InstaPay",
+          "vodafone_cash": "Vodafone Cash",
+          "vodafone-cash": "Vodafone Cash",
+          "binance": "Binance Pay",
+          "crypto": "Crypto",
+          "bank_transfer": "Bank transfer",
+          "cliq": "CliQ",
+          "paypal": "PayPal",
+          "card_payment": "Card payment",
+          "cash_collection": "Cash collection",
+          "manual": "Manual credit",
+          "clvrpay_discontinued": "ClvrPay (discontinued)"
+        },
+        "otherMethod": "Other",
+        "prev": "Previous",
+        "next": "Next",
+        "page": "Page {n} of {p}",
+        "pageLabel": "History pages"
+      },
+      "help": {
+        "title": "Safe and simple",
+        "secure": "Your receipt is stored privately and only our team can see it. We never ask for your Binance password or card details.",
+        "timesTitle": "How long it takes",
+        "timeReview": "InstaPay and Vodafone Cash: reviewed by our team, then credited. We email you when it is done.",
+        "timeVerify": "Binance Pay: checked with Binance and credited right away.",
+        "contactTitle": "Need a hand?",
+        "contactBody": "Tell us your request number and we'll look into it.",
+        "contact": "Contact us"
+      }
+    }
   },
   "api": {
     "eyebrow": "For developers & resellers",
@@ -279,7 +469,7 @@
       },
       {
         "title": "Get your code",
-        "body": "Your code arrives by email and in your account, usually within seconds."
+        "body": "Your code appears on your order page and in your account, usually within seconds."
       }
     ]
   },
@@ -340,6 +530,669 @@
     "doneTitle": "You're on the list.",
     "doneBody": "We'll send the best deals to {email}."
   },
+  "sitePages": {
+    "metaTitle": "{name} - eGiftly",
+    "moreInfo": "More information",
+    "about": "Learn more about eGiftly — your trusted destination for buying digital gift cards instantly and securely.",
+    "faq": "Find answers to frequently asked questions about buying, using, and redeeming digital gift cards on eGiftly.",
+    "privacy": "Read our privacy policy to understand how eGiftly collects, uses, and protects your personal information.",
+    "refund": "Learn about eGiftly's refund policy and how we handle returns for digital gift card purchases.",
+    "terms": "Review the terms and conditions governing your use of eGiftly's digital gift card platform."
+  },
+  "direct": {
+    "metaTitle": "Direct Top-Up for Games and Apps",
+    "metaDescription": "Top up your game or app account directly with your player ID. Instant delivery, paid from your eGiftly wallet or with Binance Pay.",
+    "crumb": "Direct top-up",
+    "picker": {
+      "eyebrow": "Direct top-up",
+      "title": "Which account do you want to top up?",
+      "subtitle": "Pick a game or app, enter your ID, and the credit goes straight to your account. No codes to redeem.",
+      "search": "Search games and apps",
+      "searchLabel": "Search direct top-up brands",
+      "searchEmpty": "No brand matches \"{q}\".",
+      "from": "From {price}",
+      "amounts": "one={n} amount|other={n} amounts",
+      "cta": "Top up",
+      "emptyTitle": "Top-ups are being refreshed",
+      "emptyBody": "No game or app can be topped up right now. Please check again in a little while, or browse gift cards instead.",
+      "emptyCta": "Browse gift cards",
+      "loadError": "We couldn't load the top-up brands right now.",
+      "retry": "Try again",
+      "howTitle": "How direct top-up works",
+      "steps": [
+        {
+          "t": "Choose your brand",
+          "s": "Pick the game or app you want to top up."
+        },
+        {
+          "t": "Enter your account ID",
+          "s": "Add the ID the credit should go to, then choose an amount."
+        },
+        {
+          "t": "Pay and relax",
+          "s": "Pay from your wallet or with Binance Pay. Most top-ups land in seconds."
+        }
+      ],
+      "trust": [
+        "Instant delivery",
+        "Secure payment",
+        "Real support in English and Arabic"
+      ],
+      "rangeLink": "Want a gift card in your own amount? Pick Your Value"
+    },
+    "brand": {
+      "metaTitle": "Top up {name}",
+      "metaDescription": "Top up {name} directly with your account ID. Instant delivery, paid from your eGiftly wallet or with Binance Pay.",
+      "title": "Top up {name}",
+      "subtitle": "Enter your account details and choose an amount. The credit is sent straight to your account.",
+      "crumbPicker": "Direct top-up",
+      "stepAmount": "Choose an amount",
+      "stepAccount": "Account details",
+      "stepPay": "Payment",
+      "region": "Region",
+      "subBrand": "Server",
+      "allRegions": "All",
+      "amount": "Amount",
+      "noAmount": "No amounts are available for this selection.",
+      "unitsPerPack": "{n} per pack",
+      "quantity": "Quantity",
+      "quantityHelp": "Each pack is delivered together as one top-up.",
+      "quantityTotal": "{n} in total",
+      "quantityRange": "Min {min} · max {max} per order",
+      "quantityRangeStep": "Min {min} · max {max} per order · in steps of {step}",
+      "quantityQuick": "Quick picks",
+      "accountHelp": "Check your ID carefully. A top-up cannot be reversed once it is delivered.",
+      "fieldRequired": "Please fill in {field}.",
+      "selectPlaceholder": "Choose…",
+      "pay": {
+        "wallet": "eGiftly wallet",
+        "walletBalance": "Balance {amount}",
+        "walletShort": "Your balance is {amount} short for this top-up.",
+        "addFunds": "Add funds",
+        "binance": "Binance Pay",
+        "binanceNote": "Pay on Binance first, then enter the order ID here.",
+        "binanceOver": "Binance Pay is available for totals up to {max}.",
+        "sendTo": "Binance Pay ID",
+        "sendExactly": "Send exactly {total} to this ID.",
+        "copy": "Copy",
+        "copied": "Copied",
+        "orderId": "Binance order ID",
+        "orderIdHelp": "Shown in the details of your Binance Pay order. Digits only.",
+        "binanceId": "Your Binance ID",
+        "binanceIdHelp": "The ID of your own Binance account. Digits only.",
+        "errDigits": "Digits only, please."
+      },
+      "summary": {
+        "title": "Summary",
+        "empty": "Choose an amount to see the total.",
+        "item": "Top-up",
+        "account": "Account",
+        "quantity": "Quantity",
+        "delivery": "Delivery",
+        "deliveryValue": "Usually within seconds",
+        "total": "Total",
+        "chargedUsd": "You will be charged {amount} (USD).",
+        "continue": "Review and pay",
+        "signIn": "Sign in to continue",
+        "signInHint": "Top-ups are paid from your account, so you need to sign in first.",
+        "working": "Please wait…"
+      },
+      "confirm": {
+        "title": "Confirm your top-up",
+        "intro": "Please check the details. The credit goes to this account and cannot be reversed.",
+        "brand": "Brand",
+        "item": "Amount",
+        "payWith": "Pay with",
+        "total": "Total",
+        "cancel": "Edit details",
+        "confirm": "Confirm and pay",
+        "paying": "Processing your top-up…"
+      },
+      "errors": {
+        "fields": "Please check the highlighted fields.",
+        "turnstile": "Please complete the security check, then try again.",
+        "signedOut": "Your session ended. Please sign in again.",
+        "tooMany": "Too many attempts. Please try again in {m} minutes.",
+        "tooManyNow": "Too many attempts. Please wait a moment and try again.",
+        "insufficient": "Your wallet balance is not enough for this top-up.",
+        "unavailable": "We couldn't reach the server. Check your connection and try again.",
+        "notBuyable": "This top-up is not available right now. Please choose another amount or try later.",
+        "player": "We couldn't verify that account. Check the ID and try again.",
+        "binanceNotFound": "We couldn't find that Binance order. Check the order ID and your Binance ID.",
+        "binanceUsed": "This Binance order has already been used.",
+        "binanceBusy": "Please try again in a moment.",
+        "blocked": "This payment method is not available for you.",
+        "generic": "Something went wrong and no money was taken. Please try again."
+      }
+    },
+    "order": {
+      "metaTitle": "Top-up order",
+      "crumbOrder": "Order",
+      "title": "Your top-up",
+      "number": "Order {number}",
+      "signedOutTitle": "Sign in to see this top-up",
+      "signedOutBody": "Top-up orders belong to an account.",
+      "signIn": "Sign in",
+      "missingTitle": "We can't find that top-up",
+      "missingBody": "It may belong to another account, or the link may be wrong.",
+      "loadError": "We couldn't load this top-up right now.",
+      "retry": "Try again",
+      "status": {
+        "pending": "Received",
+        "processing": "Processing",
+        "completed": "Delivered",
+        "failed": "Not completed",
+        "refunded": "Refunded"
+      },
+      "headline": {
+        "pending": "We received your top-up",
+        "processing": "Sending the credit to your account…",
+        "completed": "Your top-up was delivered",
+        "failed": "We couldn't complete this top-up",
+        "refunded": "This top-up was refunded"
+      },
+      "body": {
+        "pending": "This usually takes a few seconds. You can leave this page; we will keep working on it.",
+        "processing": "This usually takes a few seconds, sometimes up to a minute. You can leave this page; we will keep working on it.",
+        "completed": "The credit has been sent to the account below. It may take a moment to show up inside the game or app.",
+        "failed": "If any money was taken it is returned to your wallet. Please check the details and try again, or contact support.",
+        "refunded": "The amount was returned to your eGiftly wallet."
+      },
+      "details": "Order details",
+      "brand": "Brand",
+      "item": "Amount",
+      "quantity": "Quantity",
+      "total": "Total paid",
+      "placed": "Placed",
+      "delivered": "Delivered",
+      "watching": "Updating automatically",
+      "stopped": "This is taking longer than usual. Refresh the page or check your top-ups list in a few minutes.",
+      "again": "Top up again",
+      "all": "My top-ups",
+      "support": "Contact support"
+    },
+    "list": {
+      "metaTitle": "My top-ups",
+      "crumb": "My top-ups",
+      "title": "My top-ups",
+      "subtitle": "Every direct top-up you placed, newest first.",
+      "empty": "You haven't made a top-up yet.",
+      "emptyCta": "Start a top-up",
+      "signedOutTitle": "Sign in to see your top-ups",
+      "signedOutBody": "Your top-ups are linked to your account.",
+      "signIn": "Sign in",
+      "loadError": "We couldn't load your top-ups right now.",
+      "retry": "Try again",
+      "new": "New top-up",
+      "view": "View",
+      "page": "Page {n} of {total}",
+      "prev": "Previous",
+      "next": "Next"
+    }
+  },
+  "range": {
+    "metaTitle": "Pick Your Value: Gift Cards in Any Amount",
+    "metaDescription": "Choose exactly how much you want. Type any amount and get one code for that value, paid from your eGiftly wallet or with Binance Pay.",
+    "crumb": "Pick Your Value",
+    "picker": {
+      "eyebrow": "Pick Your Value",
+      "title": "Choose exactly how much you want",
+      "subtitle": "Pick a store, type any amount inside its limits, and get one code for exactly that value. No fixed denominations.",
+      "from": "From {price}",
+      "limits": "{currency} {min} – {max}",
+      "cta": "Choose amount",
+      "emptyTitle": "No open-amount cards right now",
+      "emptyBody": "None of these can be bought at the moment. Please check again later, or browse our fixed-value gift cards.",
+      "emptyCta": "Browse gift cards",
+      "loadError": "We couldn't load these products right now.",
+      "retry": "Try again",
+      "howTitle": "How it works",
+      "steps": [
+        {
+          "t": "Pick a store",
+          "s": "Choose the card you want from the list."
+        },
+        {
+          "t": "Type your amount",
+          "s": "Any amount between the minimum and the maximum."
+        },
+        {
+          "t": "Pay and get your code",
+          "s": "Pay from your wallet or with Binance Pay; your code is ready on your order page."
+        }
+      ],
+      "trust": [
+        "Instant delivery",
+        "Secure payment",
+        "Real support in English and Arabic"
+      ],
+      "directLink": "Looking for game credit? Direct top-up"
+    },
+    "product": {
+      "metaTitle": "{name}",
+      "metaDescription": "{name}: type any amount between {min} and {max} {currency} and get one code for that value. Paid from your eGiftly wallet or with Binance Pay.",
+      "subtitle": "Type any amount between {min} and {max} {currency}. You get one code for exactly that value.",
+      "crumbPicker": "Pick Your Value",
+      "stepAmount": "Choose your amount",
+      "amountLabel": "Amount ({currency})",
+      "amountHelp": "Between {min} and {max} {currency}{steps}.",
+      "stepsWhole": ", whole numbers only",
+      "stepsCents": ", up to 2 decimals",
+      "quick": "Quick picks",
+      "errRequired": "Enter an amount.",
+      "errWhole": "Enter a whole number.",
+      "errCents": "Enter an amount with at most 2 decimals.",
+      "errMin": "The minimum is {min} {currency}.",
+      "errMax": "The maximum is {max} {currency}.",
+      "youGet": "You get",
+      "youGetValue": "One {currency} {amount} code",
+      "youPay": "You pay",
+      "quoteLoading": "Calculating the price…",
+      "quoteError": "We couldn't calculate the price. Please try again.",
+      "stepPay": "Payment",
+      "about": "About {name}",
+      "howRedeem": "How to redeem",
+      "pay": {
+        "wallet": "eGiftly wallet",
+        "walletBalance": "Balance {amount}",
+        "walletShort": "Your balance is {amount} short for this purchase.",
+        "addFunds": "Add funds",
+        "binance": "Binance Pay",
+        "binanceNote": "Pay on Binance first, then enter the order ID here.",
+        "binanceOver": "Binance Pay is available for totals up to {max}.",
+        "sendTo": "Binance Pay ID",
+        "sendExactly": "Send exactly {total} to this ID.",
+        "copy": "Copy",
+        "copied": "Copied",
+        "orderId": "Binance order ID",
+        "orderIdHelp": "Shown in the details of your Binance Pay order. Digits only.",
+        "binanceId": "Your Binance ID",
+        "binanceIdHelp": "The ID of your own Binance account. Digits only.",
+        "errDigits": "Digits only, please."
+      },
+      "summary": {
+        "title": "Summary",
+        "empty": "Type an amount to see the total.",
+        "item": "Card",
+        "value": "Value",
+        "delivery": "Delivery",
+        "deliveryValue": "Usually within seconds",
+        "total": "Total",
+        "chargedUsd": "You will be charged {amount} (USD).",
+        "continue": "Review and pay",
+        "signIn": "Sign in to continue",
+        "signInHint": "Purchases are paid from your account, so you need to sign in first.",
+        "working": "Please wait…"
+      },
+      "confirm": {
+        "title": "Confirm your purchase",
+        "intro": "Please check the details. The amount cannot be changed after you pay.",
+        "item": "Card",
+        "value": "Value",
+        "payWith": "Pay with",
+        "total": "Total",
+        "cancel": "Edit amount",
+        "confirm": "Confirm and pay",
+        "paying": "Processing your order…"
+      },
+      "errors": {
+        "fields": "Please check the highlighted fields.",
+        "turnstile": "Please complete the security check, then try again.",
+        "signedOut": "Your session ended. Please sign in again.",
+        "tooMany": "Too many attempts. Please try again in {m} minutes.",
+        "tooManyNow": "Too many attempts. Please wait a moment and try again.",
+        "insufficient": "Your wallet balance is not enough for this purchase.",
+        "unavailable": "We couldn't reach the server. Check your connection and try again.",
+        "notBuyable": "This card is not available right now. Please try again later.",
+        "range": "That amount is not available for this card.",
+        "cooldown": "New accounts can't buy this yet. Please try again {h} hours after signing up.",
+        "binanceNotFound": "We couldn't find that Binance order. Check the order ID and your Binance ID.",
+        "binanceUsed": "This Binance order has already been used.",
+        "binanceBusy": "Please try again in a moment.",
+        "blocked": "This payment method is not available for you.",
+        "generic": "Something went wrong and no money was taken. Please try again."
+      }
+    }
+  },
+  "account": {
+    "nav": {
+      "label": "Account",
+      "overview": "Overview",
+      "orders": "Orders",
+      "wallet": "Wallet",
+      "walletHistory": "Fund history",
+      "topups": "Top-ups",
+      "favorites": "Favorites",
+      "security": "Security",
+      "profile": "Profile",
+      "soon": "Soon"
+    },
+    "orders": {
+      "metaTitle": "My orders",
+      "crumb": "My orders",
+      "title": "My orders",
+      "subtitle": "Everything you bought, newest first. Pick an order to see all of it on the right.",
+      "filters": {
+        "label": "Filter orders",
+        "all": "All",
+        "ready": "Ready",
+        "processing": "In progress",
+        "failed": "Needs attention",
+        "refunded": "Refunded"
+      },
+      "search": {
+        "label": "Search your orders",
+        "placeholder": "Order number or brand"
+      },
+      "types": {
+        "card": "Gift card",
+        "range": "Open amount",
+        "topup": "Direct top-up"
+      },
+      "status": {
+        "ready": "Ready",
+        "processing": "Processing",
+        "waiting": "Waiting for payment",
+        "failed": "Not completed",
+        "refunded": "Refunded"
+      },
+      "statusChanged": "{title}: {status}",
+      "rangeDetail": "{value} code",
+      "topupTo": "{detail} to ID {id}",
+      "list": {
+        "label": "Your orders",
+        "page": "Page {n} of {total}",
+        "prev": "Previous",
+        "next": "Next",
+        "loading": "Loading orders",
+        "count": "{n} orders"
+      },
+      "empty": {
+        "title": "You haven't bought anything yet",
+        "body": "Your gift cards, top-ups and open-amount codes will show up here.",
+        "shop": "Browse gift cards",
+        "direct": "Top up a game"
+      },
+      "noResults": {
+        "title": "No orders match",
+        "body": "Try another search or show all your orders.",
+        "clear": "Show all orders"
+      },
+      "error": {
+        "title": "We couldn't load your orders right now.",
+        "retry": "Try again"
+      },
+      "signedOut": {
+        "title": "Sign in to see your orders",
+        "body": "Your orders are linked to your account.",
+        "signIn": "Sign in"
+      },
+      "detail": {
+        "back": "All orders",
+        "panel": "Order details",
+        "progress": "Order progress",
+        "steps": {
+          "placed": "Order placed",
+          "payment": "Payment confirmed",
+          "preparing": "Preparing",
+          "ready": "Ready"
+        },
+        "facts": {
+          "number": "Order number",
+          "placed": "Placed",
+          "paidWith": "Paid with",
+          "total": "Total",
+          "copy": "Copy order number",
+          "copied": "Copied"
+        },
+        "messages": {
+          "ready": "Your order is complete.",
+          "readyTopup": "Delivered to your game account.",
+          "processing": "We're preparing your order. This page updates by itself.",
+          "waiting": "We're waiting for your payment to be confirmed.",
+          "failed": "This order could not be completed. If you were charged and don't see it back, contact us and we'll sort it out.",
+          "refunded": "This order was refunded. The amount went back to where you paid from."
+        },
+        "codes": {
+          "title": "Your code",
+          "titleMany": "Your codes",
+          "reveal": "Reveal",
+          "hide": "Hide",
+          "copy": "Copy",
+          "copied": "Copied",
+          "revealAll": "Reveal all",
+          "hideAll": "Hide all",
+          "preparing": "Checking for your codes…",
+          "waiting": "Your code appears here when it is ready.",
+          "ready": "{n} ready",
+          "serial": "Serial",
+          "expires": "Expires",
+          "error": "We couldn't show the code. Please try again.",
+          "safe": "Codes stay hidden until you reveal them."
+        },
+        "topup": {
+          "title": "Delivery"
+        },
+        "open": "Open full order",
+        "help": "Get help",
+        "live": "Updating automatically",
+        "error": "We couldn't load this order.",
+        "retry": "Try again"
+      }
+    }
+  },
+  "security": {
+    "metaTitle": "Security",
+    "crumb": "Security",
+    "title": "Security",
+    "subtitle": "Keep your account and your wallet safe. Check what is protected, change your password, add a passkey and manage your devices.",
+    "signedOutTitle": "Sign in to manage your security",
+    "signedOutBody": "Security settings belong to your account.",
+    "signIn": "Sign in",
+    "loadError": "We couldn't load your security settings right now.",
+    "retry": "Try again",
+    "overview": {
+      "title": "Your account protection",
+      "scoreLabel": "{done} of {total} done",
+      "good": "Well protected. Keep it that way.",
+      "mid": "A good start. A few steps would make it stronger.",
+      "low": "Your account needs attention. Start with the items below.",
+      "checks": {
+        "email": {
+          "t": "Email verified",
+          "ok": "{email} is confirmed.",
+          "no": "Confirm your email to recover your account."
+        },
+        "mobile": {
+          "t": "Mobile number verified",
+          "ok": "{mobile} is confirmed.",
+          "no": "Optional. Adds another way to recover your account."
+        },
+        "passkey": {
+          "t": "Passkey added",
+          "ok": "You can sign in with your fingerprint, face or device lock.",
+          "no": "Sign in faster and safer than with a password."
+        },
+        "identity": {
+          "t": "Identity verified",
+          "ok": "Your identity check is approved.",
+          "no": "Needed for some purchases.",
+          "na": "Not required for your account."
+        },
+        "password": {
+          "t": "Password up to date",
+          "ok": "Changed {when}.",
+          "no": "Change it if you reuse it elsewhere or have not changed it in a long time.",
+          "na": "You sign in with {method}, so there is no password to keep."
+        }
+      },
+      "fix": "Fix"
+    },
+    "password": {
+      "title": "Password",
+      "lead": "Choose a strong password you don't use anywhere else. When you change it, every other device is signed out.",
+      "current": "Current password",
+      "new": "New password",
+      "confirm": "Repeat the new password",
+      "save": "Change password",
+      "saving": "Changing…",
+      "done": "Password changed. Every other device was signed out, and we sent you an email about it.",
+      "lastChanged": "Last changed {when}.",
+      "neverChanged": "You haven't changed it since you created the account.",
+      "signOutTitle": "Other devices will be signed out",
+      "signOutNotice": "When you change your password, every other device is signed out. This device stays signed in, and we email you a notice.",
+      "errors": {
+        "currentEmpty": "Enter your current password.",
+        "newEmpty": "Enter a new password.",
+        "mismatch": "The two new passwords don't match.",
+        "wrong": "The current password is not right.",
+        "same": "Choose a password different from your current one.",
+        "locked": "Too many wrong passwords. Please try again in {m} minutes.",
+        "lockedNow": "Too many wrong passwords. Please try again later.",
+        "tooMany": "Too many attempts. Please wait a few minutes.",
+        "unavailable": "We couldn't reach the server. Check your connection and try again.",
+        "signedOut": "Your session ended. Please sign in again.",
+        "generic": "Something went wrong and your password was not changed. Please try again."
+      },
+      "social": {
+        "title": "You sign in with {method}",
+        "body": "Your account has no password you need to remember. If you want one as a backup, set it with the reset link.",
+        "link": "Set a password"
+      },
+      "methods": {
+        "google": "Google",
+        "facebook": "Facebook",
+        "email": "Email and password"
+      }
+    },
+    "passkeys": {
+      "title": "Passkeys",
+      "lead": "A passkey lets you sign in with your fingerprint, face or screen lock. It can't be phished or reused on another site.",
+      "add": "Add a passkey",
+      "adding": "Waiting for your device…",
+      "namePlaceholder": "Name it (for example: My phone)",
+      "nameLabel": "Passkey name",
+      "defaultName": "Passkey {n}",
+      "save": "Save",
+      "cancel": "Cancel",
+      "rename": "Rename",
+      "remove": "Remove",
+      "removeAsk": "Remove \"{name}\"? You will no longer be able to sign in with it.",
+      "removeYes": "Yes, remove",
+      "added": "Added {when}",
+      "lastUsed": "Last used {when}",
+      "neverUsed": "Not used yet",
+      "emptyTitle": "No passkeys yet",
+      "emptyBody": "Add one on this device. It takes a few seconds.",
+      "unsupported": "This browser or device doesn't support passkeys.",
+      "doneAdded": "Passkey added. You can use it next time you sign in.",
+      "doneRenamed": "Passkey renamed.",
+      "doneRemoved": "Passkey removed.",
+      "transports": {
+        "internal": "This device",
+        "hybrid": "Phone or tablet",
+        "usb": "Security key",
+        "nfc": "Security key",
+        "ble": "Security key"
+      },
+      "errors": {
+        "cancelled": "Nothing was added. If you closed the prompt, try again.",
+        "failed": "We couldn't add the passkey. Please try again.",
+        "cooldown": "New accounts can't add a passkey yet. Please try again later.",
+        "nameEmpty": "Enter a name up to 60 characters.",
+        "generic": "Something went wrong. Please try again."
+      }
+    },
+    "identity": {
+      "title": "Identity verification",
+      "lead": "Some purchases need a quick identity check with an ID document and a selfie. It is done once, by our verification partner.",
+      "status": {
+        "none": "Not started",
+        "pending": "In progress",
+        "manual_review": "Under review",
+        "approved": "Verified",
+        "rejected": "Not approved"
+      },
+      "notRequired": "An identity check isn't required for your account.",
+      "bodyNone": "Start the check when you are ready. You will need your ID document and your phone or webcam.",
+      "bodyPending": "Your check is not finished yet. Continue where you left off.",
+      "bodyReview": "Our team is reviewing your documents. This usually takes a short while, and you don't need to do anything.",
+      "bodyApproved": "You're verified. Nothing more to do.",
+      "bodyRejected": "The last attempt wasn't approved. You can try again with a clear photo of a valid document.",
+      "reasonsTitle": "What went wrong",
+      "reasons": {
+        "document_unclear": "The document photo was unclear.",
+        "document_expired": "The document has expired.",
+        "face_mismatch": "The selfie didn't match the document.",
+        "other": "The document couldn't be verified."
+      },
+      "start": "Start verification",
+      "resume": "Continue verification",
+      "retry": "Try again",
+      "starting": "Opening…",
+      "returned": "Thanks. We are checking your documents and will update this page. Refresh in a minute to see the result.",
+      "attempts": "Attempts: {n}",
+      "errors": {
+        "unavailable": "The verification service isn't available right now. Please try again later.",
+        "generic": "Something went wrong. Please try again."
+      }
+    },
+    "devices": {
+      "title": "Devices and sessions",
+      "list": "Where you're signed in",
+      "thisDevice": "This device",
+      "unknownDevice": "Unknown device",
+      "browserOn": "{browser} on {platform}",
+      "signedInVia": "Signed in {when} with {method}",
+      "lastActive": "Last active {when}",
+      "unknownPlace": "Location unknown",
+      "methods": {
+        "password": "password",
+        "google": "Google",
+        "passkey": "a passkey"
+      },
+      "types": {
+        "desktop": "Computer",
+        "mobile": "Phone",
+        "tablet": "Tablet"
+      },
+      "signOutDevice": "Sign out",
+      "deviceDone": "That device was signed out.",
+      "none": "No other devices are signed in.",
+      "lead": "See where your account is signed in. Sign out a device you don't recognise or no longer use, or sign out everywhere. You stay signed in on this device.",
+      "button": "Sign out of all devices",
+      "ask": "Sign out of every device, including phones and other browsers? You stay signed in here, and we email you a notice.",
+      "yes": "Yes, sign out everywhere",
+      "cancel": "Cancel",
+      "working": "Signing out…",
+      "done": "Done. Every other device was signed out, and we sent you an email about it.",
+      "errors": {
+        "tooMany": "Too many attempts. Please wait a few minutes.",
+        "unavailable": "We couldn't reach the server. Please try again.",
+        "generic": "Something went wrong. Please try again."
+      }
+    },
+    "account": {
+      "title": "Sign-in and contact",
+      "email": "Email",
+      "mobile": "Mobile",
+      "method": "Sign-in method",
+      "member": "Member since",
+      "verified": "Verified",
+      "unverified": "Not verified",
+      "none": "Not added",
+      "contact": "To change your email or phone number, contact support."
+    },
+    "tips": {
+      "title": "Stay safe",
+      "items": [
+        "We will never ask you for a code, password or verification number by phone, chat or email.",
+        "Only sign in on egiftly.com, and check the address before you type your password.",
+        "Use a different password for every site. A password manager makes that easy.",
+        "Add a passkey on every device you use often."
+      ]
+    }
+  },
   "footer": {
     "about": "Gift cards, gaming credits and subscriptions, delivered instantly.",
     "shop": "Shop",
@@ -356,7 +1209,9 @@
     "bulk": "Bulk orders",
     "docs": "API documentation",
     "sitemap": "Sitemap",
-    "rights": "© {year} eGiftly. All rights reserved.",
+    "rights": "© {year} NEXPOINT SOLUTIONS FZCO. All rights reserved.",
+    "office": "Office",
+    "regNo": "Business Registration No. 586648108",
     "legal": "Brand names and trademarks belong to their respective owners. Card artwork is a stylised illustration, not official brand imagery.",
     "supportTitle": "Need help with an order?",
     "supportSub": "Real people answer in English and Arabic.",
@@ -411,7 +1266,31 @@
     "addedTitle": "Added to cart",
     "viewCart": "View cart",
     "wishlistSignIn": "Sign in to save items to your wishlist",
-    "youSave": "You save"
+    "youSave": "You save",
+    "notesTitle": "We updated your cart",
+    "priceChanged": "{name}: the price changed from {from} to {to}.",
+    "removed": "{name} is no longer available and was removed from your cart.",
+    "removedUnnamed": "An item is no longer available and was removed from your cart.",
+    "wasPrice": "Was {from}",
+    "dismiss": "Dismiss"
+  },
+  "wishlist": {
+    "added": "Saved to your wishlist",
+    "removed": "Removed from your wishlist",
+    "full": "Your wishlist is full. Remove an item to save another.",
+    "error": "Couldn't update your wishlist. Please try again.",
+    "view": "View wishlist",
+    "metaTitle": "My wishlist",
+    "title": "My wishlist",
+    "count": "{n} saved",
+    "loadError": "We couldn't load your wishlist.",
+    "retry": "Try again",
+    "emptyTitle": "Nothing saved yet",
+    "emptyBody": "Tap the heart on any gift card to keep it here for later.",
+    "browse": "Browse gift cards",
+    "signedOutTitle": "Sign in to see your wishlist",
+    "signedOutBody": "Your wishlist belongs to your account, so it is there on every device.",
+    "signIn": "Sign in"
   },
   "regions": {
     "US": "USA",
@@ -469,6 +1348,7 @@
     "retry": "Try again"
   },
   "shop": {
+    "subBrand": "Sub-brand",
     "crumb": "Search",
     "titleQuery": "Results for “{q}”",
     "titleAll": "All gift cards",
@@ -540,10 +1420,6 @@
         "Gift card",
         "Card front"
       ],
-      "image": [
-        "Product image",
-        "Official"
-      ],
       "code": [
         "Your code",
         "After payment"
@@ -580,16 +1456,18 @@
     "outOfStock": "Out of stock",
     "stockUnknown": "Availability is confirmed at checkout",
     "priceUpdated": "Price updated to the latest supplier price",
-    "delivery": "Delivered by email and in My orders, usually within seconds",
+    "delivery": "Shown on your order page and in My orders, usually within seconds",
     "qtyMax": "Up to {n} per order",
     "add": "Add to cart",
     "added": "Added",
+    "updateCart": "Update cart",
+    "inCart": "In your cart",
     "buyNow": "Buy now",
     "outNote": "This card is out of stock right now. Try another amount or region.",
     "promise": [
       {
         "t": "Instant delivery",
-        "s": "Your code arrives by email and in your account, usually within seconds."
+        "s": "Your code appears on your order page and in your account, usually within seconds."
       },
       {
         "t": "Secure checkout",
@@ -615,11 +1493,11 @@
       "value": "Value",
       "type": "Type",
       "delivery": "Delivery",
-      "deliveryValue": "Instant, by email"
+      "deliveryValue": "Instant, on your order page"
     },
     "redeemFallback": [
-      "Complete your order. Your code arrives by email and in My orders.",
-      "Open the email and follow its redeem instructions.",
+      "Complete your order. Your code appears on your order page and in My orders.",
+      "Open your order and follow the redeem instructions.",
       "Usually this means entering the code in the brand's store or app."
     ],
     "regionsTitle": "{brand} regions",
@@ -641,10 +1519,11 @@
     },
     "metaCategory": "{name} Gift Cards | Egiftly",
     "metaDeep": "{name} Gift Cards | {parents} | Egiftly",
-    "descCategory": "Buy {name} digital gift cards instantly. Browse all denominations, compare prices, and get instant email delivery.",
-    "descDeep": "Buy {name} digital gift cards instantly. Secure checkout and instant email delivery.",
+    "descCategory": "Buy {name} digital gift cards instantly. Browse all denominations, compare prices, and get your code instantly.",
+    "descDeep": "Buy {name} digital gift cards instantly. Secure checkout and instant digital delivery.",
     "more": "+{n} more",
-    "less": "Show less"
+    "less": "Show less",
+    "allCrumb": "All Gift Cards"
   },
   "auth": {
     "login": {
@@ -698,7 +1577,7 @@
       "resend": "Resend code",
       "resendIn": "Resend in {s}s",
       "resent": "A new code is on its way.",
-      "note": "The code expires in 10 minutes. Check your spam folder too.",
+      "note": "The code expires in 10 minutes. Check your spam folder too. If this email already has an account, we have emailed you how to sign in instead.",
       "wrongEmail": "Wrong email? Start again",
       "alreadyVerified": "Already verified this email?",
       "signInInstead": "Sign in instead",
@@ -737,7 +1616,9 @@
       "saving": "Saving…",
       "doneTitle": "Password updated",
       "doneSub": "Sign in with your new password.",
-      "note": "Codes expire after 15 minutes."
+      "note": "Codes expire after 15 minutes.",
+      "signOutTitle": "You'll be signed out everywhere",
+      "signOutNotice": "When you save a new password, you'll be signed out of all devices, including this one. You'll sign in again with the new password."
     },
     "errors": {
       "email": "Enter a valid email address.",
@@ -775,7 +1656,7 @@
           [
             "zap",
             "Instant delivery",
-            "Codes arrive by email in seconds"
+            "Codes ready in seconds"
           ],
           [
             "key",
@@ -797,7 +1678,7 @@
           [
             "zap",
             "Instant delivery",
-            "Codes arrive by email in seconds"
+            "Codes ready in seconds"
           ],
           [
             "key",
@@ -912,7 +1793,9 @@
       "settingsLoading": "Loading…",
       "settingsError": "We couldn't load this payment method. Please try again.",
       "required": "Please fill in {field}.",
-      "pickOne": "Choose a payment method to continue."
+      "pickOne": "Choose a payment method to continue.",
+      "lowBalance": "Your balance is lower than this order.",
+      "addFunds": "Add funds"
     },
     "summary": {
       "title": "Order summary",
@@ -950,6 +1833,18 @@
       "signIn": "Sign in",
       "register": "Create account"
     }
+  },
+  "checkoutReview": {
+    "metaTitle": "Checking your items",
+    "title": "Checking your items…",
+    "body": "We're making sure everything in your cart is still available at the price you saw. This only takes a moment.",
+    "signInTitle": "Sign in to continue",
+    "signInBody": "Sign in to check your cart and go to checkout.",
+    "signIn": "Sign in",
+    "errorTitle": "We couldn't check your cart",
+    "errorBody": "Nothing was charged. Check your connection and try again.",
+    "retry": "Try again",
+    "continueAnyway": "Continue to checkout"
   },
   "order": {
     "metaTitle": "Your order",
@@ -1081,6 +1976,175 @@
       "sub": "Your codes appear here as soon as the order is ready.",
       "pending": "Waiting for payment",
       "processing": "Preparing"
+    }
+  },
+  "denomRows": {
+    "brandTitle": "{brand} gift cards",
+    "regionEyebrow": "By region",
+    "regionTitle": "Best sellers for {region}",
+    "budgetEyebrow": "By budget",
+    "budgetUnder": "Under {max}",
+    "budgetBetween": "{min} to {max}",
+    "budgetFrom": "{min} and up",
+    "viewAll": "View all",
+    "prev": "Previous cards",
+    "next": "Next cards"
+  },
+  "forms": {
+    "form": {
+      "name": "Full name",
+      "namePlaceholder": "Your full name",
+      "emailPlaceholder": "you@example.com",
+      "subject": "Subject",
+      "send": "Send message",
+      "sending": "Sending…",
+      "required": "required",
+      "errors": {
+        "name": "Enter your name.",
+        "email": "Enter a valid email address.",
+        "subject": "Enter a subject.",
+        "message": "Write your message.",
+        "tooLong": "This is too long (up to {max} characters).",
+        "badChars": "This contains characters that are not allowed.",
+        "fix": "Please check the highlighted fields."
+      },
+      "sent": {
+        "title": "Message sent",
+        "text": "Thank you. Our team will reply to the email address you gave.",
+        "again": "Send another message"
+      }
+    },
+    "contact": {
+      "metaTitle": "Contact Us - Egiftly | Customer Support",
+      "metaDescription": "Get in touch with Egiftly's support team via email, phone or WhatsApp. We respond to all inquiries within 24 hours.",
+      "kicker": "Contact",
+      "title": "Get in Touch",
+      "sub": "Have questions or need assistance? We're here to help! Reach out to us through any of the methods below or fill out the contact form.",
+      "cta": "Contact Us",
+      "directTitle": "Contact us directly",
+      "directSub": "Pick the channel that suits you best.",
+      "reply": "We reply within 24 hours.",
+      "emailTitle": "Email Us",
+      "phoneTitle": "Call Us",
+      "whatsappTitle": "WhatsApp",
+      "formTitle": "Send Us a Message",
+      "formSub": "Fill out the form below and our team will get back to you within 24 hours.",
+      "emailLabel": "Email",
+      "subjectPlaceholder": "How can we help?",
+      "messageLabel": "Message",
+      "messagePlaceholder": "Tell us what you need. For an order, include the order number."
+    },
+    "bulk": {
+      "metaTitle": "Bulk Gift Card Orders - Egiftly | Wholesale Digital Gift Cards",
+      "metaDescription": "Buy digital gift cards in bulk at wholesale prices. Ideal for resellers, gaming shops, and marketplaces. 100+ brands available.",
+      "kicker": "Wholesale",
+      "title": "Bulk Digital Gift Card Orders",
+      "sub": "Wholesale pricing for resellers who want to purchase digital gift cards in bulk — without API integration. Fast fulfillment, flexible supply, and trusted sourcing.",
+      "cta": "Request Bulk Pricing",
+      "how": "How It Works",
+      "who": [
+        {
+          "title": "Online Resellers",
+          "text": "Sell digital gift cards directly to customers with better margins."
+        },
+        {
+          "title": "Gaming Shops",
+          "text": "Reliable bulk supply for physical or online gaming stores."
+        },
+        {
+          "title": "Marketplaces",
+          "text": "Manual or semi-automated fulfillment without API complexity."
+        }
+      ],
+      "brandsTitle": "Hundreds of Gift Card Brands Available",
+      "brandsText": [
+        "We work with a large and constantly expanding catalog of digital gift card brands across multiple industries and regions.",
+        "Instead of restricting you to a fixed list, we source the brands and denominations you actually need — based on your market and order volume."
+      ],
+      "features": [
+        "Gaming & virtual currency cards",
+        "Mobile & app store gift cards",
+        "Streaming & digital subscriptions",
+        "Regional & country-specific brands",
+        "Custom denominations on request",
+        "High-volume recurring supply"
+      ],
+      "brandsNote": "All brands are sourced from trusted and verified suppliers.",
+      "stepsTitle": "How Bulk Orders Work",
+      "steps": [
+        "Submit your bulk order request",
+        "We review brands, volume, and region",
+        "You receive special reseller pricing",
+        "Fast delivery and instant support"
+      ],
+      "formTitle": "Request Bulk Order Pricing",
+      "formSub": "Tell us what you need and our sales team will contact you shortly.",
+      "emailLabel": "Business email",
+      "subjectPlaceholder": "Bulk gift card order inquiry",
+      "messageLabel": "Order details",
+      "messagePlaceholder": "Example: Monthly order of digital gift cards, high volume, multiple regions"
+    },
+    "documentation": {
+      "metaTitle": "API Documentation - Egiftly | Digital Gift Card API",
+      "metaDescription": "Integrate Egiftly's digital gift card API into your platform. Bulk orders, voucher generation, wallet management and reseller integrations.",
+      "kicker": "For developers",
+      "title": "API Documentation for Digital Gift Cards",
+      "sub": "Explore our powerful APIs that provide tons of features for resellers, merchants, and users. Fast, reliable, and easy to integrate.",
+      "cta": "View Features",
+      "start": "Get Started",
+      "sample": {
+        "title": "Sample request and response",
+        "sub": "A quick look at what an integration could feel like. Pick a language and copy the example.",
+        "disclaimer": "Illustrative sample only. The address, key, product codes and gift card codes below are made-up placeholders, not a real endpoint or real data. We send the real reference with your API access.",
+        "request": "Request",
+        "response": "Response",
+        "copy": "Copy",
+        "copied": "Copied",
+        "tabsLabel": "Code language",
+        "note": "Placeholder values are marked DEMO."
+      },
+      "featuresTitle": "API Features",
+      "featuresSub": "Our APIs allow you to manage gift cards, bulk orders, voucher codes, wallets, and more with ease.",
+      "features": [
+        {
+          "title": "Bulk Orders",
+          "text": "Create and manage large orders programmatically without manual intervention."
+        },
+        {
+          "title": "Voucher Generation",
+          "text": "Instantly generate digital vouchers for multiple platforms like Steam, PUBG, and more."
+        },
+        {
+          "title": "Wallet Management",
+          "text": "Manage user wallets, top-ups, and transactions seamlessly via API."
+        },
+        {
+          "title": "Reseller Integration",
+          "text": "Give your resellers a dedicated interface for automated or manual purchases."
+        },
+        {
+          "title": "Analytics & Reports",
+          "text": "Get detailed reports about sales, deliveries, and revenue using endpoints."
+        },
+        {
+          "title": "Secure & Reliable",
+          "text": "All API requests are authenticated, logged, and protected for safety."
+        }
+      ],
+      "stepsTitle": "How Our API Works",
+      "stepsSub": "Integrate with our system in a few simple steps to start automating your orders.",
+      "steps": [
+        "Sign up for an API key",
+        "Authenticate your requests securely",
+        "Use endpoints to manage orders and vouchers",
+        "Track responses and integrate analytics"
+      ],
+      "formTitle": "Ready to Integrate?",
+      "formSub": "Start using our APIs today and streamline your digital gift card operations. Tell us about your project and we will send you the details.",
+      "emailLabel": "Business email",
+      "subjectPlaceholder": "API access request",
+      "messageLabel": "About your integration",
+      "messagePlaceholder": "Example: We resell game top-ups and want to place and track orders through the API."
     }
   }
 }

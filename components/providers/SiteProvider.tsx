@@ -12,11 +12,16 @@ export type CartProduct = {
   brand: { slug: string; name: string };
   category: { slug: string; name: string };
   faceValue: { amount: number; unit: string } | null;
+  /** The denomination's own picture, when the cart line came from a source that has it (older saved carts do not). */
+  image?: string | null;
   region: string | null;
   price: number;
   priceBeforeDiscount: number | null;
 };
 export type CartLine = CartProduct & { qty: number };
+
+/** What the last check before checkout found on a cart line (shown in the cart drawer until dismissed). */
+export type CartNote = { id: number; kind: "price" | "removed"; name: string; from?: number; to?: number };
 
 export type Toast = { id: number; title: string; sub?: string; product?: CartProduct; action?: { label: string; run: () => void } };
 
@@ -37,6 +42,9 @@ type Ctx = {
   replaceCart: (lines: CartLine[]) => void;
   /** False until the saved cart was read from this browser (the first render is always empty). */
   cartReady: boolean;
+  /** Changes found by the check before checkout (price moved, product no longer sold). */
+  cartNotes: CartNote[];
+  setCartNotes: (notes: CartNote[]) => void;
   drawer: "menu" | "cart" | null;
   openDrawer: (d: "menu" | "cart") => void;
   closeDrawer: () => void;
@@ -72,6 +80,7 @@ export function SiteProvider({ locale, currencies, children }: { locale: Locale;
   const [cart, setCart] = useState<CartLine[]>([]);
   const [cartReady, setCartReady] = useState(false);
   const [drawer, setDrawer] = useState<Ctx["drawer"]>(null);
+  const [cartNotes, setCartNotes] = useState<CartNote[]>([]);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const loaded = useRef(false);
   const toastId = useRef(0);
@@ -154,6 +163,8 @@ export function SiteProvider({ locale, currencies, children }: { locale: Locale;
       removeFromCart,
       replaceCart,
       cartReady,
+      cartNotes,
+      setCartNotes,
       drawer,
       openDrawer: setDrawer,
       closeDrawer: () => setDrawer(null),
@@ -161,7 +172,7 @@ export function SiteProvider({ locale, currencies, children }: { locale: Locale;
       toast,
       dismissToast,
     }),
-    [locale, list, currency, setCurrency, cart, addToCart, setQty, removeFromCart, replaceCart, cartReady, drawer, toasts, toast, dismissToast],
+    [locale, list, currency, setCurrency, cart, addToCart, setQty, removeFromCart, replaceCart, cartReady, cartNotes, drawer, toasts, toast, dismissToast],
   );
 
   return <SiteContext.Provider value={value}>{children}</SiteContext.Provider>;

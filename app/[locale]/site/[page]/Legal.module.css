@@ -1,0 +1,37 @@
+.wrap { padding-block: 24px 72px; }
+.crumbs { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--muted); margin-bottom: 20px; }
+.crumbs a:hover { color: var(--ink); }
+.crumbs b { color: var(--ink); font-weight: 600; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 56px; align-items: start; }
+.article h1 { font: 650 clamp(30px, 4vw, 42px)/1.1 var(--display); letter-spacing: -.03em; margin: 0 0 28px; }
+/* the CMS text: structure only, so every element gets its look here */
+.prose { max-width: 72ch; color: var(--ink-2); font-size: 16px; line-height: 1.75; overflow-wrap: anywhere; }
+.prose > :first-child { margin-top: 0; }
+.prose p { margin: 0 0 1em; }
+.prose h2, .prose h3, .prose h4 { color: var(--ink); font-family: var(--display); line-height: 1.25; letter-spacing: -.01em; margin: 1.9em 0 .6em; scroll-margin-top: 90px; }
+.prose h2 { font-size: 24px; font-weight: 650; padding-top: .5em; border-top: 1px solid var(--line-2); }
+.prose h3 { font-size: 19px; font-weight: 650; }
+.prose h4 { font-size: 16px; font-weight: 650; }
+.prose ul, .prose ol { margin: 0 0 1.1em; padding-inline-start: 1.5em; }
+.prose ul { list-style: disc; }
+.prose ol { list-style: decimal; }
+.prose ul ul { list-style: circle; }
+.prose li { margin-bottom: .45em; padding-inline-start: .2em; }
+.prose li::marker { color: var(--brand-1); }
+.prose strong { color: var(--ink); font-weight: 650; }
+.prose a { color: var(--brand-2); text-decoration: underline; text-underline-offset: 3px; }
+.prose a:hover { color: var(--brand-1); }
+.prose blockquote { margin: 1.2em 0; padding: 14px 18px; background: var(--soft); border-radius: var(--r); border-inline-start: 3px solid var(--brand-1); }
+.prose blockquote > :last-child { margin-bottom: 0; }
+.aside { position: sticky; top: 130px; border: 1px solid var(--line); border-radius: var(--r-lg); padding: 18px 18px 12px; background: #fff; }
+.aside h2 { font: 600 11.5px var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+html[lang="ar"] .aside h2 { letter-spacing: 0; }
+.aside ul { list-style: none; margin: 0; padding: 0; display: grid; }
+.aside a { display: block; padding: 9px 10px; margin-inline: -10px; border-radius: var(--r-sm); font-size: 14.5px; color: var(--ink-2); }
+.aside a:hover { background: var(--soft); color: var(--ink); }
+.aside a[aria-current="page"] { color: var(--ink); font-weight: 650; background: var(--soft); }
+@media (max-width: 899px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .aside { position: static; order: 2; }
+  .prose { font-size: 15.5px; }
+}

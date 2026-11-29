@@ -23,7 +23,14 @@ export const hasFilters = (p: ShopParams) => Boolean(p.category || p.brand || p.
  * A catalogue tree page (/shop/{category}/{brand}/...): its path and the filters its URL fixes.
  * While those stay as they are, links keep to that page and add only the other filters.
  */
-export type ShopBase = { path: string; locked: ShopParams };
+export type ShopBase = {
+  path: string;
+  locked: ShopParams;
+  /** Region code -> the level page that is that region (a brand's country page), so the Region filter navigates by level instead of adding ?region=. */
+  regionLinks?: Record<string, string>;
+  /** Brand slug -> the brand's level page, on a category page: picking a brand there goes to that page (a ?brand= filter would be ignored). */
+  brandLinks?: Record<string, string>;
+};
 
 /**
  * /shop URL for these params with `changes` applied (undefined/"" removes a key). Changing

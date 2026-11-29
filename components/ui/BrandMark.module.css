@@ -1,0 +1,2 @@
+.mark { position: relative; display: inline-block; flex: none; }
+.img { object-fit: contain; filter: drop-shadow(0 2px 3px rgba(11, 21, 48, .22)); }

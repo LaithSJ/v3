@@ -57,7 +57,7 @@ export default function CampaignBanner({ campaign, locale, dict }: { campaign: H
           <ul>
             {campaign.products.map((p) => (
               <li key={p.id} className={s.cmpPick}>
-                <div className={s.cmpPickArt}><GiftCard brandSlug={p.brand.slug} brandName={p.brand.name} categorySlug={p.category.slug} faceValue={p.faceValue} seed={p.slug} /></div>
+                <div className={s.cmpPickArt}><GiftCard brandSlug={p.brand.slug} brandName={p.brand.name} categorySlug={p.category.slug} faceValue={p.faceValue} image={p.image} seed={p.slug} /></div>
                 <div className={s.cmpPickTxt}>
                   <b className="tabular">{cardFace(p.faceValue, cardStyle(p.brand.slug, p.brand.name, p.category.slug)).value || p.name}</b>
                   <span><Icon name="globe" className="i-xs" />{regionLabel(p.region, dict.regions) ?? p.brand.name}</span>

@@ -13,6 +13,10 @@ export const cartSyncSchema = z
   })
   .strict();
 export const quantitySchema = z.object({ locale, quantity: qty }).strict();
+/** The prices the browser last showed are only compared by the API (never used to charge). */
+export const revalidateSchema = z
+  .object({ locale, items: z.array(z.object({ denominationId: id, price: z.number().finite().min(0).max(10_000_000) }).strict()).max(100) })
+  .strict();
 export const localeBody = z.object({ locale }).strict();
 export const paySchema = z
   .object({
@@ -34,6 +38,7 @@ export const cartLineSchema = z.object({
   brand: named.optional(),
   category: named.optional(),
   faceValue: z.object({ amount: money, unit: z.string() }).nullable().optional(),
+  image: z.string().nullable().optional(),
   region: z.string().nullable().optional(),
   quantity: z.number().int(),
   unitPrice: money.optional(),
@@ -83,6 +88,22 @@ export const settingsSchema = z.object({
   totals: z.object({ currency: z.literal("USD"), subtotal: money, fees: money, feesLabel: z.string().nullable().optional(), total: money }),
 });
 
+/** The API's last look at the cart before checkout. No supplier id, stock number or API text reaches the browser. */
+export const revalidateAnswerSchema = z.object({
+  items: z.array(
+    z.object({
+      denominationId: id,
+      quantity: z.number().int(),
+      status: z.enum(["ok", "price_changed", "unavailable"]),
+      price: money.nullable(),
+      previousPrice: money.optional(),
+    }),
+  ),
+  allOk: z.boolean(),
+  total: money,
+  currency: z.literal("USD"),
+});
+
 export const paidSchema = z.object({ orderId: z.number().int().nullable(), gatewayUrl: z.string().nullable() });
 
 export type ServerCart = z.infer<typeof cartSchema>;
@@ -91,3 +112,4 @@ export type PayMethod = z.infer<typeof methodSchema>;
 export type PayWidget = z.infer<typeof widgetSchema>;
 export type MethodSettings = z.infer<typeof settingsSchema>;
 export type Paid = z.infer<typeof paidSchema>;
+export type Revalidated = z.infer<typeof revalidateAnswerSchema>;

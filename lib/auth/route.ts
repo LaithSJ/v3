@@ -1,7 +1,7 @@
 import "server-only";
 import type { z } from "zod";
 import { guardedJson } from "./guard";
-import { authCall, visitorFrom, type Upstream } from "./upstream";
+import { authCall, visitorFor, type Upstream } from "./upstream";
 import { writeSession } from "./session";
 import type { Locale } from "@/i18n/config";
 
@@ -47,7 +47,7 @@ export async function proxyPost<S extends z.ZodType<{ locale: Locale }>>(
   if (!parsed.success) return reply({ ok: false, code: 0, message: null, data: {} }, 422);
 
   const { locale, ...body } = parsed.data as { locale: Locale } & Record<string, unknown>;
-  const up = await authCall(path, { locale, body, visitor: visitorFrom(request.headers) });
+  const up = await authCall(path, { locale, body, visitor: await visitorFor(request.headers) });
   if (up.ok && onOk) {
     const custom = await onOk(up, parsed.data);
     if (custom) return custom;

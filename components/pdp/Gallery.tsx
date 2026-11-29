@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useState } from "react";
 import GiftCard from "@/components/ui/GiftCard";
 import Icon from "@/components/ui/Icon";
@@ -10,16 +9,16 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import s from "./Pdp.module.css";
 
 type T = Dictionary["pdp"];
-type View = "card" | "image" | "code";
+type View = "card" | "code";
 
 /**
- * Product views: the card art (always), the product's own image from the CDN when it has one,
- * and an illustration of the delivered code (the digits shown are decorative, never a real code).
+ * Product views: the card art (the denomination's own picture when it has one) and
+ * an illustration of the delivered code (the digits shown are decorative, never a real code).
  */
 export default function Gallery({ product: p, t, accent }: { product: Product; t: T; accent: string }) {
-  const views: View[] = p.image ? ["card", "image", "code"] : ["card", "code"];
+  const views: View[] = ["card", "code"];
   const [view, setView] = useState<View>("card");
-  const art = (cls?: string) => <GiftCard brandSlug={p.brand.slug} brandName={p.brand.name} categorySlug={p.category.slug} faceValue={p.faceValue} seed={p.slug} className={cls} />;
+  const art = (cls?: string) => <GiftCard brandSlug={p.brand.slug} brandName={p.brand.name} categorySlug={p.category.slug} faceValue={p.faceValue} image={p.image} seed={p.slug} className={cls} />;
 
   return (
     <div className={s.gallery}>
@@ -30,9 +29,6 @@ export default function Gallery({ product: p, t, accent }: { product: Product; t
         </div>
         <div key={view} className={`${s.view} ${view === "card" ? s.viewCard : ""}`}>
           {view === "card" ? art() : null}
-          {view === "image" && p.image ? (
-            <div className={s.photo}><Image src={p.image} alt={p.name} fill sizes="(max-width: 1099px) 80vw, 40vw" className={s.photoImg} priority={false} /></div>
-          ) : null}
           {view === "code" ? (
             <div className={s.codeMock} aria-hidden="true">
               <div className={s.cmHead}>
@@ -51,7 +47,7 @@ export default function Gallery({ product: p, t, accent }: { product: Product; t
         {views.map((v) => (
           <button key={v} type="button" role="tab" aria-selected={view === v} className={`${s.thumb} ${view === v ? s.thumbOn : ""}`} onClick={() => setView(v)}>
             <span className={s.thumbVis}>
-              {v === "card" ? art() : v === "image" && p.image ? <Image src={p.image} alt="" width={52} height={38} className={s.thumbImg} /> : <Icon name="mail" />}
+              {v === "card" ? art() : <Icon name="mail" />}
             </span>
             <span><b>{t.views[v][0]}</b><small>{t.views[v][1]}</small></span>
           </button>

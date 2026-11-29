@@ -35,7 +35,7 @@ export default function CategoryBrands({ row, locale, t }: { row: Row | undefine
             className={s.cbCard}
             style={{ ["--bc" as string]: cardStyle(b.slug, b.name, b.categorySlug).swatch }}
           >
-            <div className={s.cbArt}><GiftCard brandSlug={b.slug} brandName={b.name} categorySlug={b.categorySlug} /></div>
+            <div className={s.cbArt}><GiftCard brandSlug={b.slug} brandName={b.name} categorySlug={b.categorySlug} image={b.image} /></div>
             <h3>{b.name}</h3>
             <span className={s.cbMeta}>
               {fmtCount(t.count, b.productCount, locale, formatCount(b.productCount, locale))}

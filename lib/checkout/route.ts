@@ -3,7 +3,7 @@ import type { z } from "zod";
 import { guardOrigin, guardedJson } from "@/lib/auth/guard";
 import { forward, reply } from "@/lib/auth/route";
 import { clearSession, readSessionToken } from "@/lib/auth/session";
-import { apiCall, visitorFrom, type Upstream } from "@/lib/auth/upstream";
+import { apiCall, visitorFor, type Upstream } from "@/lib/auth/upstream";
 import { isLocale, type Locale } from "@/i18n/config";
 
 type Options<O extends z.ZodType> = {
@@ -27,7 +27,7 @@ export async function callSignedIn<O extends z.ZodType>(request: Request, o: Opt
   const token = await readSessionToken();
   if (!token) return reply({ ok: false, code: 0, message: null, data: {} }, 401);
 
-  const up: Upstream = await apiCall(o.path, { method: o.method, locale: o.locale, body: o.body, token, visitor: visitorFrom(request.headers), timeoutMs: o.timeoutMs ?? 25_000 });
+  const up: Upstream = await apiCall(o.path, { method: o.method, locale: o.locale, body: o.body, token, visitor: await visitorFor(request.headers), timeoutMs: o.timeoutMs ?? 25_000 });
   // 401: token expired/revoked; 430: e-mail not verified. (403 is a refusal like "identity check required": the session is fine.)
   if (up.status === 401 || up.status === 430) {
     await clearSession();

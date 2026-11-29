@@ -97,6 +97,9 @@ html[lang="ar"] .box h1 { letter-spacing: 0; line-height: 1.4; }
 .alert { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: var(--r-sm); font-size: 13.5px; margin-top: 18px; animation: auIn .25s var(--ease); background: #FEF3F2; border: 1px solid #FECDCA; color: #912018; line-height: 1.5; }
 .alert :global(.i) { flex: none; margin-top: 2px; }
 .alertOk { background: var(--ok-50); border-color: #BFE6D1; color: #05603A; }
+.notice { display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; padding: 12px 14px; border-radius: var(--r-sm); font-size: 14px; line-height: 1.5; background: #FFF4E5; border: 1px solid #F5D9A8; border-inline-start: 4px solid var(--brand-1); color: #7A2E0E; }
+.notice :global(.i) { flex: none; margin-top: 2px; }
+.notice b { font-weight: 700; }
 .alertInfo { background: var(--soft); border-color: var(--line); color: var(--ink-2); }
 .turnstile { margin-top: 16px; min-height: 0; }
 

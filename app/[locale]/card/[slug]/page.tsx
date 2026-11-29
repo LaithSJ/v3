@@ -1,3 +1,4 @@
+import { shopper } from "@/lib/api/shopper";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -7,13 +8,14 @@ import PaymentMarks from "@/components/ui/PaymentMarks";
 import Price from "@/components/ui/Price";
 import ProductCard, { regionLabel, type ProductLabels } from "@/components/ui/ProductCard";
 import Gallery from "@/components/pdp/Gallery";
+import DenomList from "@/components/pdp/DenomList";
 import BuyBox, { Tools } from "@/components/pdp/BuyBox";
 import DetailTabs from "@/components/pdp/DetailTabs";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { getHome, getNavigation, getProduct } from "@/lib/api/catalog";
 import { cardFace, cardStyle } from "@/lib/card-art/style";
-import { sanitizeHtml } from "@/lib/sanitize";
-import { OG_IMAGE, SITE_NAME, SITE_URL, alternates, jsonLd } from "@/lib/seo";
+import { sanitizeRichHtml } from "@/lib/sanitize";
+import { OG_IMAGE, SITE_NAME, SITE_URL, alternates, jsonLd, robotsMeta } from "@/lib/seo";
 import { routes } from "@/lib/routes";
 import { fmt, fmtCount } from "@/i18n/fmt";
 import { intlLocale, type Locale } from "@/i18n/config";
@@ -23,10 +25,17 @@ import s from "@/components/pdp/Pdp.module.css";
 
 type Params = Promise<{ locale: string; slug: string }>;
 
+/**
+ * Deliberately a blocking route: whether the product exists (404) must be known before the first byte, or a missing product would
+ * answer 200 with a "not found" page (a soft 404, which hurts SEO). The visitor's identity (prices, country) is only known at request
+ * time, so the check cannot be part of an instant shell. The product itself is cached, so the wait is short.
+ */
+export const instant = false;
+
 /** Prerender the current best sellers; every other product renders on its first visit and is cached (ISR). */
 export async function generateStaticParams() {
   try {
-    const home = await getHome();
+    const home = await getHome({ token: "", country: "" }); // build time: no visitor, so an empty Authorization
     const slugs = new Set(home.bestSellers.tabs.flatMap((t) => t.products.map((p) => p.slug)));
     return [...slugs].map((slug) => ({ slug }));
   } catch {
@@ -39,8 +48,8 @@ const typeOf = (unit: string | undefined) =>
 
 /** Same rules as the current site: the product's own SEO fields, else "{name} | Egiftly". */
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const [{ slug }, locale, dict] = await Promise.all([params, getLocale(), getDictionary()]);
-  const data = await getProduct(slug, locale);
+  const [{ slug }, locale, dict, who] = await Promise.all([params, getLocale(), getDictionary(), shopper()]);
+  const data = await getProduct(slug, locale, who);
   if (!data) return { title: { absolute: "Not Found | Egiftly" }, robots: { index: false } };
   const p = data.product;
   const title = data.seo.title ?? `${p.name} | Egiftly`;
@@ -51,14 +60,18 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     title: { absolute: title },
     description,
     ...(data.seo.keywords ? { keywords: data.seo.keywords } : {}),
-    robots: { index: true, follow: true },
+    robots: robotsMeta(true),
     alternates: alternates(locale, path),
     openGraph: { title, description, url: `${SITE_URL}/${locale}${path}`, type: "website", locale: dict.meta.ogLocale, siteName: SITE_NAME, images: [{ url: image, width: 1200, height: 630, alt: title }] },
     twitter: { card: "summary_large_image", title, description, images: [image] },
   };
 }
 
-export default function CardPage({ params }: { params: Params }) {
+export default async function CardPage({ params }: { params: Params }) {
+  // Decide 404 BEFORE the shell is sent: notFound() inside <Suspense> arrives after a 200 has gone out (a soft 404).
+  // getProduct is cached, so the Product component below reads the same copy.
+  const [{ slug }, locale, who] = await Promise.all([params, getLocale(), shopper()]);
+  if (!(await getProduct(slug, locale, who))) notFound();
   return (
     <div className={`container ${s.page}`}>
       <Suspense fallback={<Skeleton />}>
@@ -69,8 +82,8 @@ export default function CardPage({ params }: { params: Params }) {
 }
 
 async function Product({ params }: { params: Params }) {
-  const [{ slug }, locale, dict] = await Promise.all([params, getLocale(), getDictionary()]);
-  const [data, nav] = await Promise.all([getProduct(slug, locale), getNavigation()]);
+  const [{ slug }, locale, dict, who] = await Promise.all([params, getLocale(), getDictionary(), shopper()]);
+  const [data, nav] = await Promise.all([getProduct(slug, locale, who), getNavigation(who)]);
   if (!data) notFound();
 
   const t = dict.pdp;
@@ -115,7 +128,7 @@ async function Product({ params }: { params: Params }) {
               <span className={s.dot} />
               <span>{t.kinds[kind]}</span>
             </div>
-            <Tools t={t} signIn={dict.cart.wishlistSignIn} name={p.name} />
+            <Tools t={t} signIn={dict.cart.wishlistSignIn} name={p.name} productId={p.id} />
           </div>
 
           <h1 className={s.title}>{p.name}</h1>
@@ -140,20 +153,20 @@ async function Product({ params }: { params: Params }) {
           {data.amounts.length > 1 ? (
             <div className={s.sec}>
               <div className={s.label}><span>{t.amount}</span><span className={s.aside}>{fmtCount(t.options, data.amounts.length, locale, nf.format(data.amounts.length))}</span></div>
-              <div className={s.denoms} role="radiogroup" aria-label={t.amount}>
-                {data.amounts.map((a) => {
-                  const on = a.id === p.id;
-                  const v = cardFace(a.faceValue, cardStyle(a.brand.slug, a.brand.name, a.category.slug)).value || a.name;
-                  return (
-                    <Link key={a.id} href={routes.product(locale, a.slug)} role="radio" aria-checked={on} className={`${s.denom} ${on ? s.denomOn : ""}`} scroll={false} title={a.name}>
-                      {a.discountPercent ? <span className={s.dOff}>−{a.discountPercent}%</span> : null}
-                      <span className={`${s.dVal} tabular`}>{v}</span>
-                      <PriceText usd={a.price} />
-                      <span className={s.dTick}><Icon name="check" /></span>
-                    </Link>
-                  );
-                })}
-              </div>
+              <DenomList
+                label={t.amount}
+                items={[...data.amounts]
+                  .sort((x, y) => (x.faceValue?.amount ?? x.price) - (y.faceValue?.amount ?? y.price))
+                  .map((a) => ({
+                    id: a.id,
+                    href: routes.product(locale, a.slug),
+                    value: cardFace(a.faceValue, cardStyle(a.brand.slug, a.brand.name, a.category.slug)).value || a.name,
+                    name: a.name,
+                    usd: a.price,
+                    off: a.discountPercent || null,
+                    on: a.id === p.id,
+                  }))}
+              />
             </div>
           ) : null}
 
@@ -164,7 +177,12 @@ async function Product({ params }: { params: Params }) {
               <li key={pr.t}><span className={s.prIc}><Icon name={(["zap", "lock", "headset"] as const)[i]} /></span><div><b>{pr.t}</b><span>{pr.s}</span></div></li>
             ))}
           </ul>
-          <div className={s.payRow}><span>{t.payWith}</span><PaymentMarks methods={nav.paymentMethods} labels={dict.payments} /></div>
+          <div className={s.payRow}><span>{t.payWith}</span><PaymentMarks methods={nav.paymentMethods} /></div>
+
+          <details className={s.redeemBox}>
+            <summary><Icon name="key" className="i-sm" />{t.tabs.redeem}<Icon name="chevron-down" className={`i-sm ${s.rbChev}`} /></summary>
+            <div className={s.rbBody}><Redeem html={data.redeem} t={t} /></div>
+          </details>
         </div>
       </div>
 
@@ -233,7 +251,7 @@ function PriceText({ usd }: { usd: number }) {
 
 function Description({ data, dict, region, kind, face }: { data: ProductPage; dict: Dictionary; region: string | null; kind: string; face: string }) {
   const t = dict.pdp;
-  const about = sanitizeHtml(data.about);
+  const about = sanitizeRichHtml(data.about);
   const facts: [string, string][] = [
     [t.fact.brand, data.brand.name],
     [t.fact.category, data.product.category.name],
@@ -259,7 +277,7 @@ function Description({ data, dict, region, kind, face }: { data: ProductPage; di
 }
 
 function Redeem({ html, t }: { html: string | null; t: Dictionary["pdp"] }) {
-  const clean = sanitizeHtml(html);
+  const clean = sanitizeRichHtml(html);
   return clean ? (
     <div className={s.prose}><div lang="en" dir="auto" dangerouslySetInnerHTML={{ __html: clean }} /></div>
   ) : (
@@ -303,7 +321,7 @@ function structuredData(data: ProductPage, locale: Locale, dict: Dictionary, url
       "@type": "Product",
       name: p.name,
       ...(data.seo.image ?? p.image ? { image: data.seo.image ?? p.image } : {}),
-      description: (data.seo.description ?? sanitizeHtml(data.about).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()).slice(0, 500) || p.name,
+      description: (data.seo.description ?? sanitizeRichHtml(data.about).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()).slice(0, 500) || p.name,
       sku: String(p.id),
       category: p.category.name,
       brand: { "@type": "Brand", name: data.brand.name },

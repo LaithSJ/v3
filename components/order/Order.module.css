@@ -243,3 +243,17 @@ html[lang="ar"] .blockHead h2 { letter-spacing: 0; }
 .skHelp { height: 130px; border-radius: var(--r-lg); }
 @media (max-width: 1099px) { .skHero { height: 300px; } }
 @media (max-width: 767px) { .skHero { height: 380px; } .skSteps { height: 130px; } .skCard { height: 220px; } }
+
+/* Progress strip: the step an order stopped at (failed / refunded), and the compact bar form used in the "My orders" panel. */
+.stepStop { color: var(--danger); }
+.stepStop .stIc { background: var(--danger); border-color: var(--danger); color: #fff; box-shadow: 0 0 0 4px #FEECEB; }
+.steps.stepsBar { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.steps.stepsBar li { display: grid; gap: 7px; align-items: start; min-width: 0; }
+.steps.stepsBar li:not(:last-child)::after { display: none; }
+.steps.stepsBar li > div { background: none; padding: 0; }
+.steps.stepsBar b { font-size: 12.5px; white-space: normal; overflow-wrap: anywhere; }
+.steps.stepsBar .stIc { width: 100%; height: 5px; border: 0; border-radius: 3px; background: var(--line); box-shadow: none; font-size: 0; }
+.steps.stepsBar .stIc :global(svg) { display: none; }
+.steps.stepsBar .stepDone .stIc, .steps.stepsBar li.stepLast .stIc { background: var(--ok); }
+.steps.stepsBar .stepCur .stIc { background: var(--brand-grad); }
+.steps.stepsBar .stepStop .stIc { background: var(--danger); }

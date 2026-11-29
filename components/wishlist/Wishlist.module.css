@@ -1,0 +1,15 @@
+.page { padding-block: 24px 64px; }
+.crumbs { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.crumbs a:hover { color: var(--ink); }
+.crumbs b { color: var(--ink); font-weight: 550; }
+.head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin: 18px 0 22px; }
+.head h1 { font: 650 clamp(26px, 3vw, 34px) var(--display); letter-spacing: -.02em; margin: 0; }
+.count { color: var(--muted); font-size: 14.5px; }
+.empty { text-align: center; padding: 72px 16px; }
+.emptyIc { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: #fff; border: 1px solid var(--line); color: var(--muted); }
+.empty b { display: block; font: 650 22px var(--display); margin-top: 16px; }
+.empty p { color: var(--muted); margin: 6px auto 22px; max-width: 420px; }
+.skeleton { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
+.skeleton span { display: block; aspect-ratio: 4 / 5; border-radius: var(--r-lg); background: linear-gradient(100deg, var(--soft) 30%, #fff 50%, var(--soft) 70%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .skeleton span { animation: none; } }

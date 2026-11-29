@@ -1,3 +1,4 @@
+import { shopper } from "@/lib/api/shopper";
 import { NextResponse, type NextRequest } from "next/server";
 import { searchSuggest } from "@/lib/api/catalog";
 import { isLocale } from "@/i18n/config";
@@ -11,7 +12,7 @@ export async function GET(request: NextRequest) {
   const lang = request.nextUrl.searchParams.get("locale");
   const locale = isLocale(lang) ? lang : "en";
   try {
-    const data = await searchSuggest(q, locale);
+    const data = await searchSuggest(q, locale, await shopper());
     return NextResponse.json(data, { headers: { "Cache-Control": "private, max-age=60" } });
   } catch {
     return NextResponse.json({ error: "unavailable" }, { status: 502 });
